@@ -40,7 +40,7 @@ Locally the database is a single file, `data/monthwick.db`, created on first sta
 Vercel is covered below. Any host that runs a Docker container or a Node app also works (Render, Railway, Fly.io, a small VPS).
 
 ```bash
-docker build -t monthwick .
+docker build -f deploy/Dockerfile -t monthwick .
 ```
 
 ```bash
