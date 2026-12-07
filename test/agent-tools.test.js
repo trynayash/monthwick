@@ -54,12 +54,12 @@ test('add_prospect dedupes by email (any case) and by website', async () => {
   assert.match(b, new RegExp(`#${id} .*already existed`));
   const c = await run('add_prospect', { kind: 'sponsor', company: 'Acme Bank', website: 'https://www.acmebank.example/about' });
   assert.match(c, new RegExp(`#${id} .*already existed`));
-  assert.equal(DB.listProspects({ limit: 100 }).filter(p => p.company === 'Acme Bank').length, 1);
-  assert.equal(DB.getProspect(id).notes, 'Business accounts for startups');
+  assert.equal((await DB.listProspects({ limit: 100 })).filter(p => p.company === 'Acme Bank').length, 1);
+  assert.equal((await DB.getProspect(id)).notes, 'Business accounts for startups');
 });
 
 test('add_prospect refuses suppressed people and invented-looking input', async () => {
-  DB.suppress('nope@blocked.example', 'unsubscribed');
+  await DB.suppress('nope@blocked.example', 'unsubscribed');
   isErr(await run('add_prospect', { kind: 'sponsor', company: 'Blocked Co', email: 'NOPE@blocked.example' }));
   isErr(await run('add_prospect', { kind: 'sponsor', company: 'No Contact Co' }));
   isErr(await run('add_prospect', { kind: 'sponsor', company: 'Bad Email Co', email: 'not-an-email' }));
@@ -91,12 +91,12 @@ test('email drafts need a real, contactable prospect and are not duplicated', as
   isErr(await run('create_draft', { channel: 'email', body: 'x'.repeat(1201), subject: 'Slot', prospect_id: good }));
   isErr(await run('create_draft', { channel: 'email', body: 'Hello. Unsubscribe here.', subject: 'Slot', prospect_id: good }));
   isOk(await run('create_draft', { channel: 'email', body: 'Hi Sam, a slot on the hiring tool fits Payroll Co.', subject: 'A slot on the hiring tool', prospect_id: good }));
-  assert.equal(DB.getProspect(good).status, 'drafted');
+  assert.equal((await DB.getProspect(good)).status, 'drafted');
   isErr(await run('create_draft', { channel: 'email', body: 'Second try', subject: 'Again', prospect_id: good }));
   isErr(await run('create_draft', { channel: 'email', body: 'Following up', subject: 'Following up', prospect_id: good, kind: 'follow-up' })); // nothing sent yet
 
   const blocked = Number((await run('add_prospect', { kind: 'sponsor', company: 'Later Opt Out', email: 'later@optout.example' })).match(/#(\d+)/)[1]);
-  DB.suppress('later@optout.example', 'unsubscribed');
+  await DB.suppress('later@optout.example', 'unsubscribed');
   const out = await run('create_draft', { channel: 'email', body: 'Hello', subject: 'Hi', prospect_id: blocked });
   isErr(out); assert.match(out, /do-not-contact/);
 });
@@ -144,7 +144,7 @@ test('create_campaign validates Google limits and saves a plan', async () => {
   const ok = await run('create_campaign', googlePlan());
   isOk(ok);
   const id = Number(ok.match(/#(\d+)/)[1]);
-  const c = DB.getCampaign(id);
+  const c = await DB.getCampaign(id);
   assert.equal(c.budget_cents, 2000 * 14);
   assert.equal(c.plan.ad_groups[0].ads[0].final_url, 'https://monthwick.test/tools/runway?utm_source=google&utm_medium=paid&utm_campaign=search-runway-calculator&utm_content=runway-1');
 });
@@ -160,7 +160,7 @@ test('create_campaign validates Meta plans', async () => {
   isErr(await run('create_campaign', { ...meta, ad_groups: [{ name: 'x', ads: [{ ...meta.ad_groups[0].ads[0], headline: 'h'.repeat(41) }] }] }));
   const ok = await run('create_campaign', meta);
   isOk(ok);
-  assert.deepEqual(DB.getCampaign(Number(ok.match(/#(\d+)/)[1])).plan.countries, ['US', 'IN']);
+  assert.deepEqual((await DB.getCampaign(Number(ok.match(/#(\d+)/)[1]))).plan.countries, ['US', 'IN']);
 });
 
 test('CSV fields are escaped', () => {
@@ -178,8 +178,8 @@ test('CSV fields are escaped', () => {
 
 test('campaignCsv exports a paused Google Ads Editor file', async () => {
   const p = T.validateCampaign(googlePlan({ name: 'Search, "quoted" test' }));
-  const id = DB.addCampaign({ name: p.name, channel: p.channel, objective: p.objective, budget_cents: p.total_budget_usd_cents, plan: p });
-  const { filename, csv, notes } = X.campaignCsv(DB.getCampaign(id), 'google');
+  const id = await DB.addCampaign({ name: p.name, channel: p.channel, objective: p.objective, budget_cents: p.total_budget_usd_cents, plan: p });
+  const { filename, csv, notes } = X.campaignCsv(await DB.getCampaign(id), 'google');
   assert.match(filename, new RegExp(`^monthwick-campaign-${id}-search-quoted-test-google\\.csv$`));
   const rows = X.parseCsv(csv);
   const head = rows[0];
@@ -191,16 +191,17 @@ test('campaignCsv exports a paused Google Ads Editor file', async () => {
   assert.equal(rows[5][head.indexOf('Headline 2')], 'Know your zero-cash date');
   assert.ok(rows.slice(2).every(r => ['Paused', ''].includes(r[head.indexOf('Status')]) || r[head.indexOf('Ad Group Status')] === 'Paused'));
   assert.ok(notes.some(n => /Paused/.test(n)));
-  assert.throws(() => X.campaignCsv(DB.getCampaign(id), 'meta'), /google plan/);
+  const camp = await DB.getCampaign(id);
+  assert.throws(() => X.campaignCsv(camp, 'meta'), /google plan/);
 });
 
 test('finish_run stores the summary on the run', async () => {
-  const runId = DB.startRun('report', {});
+  const runId = await DB.startRun('report', {});
   const ctx = { runId };
   isErr(await run('finish_run', { summary: '  ' }, ctx));
   isOk(await run('finish_run', { summary: 'Made 3 drafts.' }, ctx));
   assert.equal(ctx.summary, 'Made 3 drafts.');
-  assert.equal(DB.listRuns(5).find(r => r.id === runId).summary, 'Made 3 drafts.');
+  assert.equal((await DB.listRuns(5)).find(r => r.id === runId).summary, 'Made 3 drafts.');
 });
 
 test('startTask explains when setup has not run, and rejects unknown tasks', async () => {
@@ -208,7 +209,7 @@ test('startTask explains when setup has not run, and rejects unknown tasks', asy
   const { startTask, TASKS } = await import('../agent/run.js');
   assert.deepEqual(Object.keys(TASKS).sort(), ['ads', 'content', 'outreach', 'plan', 'report']);
   for (const t of Object.values(TASKS)) assert.match(t.message('focus on India'), /focus on India/);
-  assert.throws(() => startTask('dance'), /Unknown task/);
-  assert.throws(() => startTask('content'), /npm run agent:setup/);
-  assert.equal(DB.listRuns(50).filter(r => r.task === 'content').length, 0); // nothing recorded
+  await assert.rejects(() => startTask('dance'), /Unknown task/);
+  await assert.rejects(() => startTask('content'), /npm run agent:setup/);
+  assert.equal((await DB.listRuns(50)).filter(r => r.task === 'content').length, 0); // nothing recorded
 });

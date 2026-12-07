@@ -34,7 +34,7 @@ app.use('*', secureHeaders({
   referrerPolicy: 'strict-origin-when-cross-origin',
   crossOriginEmbedderPolicy: false
 }));
-app.use('*', compress());
+if (!env.VERCEL) app.use('*', compress()); // Vercel compresses at its edge
 app.use('/api/*', bodyLimit({ maxSize: 64 * 1024, onError: c => c.json({ error: 'That request is too large.' }, 413) }));
 app.use('/admin/api/*', bodyLimit({ maxSize: 2 * 1024 * 1024, onError: c => c.json({ error: 'That file is too large (2 MB max).' }, 413) }));
 app.onError((e, c) => {
@@ -44,7 +44,8 @@ app.onError((e, c) => {
 });
 
 function ip(c) {
-  if (env.TRUST_PROXY === '1') { const f = c.req.header('x-forwarded-for'); if (f) return f.split(',')[0].trim(); }
+  // Vercel overwrites x-forwarded-for with the real visitor address, so it can be trusted there.
+  if (env.TRUST_PROXY === '1' || env.VERCEL) { const f = c.req.header('x-forwarded-for'); if (f) return f.split(',')[0].trim(); }
   try { return getConnInfo(c).remote.address || 'unknown'; } catch { return 'unknown'; }
 }
 const buckets = new Map();
@@ -67,10 +68,10 @@ app.use('/js/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({ 
 app.get('/', c => c.html(R.appPage({ path: '/' })));
 app.get('/app', c => c.html(R.appPage({ path: '/app', title: 'Workbench · Monthwick' })));
 app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t)) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
-app.get('/p/:slug', c => {
-  const p = db.getPassport(c.req.param('slug'), true);
+app.get('/p/:slug', async c => {
+  const p = await db.getPassport(c.req.param('slug'), true);
   if (!p) return c.html(R.noticePage('Passport not found', 'The link may be mistyped, or the founder took it down.', { status: 'err', cta: ['/tools/passport', 'Make your own passport'] }), 404);
-  db.track('passport_view');
+  await db.track('passport_view');
   c.header('Cache-Control', 'no-store');
   return c.html(R.passportPage(p));
 });
@@ -88,15 +89,15 @@ function cachedPng(key, make) {
 const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${maxAge}` });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
 app.get('/og/tool/:file', c => { const t = tool(c.req.param('file').replace(/\.png$/, '')); if (!t) return c.notFound(); return pngRes(c, cachedPng('tool:' + t.id, () => og.toolPng(t, CATS[t.cat]))); });
-app.get('/og/p/:file', c => {
-  const p = db.getPassport(c.req.param('file').replace(/\.png$/, ''));
+app.get('/og/p/:file', async c => {
+  const p = await db.getPassport(c.req.param('file').replace(/\.png$/, ''));
   if (!p) return c.notFound();
   return pngRes(c, cachedPng(`p:${p.slug}:${p.updated_at}`, () => og.passportPng(p.data)), 600);
 });
 
 /* ---------- Public API ---------- */
 app.get('/api/health', c => c.json({ ok: true }));
-app.get('/api/boot', c => c.json({ sponsors: db.activeSponsors(), stats: db.publicStats() }));
+app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats }); });
 
 const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view']);
 app.post('/api/events', async c => {
@@ -105,8 +106,8 @@ app.post('/api/events', async c => {
   if (!EVENTS.has(b?.name)) return c.body(null, 204);
   const key = str(b.key, 60);
   if (b.name === 'tool_open' && !tool(key)) return c.body(null, 204);
-  db.track(b.name, key);
-  if (b.name === 'sponsor_view' && /^\d+$/.test(key)) db.sponsorImpressions([Number(key)]);
+  await db.track(b.name, key);
+  if (b.name === 'sponsor_view' && /^\d+$/.test(key)) await db.sponsorImpressions([Number(key)]);
   return c.body(null, 204);
 });
 
@@ -123,16 +124,16 @@ function cleanPassport(d) {
 app.post('/api/passports', async c => {
   limit(c, 'pp', 10, 3600_000);
   const b = await body(c), data = cleanPassport(b.data);
-  const { slug, editKey } = db.createPassport(data);
+  const { slug, editKey } = await db.createPassport(data);
   return c.json({ slug, editKey, url: `${mail.BASE_URL}/p/${slug}` }, 201);
 });
 app.put('/api/passports/:slug', async c => {
   limit(c, 'pu', 60, 3600_000);
   const b = await body(c), data = cleanPassport(b.data);
-  if (!db.updatePassport(c.req.param('slug'), str(b.editKey, 64), data)) throw new Bad('This browser cannot edit that passport. Publish a new one instead.', 403);
+  if (!await db.updatePassport(c.req.param('slug'), str(b.editKey, 64), data)) throw new Bad('This browser cannot edit that passport. Publish a new one instead.', 403);
   return c.json({ ok: true });
 });
-app.get('/api/passports/:slug', c => { const p = db.getPassport(c.req.param('slug')); return p ? c.json({ slug: p.slug, data: p.data, updated_at: p.updated_at }) : c.json({ error: 'Not found' }, 404); });
+app.get('/api/passports/:slug', async c => { const p = await db.getPassport(c.req.param('slug')); return p ? c.json({ slug: p.slug, data: p.data, updated_at: p.updated_at }) : c.json({ error: 'Not found' }, 404); });
 
 app.post('/api/leads', async c => {
   limit(c, 'lead', 6, 3600_000);
@@ -147,9 +148,9 @@ app.post('/api/leads', async c => {
   let website = str(b.website, 300);
   if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
   const lead = { kind, name, email, company: str(b.company, 120), website, topic: str(b.topic, 200), message: str(b.message, 4000), snapshot: str(b.snapshot, 1000), utm: str(b.utm, 200) };
-  const id = db.addLead(lead);
-  db.track('lead', kind);
-  mail.notifyOwner(`New ${kind === 'sponsor' ? 'sponsor' : 'client'} lead: ${lead.company || lead.name}`,
+  const id = await db.addLead(lead);
+  await db.track('lead', kind);
+  await mail.notifyOwner(`New ${kind === 'sponsor' ? 'sponsor' : 'client'} lead: ${lead.company || lead.name}`,
     `${lead.name} <${lead.email}>\n${lead.company || ''} ${lead.website || ''}\nTopic: ${lead.topic}\n\n${lead.message}\n\n${lead.snapshot ? 'Snapshot: ' + lead.snapshot + '\n' : ''}Admin: ${mail.BASE_URL}/admin#leads`);
   return c.json({ ok: true, id }, 201);
 });
@@ -160,31 +161,31 @@ app.post('/api/subscribe', async c => {
   if (b.hp) return c.json({ ok: true, confirm: false });
   const email = str(b.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) throw new Bad('Check the email address.');
-  if (db.isSuppressed(email)) db.db.prepare('DELETE FROM suppression WHERE email = ? AND reason = ?').run(email, 'unsubscribed');
-  const r = db.addSubscriber(email, str(b.source, 40) || 'site');
+  await db.unsuppress(email, 'unsubscribed');
+  const r = await db.addSubscriber(email, str(b.source, 40) || 'site');
   let confirm = false;
   if (mail.mailConfigured()) { try { confirm = await mail.sendConfirm(email, r.token); } catch (e) { console.error('confirm mail failed:', e.message); } }
-  else db.confirmSubscriber(r.token);
+  else await db.confirmSubscriber(r.token);
   return c.json({ ok: true, confirm });
 });
-app.get('/s/confirm/:token', c => db.confirmSubscriber(c.req.param('token'))
+app.get('/s/confirm/:token', async c => await db.confirmSubscriber(c.req.param('token'))
   ? c.html(R.noticePage('You are on the list', 'One email a week: real numbers from the platform and one new tool. Every email has a one-click unsubscribe.'))
   : c.html(R.noticePage('That link has expired', 'Subscribe again from the site and use the newest email.', { status: 'err', cta: ['/#letter', 'Back to the site'] }), 404));
-const unsubSub = c => db.unsubscribe(c.req.param('token'))
+const unsubSub = async c => await db.unsubscribe(c.req.param('token'))
   ? c.html(R.noticePage('Unsubscribed', 'You will not get the weekly letter again. Sorry to see you go.', { cta: ['/', 'Back to the site'] }))
   : c.html(R.noticePage('Link not recognised', 'You may already be unsubscribed.', { status: 'err', cta: ['/', 'Back to the site'] }), 404);
 app.get('/s/unsub/:token', unsubSub);
 app.post('/s/unsub/:token', unsubSub);
-const unsubOutreach = c => {
+const unsubOutreach = async c => {
   const email = mail.readUnsubToken(c.req.param('token'));
   if (!email) return c.html(R.noticePage('Link not recognised', 'Reply to the email with "unsubscribe" and we will remove you by hand.', { status: 'err', cta: ['/', 'Back to the site'] }), 404);
-  db.suppress(email, 'unsubscribed');
+  await db.suppress(email, 'unsubscribed');
   return c.html(R.noticePage('You will not hear from us again', 'Your address is on our do-not-contact list. Nobody at Monthwick will email you again.', { cta: ['/', 'Back to the site'] }));
 };
 app.get('/u/:token', unsubOutreach);
 app.post('/u/:token', unsubOutreach);
 
-app.get('/go/s/:id', c => { const url = db.sponsorClick(Number(c.req.param('id'))); return url && /^https?:\/\//i.test(url) ? c.redirect(url, 302) : c.redirect('/', 302); });
+app.get('/go/s/:id', async c => { const url = await db.sponsorClick(Number(c.req.param('id'))); return url && /^https?:\/\//i.test(url) ? c.redirect(url, 302) : c.redirect('/', 302); });
 
 /* ---------- Admin ---------- */
 const ADMIN_TOKEN = env.ADMIN_TOKEN || '';
@@ -197,28 +198,30 @@ app.use('/admin/api/*', async (c, next) => {
   c.header('Cache-Control', 'no-store');
   await next();
 });
-app.get('/admin', c => c.html(readFileSync('web/admin/index.html', 'utf8')));
+const ADMIN_HTML = new URL('../web/admin/index.html', import.meta.url);
+app.get('/admin', c => c.html(readFileSync(ADMIN_HTML, 'utf8')));
 app.use('/admin/*', serveStatic({ root: './web' }));
 
 const A = new Hono();
-A.get('/overview', c => c.json({ ...db.adminOverview(), mail: mail.mailConfigured(), agent: existsSync(env.AGENT_FILE || 'data/agent.json') }));
-A.get('/leads', c => c.json(db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
-A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
-A.get('/passports', c => c.json(db.listPassports(100)));
-A.get('/subscribers.csv', c => {
-  const rows = db.listSubscribers({ confirmedOnly: c.req.query('confirmed') === '1' });
+const HOSTED = !!env.VERCEL; // serverless: agent runs are started from a computer, not from the admin
+A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail.mailConfigured(), agent: existsSync(env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, storage: db.STORAGE }));
+A.get('/leads', async c => c.json(await db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
+A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); await db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
+A.get('/passports', async c => c.json(await db.listPassports(100)));
+A.get('/subscribers.csv', async c => {
+  const rows = await db.listSubscribers({ confirmedOnly: c.req.query('confirmed') === '1' });
   const csv = 'email,source,confirmed,created_at\r\n' + rows.map(r => [r.email, r.source || '', r.confirmed, r.created_at].join(',')).join('\r\n') + '\r\n';
   return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="monthwick-subscribers.csv"' });
 });
 
-A.get('/drafts', c => c.json(db.listDrafts({ status: c.req.query('status') || undefined, channel: c.req.query('channel') || undefined, limit: 200 })));
+A.get('/drafts', async c => c.json(await db.listDrafts({ status: c.req.query('status') || undefined, channel: c.req.query('channel') || undefined, limit: 200 })));
 A.patch('/drafts/:id', async c => {
-  const id = Number(c.req.param('id')), d = db.getDraft(id), b = await body(c);
+  const id = Number(c.req.param('id')), d = await db.getDraft(id), b = await body(c);
   if (!d) throw new Bad('Draft not found.', 404);
   if (!['approved', 'rejected', 'pending', 'sent'].includes(b.status)) throw new Bad('Unknown status.');
   if (b.status === 'sent' && d.channel === 'email') throw new Bad('Email drafts are marked sent by sending them.');
   if (d.status === 'sent') throw new Bad('This draft was already sent.');
-  db.setDraftStatus(id, b.status, { body: b.body ? str(b.body, 20000) : undefined, title: b.title ? str(b.title, 300) : undefined });
+  await db.setDraftStatus(id, b.status, { body: b.body ? str(b.body, 20000) : undefined, title: b.title ? str(b.title, 300) : undefined });
   return c.json({ ok: true });
 });
 A.post('/drafts/:id/send', async c => {
@@ -226,12 +229,12 @@ A.post('/drafts/:id/send', async c => {
   catch (e) { throw new Bad(e.message); }
 });
 
-A.get('/prospects', c => c.json(db.listProspects({ status: c.req.query('status') || undefined, kind: c.req.query('kind') || undefined, limit: 500 })));
+A.get('/prospects', async c => c.json(await db.listProspects({ status: c.req.query('status') || undefined, kind: c.req.query('kind') || undefined, limit: 500 })));
 A.post('/prospects', async c => {
   const b = await body(c), email = str(b.email, 254).toLowerCase();
   if (email && !EMAIL_RE.test(email)) throw new Bad('Check the email address.');
   if (!email && !b.website) throw new Bad('Add an email or a website.');
-  const id = db.upsertProspect({ kind: ['sponsor', 'partner', 'community', 'press', 'founder'].includes(b.kind) ? b.kind : 'sponsor', name: str(b.name, 100), company: str(b.company, 120), email: email || null, website: str(b.website, 300), role: str(b.role, 100), notes: str(b.notes, 2000), source: 'admin' });
+  const id = await db.upsertProspect({ kind: ['sponsor', 'partner', 'community', 'press', 'founder'].includes(b.kind) ? b.kind : 'sponsor', name: str(b.name, 100), company: str(b.company, 120), email: email || null, website: str(b.website, 300), role: str(b.role, 100), notes: str(b.notes, 2000), source: 'admin' });
   return c.json({ ok: true, id }, 201);
 });
 A.post('/prospects/import', async c => {
@@ -245,25 +248,25 @@ A.post('/prospects/import', async c => {
     const get = k => at(k) >= 0 ? String(r[at(k)] || '').trim() : '';
     const email = get('email').toLowerCase();
     if ((email && !EMAIL_RE.test(email)) || (!email && !get('website'))) { skipped++; continue; }
-    if (email && db.isSuppressed(email)) { blocked++; continue; }
+    if (email && await db.isSuppressed(email)) { blocked++; continue; }
     const kind = ['sponsor', 'partner', 'community', 'press', 'founder'].includes(get('kind')) ? get('kind') : 'sponsor';
-    db.upsertProspect({ kind, name: get('name'), email: email || null, company: get('company'), website: get('website'), role: get('role'), notes: get('notes'), source: 'import:admin' }); added++;
+    await db.upsertProspect({ kind, name: get('name'), email: email || null, company: get('company'), website: get('website'), role: get('role'), notes: get('notes'), source: 'import:admin' }); added++;
   }
   return c.json({ ok: true, added, skipped, blocked });
 });
-A.post('/suppress', async c => { const b = await body(c), email = str(b.email, 254).toLowerCase(); if (!EMAIL_RE.test(email)) throw new Bad('Check the email address.'); db.suppress(email, 'manual'); return c.json({ ok: true }); });
+A.post('/suppress', async c => { const b = await body(c), email = str(b.email, 254).toLowerCase(); if (!EMAIL_RE.test(email)) throw new Bad('Check the email address.'); await db.suppress(email, 'manual'); return c.json({ ok: true }); });
 
-A.get('/campaigns', c => c.json(db.listCampaigns(100)));
-A.patch('/campaigns/:id', async c => { const b = await body(c); if (!['draft', 'approved', 'live', 'done'].includes(b.status)) throw new Bad('Unknown status.'); db.setCampaignStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
+A.get('/campaigns', async c => c.json(await db.listCampaigns(100)));
+A.patch('/campaigns/:id', async c => { const b = await body(c); if (!['draft', 'approved', 'live', 'done'].includes(b.status)) throw new Bad('Unknown status.'); await db.setCampaignStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
 A.get('/campaigns/:id/export', async c => {
   const { campaignCsv } = await import('../agent/exports.js');
-  const camp = db.getCampaign(Number(c.req.param('id')));
+  const camp = await db.getCampaign(Number(c.req.param('id')));
   if (!camp) throw new Bad('Campaign not found.', 404);
   let out; try { out = campaignCsv(camp, c.req.query('format') || undefined); } catch (e) { throw new Bad(e.message); }
   return c.body(out.csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${out.filename.replace(/[^\w.-]/g, '_')}"` });
 });
 
-A.get('/sponsors', c => c.json(db.listSponsors()));
+A.get('/sponsors', async c => c.json(await db.listSponsors()));
 function cleanSponsor(b, partial) {
   const s = {};
   for (const k of ['name', 'line', 'url', 'placement', 'starts_on', 'ends_on']) if (b[k] !== undefined) s[k] = str(b[k], k === 'line' ? 140 : 300);
@@ -275,23 +278,24 @@ function cleanSponsor(b, partial) {
   for (const k of ['starts_on', 'ends_on']) if (s[k] && !/^\d{4}-\d{2}-\d{2}$/.test(s[k])) throw new Bad('Dates must look like 2027-01-31.');
   return s;
 }
-A.post('/sponsors', async c => c.json({ ok: true, id: db.addSponsor(cleanSponsor(await body(c))) }, 201));
-A.patch('/sponsors/:id', async c => c.json({ ok: db.updateSponsor(Number(c.req.param('id')), cleanSponsor(await body(c), true)) }));
-A.delete('/sponsors/:id', c => c.json({ ok: db.deleteSponsor(Number(c.req.param('id'))) }));
+A.post('/sponsors', async c => c.json({ ok: true, id: await db.addSponsor(cleanSponsor(await body(c))) }, 201));
+A.patch('/sponsors/:id', async c => c.json({ ok: await db.updateSponsor(Number(c.req.param('id')), cleanSponsor(await body(c), true)) }));
+A.delete('/sponsors/:id', async c => c.json({ ok: await db.deleteSponsor(Number(c.req.param('id'))) }));
 
 A.get('/agent/tasks', async c => {
   const { TASKS } = await import('../agent/run.js');
-  return c.json({ ready: existsSync(env.AGENT_FILE || 'data/agent.json'), tasks: Object.entries(TASKS).map(([id, t]) => ({ id, title: t.title, description: t.description })) });
+  return c.json({ ready: !HOSTED && existsSync(env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, tasks: Object.entries(TASKS).map(([id, t]) => ({ id, title: t.title, description: t.description })) });
 });
 A.post('/agent/run', async c => {
+  if (HOSTED) throw new Bad('On Vercel, start agent runs from your computer: npm run agent -- run content. A run can take up to 30 minutes, longer than Vercel keeps a request open. Drafts still land in this queue.');
   const b = await body(c);
   const { startTask } = await import('../agent/run.js');
-  if (db.listRuns(5).some(r => r.status === 'running')) throw new Bad('A run is already in progress. Wait for it to finish.', 409);
-  let started; try { started = startTask(String(b.task || ''), { notes: str(b.notes, 2000) || undefined }); } catch (e) { throw new Bad(e.message); }
+  if ((await db.listRuns(5)).some(r => r.status === 'running')) throw new Bad('A run is already in progress. Wait for it to finish.', 409);
+  let started; try { started = await startTask(String(b.task || ''), { notes: str(b.notes, 2000) || undefined }); } catch (e) { throw new Bad(e.message); }
   started.done.then(r => { if (r.status !== 'done') console.error(`Agent run ${r.runId} ended: ${r.status} ${r.error || ''}`); });
   return c.json({ ok: true, runId: started.runId }, 202);
 });
-A.get('/runs', async c => { const { CONSOLE_URL } = await import('../agent/config.js'); return c.json(db.listRuns(50).map(r => ({ ...r, console_url: r.session_id ? CONSOLE_URL(r.session_id) : null }))); });
+A.get('/runs', async c => { const { CONSOLE_URL } = await import('../agent/config.js'); return c.json((await db.listRuns(50)).map(r => ({ ...r, console_url: r.session_id ? CONSOLE_URL(r.session_id) : null }))); });
 app.route('/admin/api', A);
 
 /* ---------- Not found ---------- */
@@ -300,7 +304,7 @@ app.notFound(c => c.req.path.startsWith('/api/') ? c.json({ error: 'Not found' }
 export default app;
 const { fileURLToPath } = await import('node:url');
 const { resolve } = await import('node:path');
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (!env.VERCEL && process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   serve({ fetch: app.fetch, port: PORT }, info => {
     console.log(`Monthwick running at http://localhost:${info.port}`);
     if (!ADMIN_TOKEN) console.log('Admin is off. Set ADMIN_TOKEN in .env to use /admin.');

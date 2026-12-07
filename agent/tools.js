@@ -226,8 +226,8 @@ export function isPrivateAddress(ip) {
   return true; // not an IP at all: treat as unsafe
 }
 
-function allowedProspectHosts() {
-  const rows = db.prepare(`SELECT website FROM prospects WHERE website IS NOT NULL AND website <> '' AND status <> 'do_not_contact'`).all();
+async function allowedProspectHosts() {
+  const rows = await db.prepare(`SELECT website FROM prospects WHERE website IS NOT NULL AND website <> '' AND status <> 'do_not_contact'`).all();
   return new Set(rows.map(r => siteHost(r.website)).filter(Boolean));
 }
 
@@ -308,9 +308,9 @@ async function safeFetch(url, allowedHosts, hops = 0) {
 
 /* ---------------- Handlers ---------------- */
 const handlers = {
-  get_platform_facts() {
+  async get_platform_facts() {
     const facts = readFileSync(FACTS_URL, 'utf8');
-    const taken = activeSponsors().map(x => x.placement);
+    const taken = (await activeSponsors()).map(x => x.placement);
     const toolTaken = TOOL_IDS.filter(id => taken.includes('tool:' + id));
     const catTaken = Object.keys(CATEGORIES).filter(c => taken.includes('cat:' + c));
     return [
@@ -326,10 +326,10 @@ const handlers = {
     ].join('\n');
   },
 
-  get_platform_stats({ days } = {}) {
+  async get_platform_stats({ days } = {}) {
     const d = clampInt(days, 1, 90, 30);
-    const o = adminOverview();
-    const pub = publicStats();
+    const [o, pub] = await Promise.all([adminOverview(), publicStats()]);
+    const totals = d === 30 ? o.events30d : Object.fromEntries((await db.prepare(`SELECT name, SUM(count) AS n FROM events_daily WHERE day >= date('now', ?) GROUP BY name`).all(`-${d} days`)).map(r => [r.name, r.n]));
     return JSON.stringify({
       note: 'Only "public" numbers may appear in marketing. Quote them exactly or not at all. "internal" is for planning only.',
       public: {
@@ -341,7 +341,7 @@ const handlers = {
       },
       internal: {
         window_days: d,
-        event_totals: d === 30 ? o.events30d : Object.fromEntries(db.prepare(`SELECT name, SUM(count) AS n FROM events_daily WHERE day >= date('now', ?) GROUP BY name`).all(`-${d} days`).map(r => [r.name, r.n])),
+        event_totals: totals,
         most_opened_tools_30d: o.topTools,
         new_leads_waiting: o.leadsNew, leads_total: o.leadsTotal,
         drafts_waiting_for_review: o.draftsPending, outreach_emails_sent_today: o.emailsSentToday,
@@ -350,10 +350,10 @@ const handlers = {
     }, null, 1);
   },
 
-  list_prospects({ status, kind, limit } = {}) {
+  async list_prospects({ status, kind, limit } = {}) {
     if (status && !PROSPECT_STATUSES.includes(status)) fail(`status must be one of ${PROSPECT_STATUSES.join(', ')}.`);
     if (kind && !PROSPECT_KINDS.includes(kind)) fail(`kind must be one of ${PROSPECT_KINDS.join(', ')}.`);
-    const rows = listProspects({ status, kind, limit: clampInt(limit, 1, 100, 40) });
+    const rows = await listProspects({ status, kind, limit: clampInt(limit, 1, 100, 40) });
     if (!rows.length) return 'No prospects match. Prospects are added by the team (npm run agent -- prospects import <file.csv>) or with add_prospect from names in the task notes.';
     return JSON.stringify(rows.map(r => ({
       id: r.id, kind: r.kind, company: r.company, name: r.name, role: r.role, website: r.website,
@@ -361,14 +361,14 @@ const handlers = {
     })), null, 1);
   },
 
-  add_prospect(input = {}) {
+  async add_prospect(input = {}) {
     const kind = s(input.kind) || 'sponsor';
     if (!PROSPECT_KINDS.includes(kind)) fail(`kind must be one of ${PROSPECT_KINDS.join(', ')}.`);
     const company = s(input.company);
     if (!company) fail('company is required.');
     const email = s(input.email).toLowerCase() || null;
     if (email && !EMAIL_RE.test(email)) fail(`"${input.email}" is not a valid email address. Leave email out if you do not have one from the notes or their site.`);
-    if (email && isSuppressed(email)) fail('This person is on the do-not-contact list. Do not add or contact them.');
+    if (email && await isSuppressed(email)) fail('This person is on the do-not-contact list. Do not add or contact them.');
     let website = s(input.website) || null;
     const host = siteHost(website);
     if (website && !host) fail(`"${website}" is not a valid website address.`);
@@ -376,29 +376,29 @@ const handlers = {
     if (!email && !website) fail('Give at least a website or an email address.');
 
     let existingId = null;
-    if (email) existingId = db.prepare('SELECT id FROM prospects WHERE email = ?').get(email)?.id ?? null;
+    if (email) existingId = (await db.prepare('SELECT id FROM prospects WHERE email = ?').get(email))?.id ?? null;
     if (!existingId && host) {
-      const match = db.prepare(`SELECT id, website, status FROM prospects WHERE website IS NOT NULL AND website <> ''`).all().find(r => siteHost(r.website) === host);
+      const match = (await db.prepare(`SELECT id, website, status FROM prospects WHERE website IS NOT NULL AND website <> ''`).all()).find(r => siteHost(r.website) === host);
       if (match) {
         if (match.status === 'do_not_contact') fail('This company is on the do-not-contact list. Do not add or contact them.');
         existingId = match.id;
       }
     }
     if (existingId) {
-      const cur = getProspect(existingId);
+      const cur = await getProspect(existingId);
       if (cur.status === 'do_not_contact') fail('This prospect is on the do-not-contact list. Do not contact them.');
-      db.prepare(`UPDATE prospects SET name = COALESCE(?, name), company = COALESCE(?, company), website = COALESCE(?, website),
+      await db.prepare(`UPDATE prospects SET name = COALESCE(?, name), company = COALESCE(?, company), website = COALESCE(?, website),
         role = COALESCE(?, role), notes = COALESCE(?, notes), email = COALESCE(email, ?) WHERE id = ?`)
         .run(s(input.name) || null, company, website, s(input.role) || null, s(input.notes) || null, email, existingId);
       return `Prospect #${existingId} (${company}) already existed; details updated. Status: ${cur.status}.`;
     }
-    const id = upsertProspect({ kind, company, name: s(input.name) || null, email, website, role: s(input.role) || null, notes: s(input.notes) || null, source: 'agent' });
+    const id = await upsertProspect({ kind, company, name: s(input.name) || null, email, website, role: s(input.role) || null, notes: s(input.notes) || null, source: 'agent' });
     return `Prospect #${id} (${company}) added with status new.`;
   },
 
   async fetch_prospect_website({ url } = {}) {
     if (!s(url)) fail('url is required.');
-    const hosts = allowedProspectHosts();
+    const hosts = await allowedProspectHosts();
     if (!hosts.size) fail('No prospects with websites are in the database yet.');
     const { finalUrl, html, type } = await safeFetch(s(url), hosts);
     const { title, desc, text } = /html/i.test(type) ? htmlToText(html) : { title: '', desc: '', text: html };
@@ -412,8 +412,8 @@ const handlers = {
     return trackedUrl(path, { source, medium: s(medium) || 'social', campaign });
   },
 
-  list_drafts({ status, channel, limit } = {}) {
-    const rows = listDrafts({ status, channel, limit: clampInt(limit, 1, 100, 30) });
+  async list_drafts({ status, channel, limit } = {}) {
+    const rows = await listDrafts({ status, channel, limit: clampInt(limit, 1, 100, 30) });
     if (!rows.length) return 'The queue is empty.';
     return JSON.stringify(rows.map(r => ({
       id: r.id, channel: r.channel, kind: r.kind, status: r.status, title: r.title, subject: r.meta?.subject,
@@ -422,7 +422,7 @@ const handlers = {
     })), null, 1);
   },
 
-  create_draft(input = {}, ctx = {}) {
+  async create_draft(input = {}, ctx = {}) {
     if ((ctx.draftsThisRun || 0) >= MAX_DRAFTS_PER_RUN) fail(`This run already saved ${MAX_DRAFTS_PER_RUN} drafts, the most allowed in one run. Stop drafting and call finish_run.`);
     const channel = s(input.channel);
     if (!DRAFT_CHANNELS.includes(channel)) fail(`channel must be one of ${DRAFT_CHANNELS.join(', ')}.`);
@@ -446,9 +446,9 @@ const handlers = {
         break;
       case 'email': {
         if (!Number.isInteger(input.prospect_id)) fail('Email drafts need prospect_id. Use list_prospects to find it.');
-        prospect = getProspect(input.prospect_id);
+        prospect = await getProspect(input.prospect_id);
         if (!prospect) fail(`There is no prospect #${input.prospect_id}.`);
-        if (prospect.status === 'do_not_contact' || (prospect.email && isSuppressed(prospect.email))) fail(`Prospect #${prospect.id} is on the do-not-contact list. Do not contact them in any channel.`);
+        if (prospect.status === 'do_not_contact' || (prospect.email && await isSuppressed(prospect.email))) fail(`Prospect #${prospect.id} is on the do-not-contact list. Do not contact them in any channel.`);
         if (!prospect.email) fail(`Prospect #${prospect.id} has no email address on file. Skip them; never guess an address.`);
         const subject = s(input.subject);
         if (!subject) fail('Email drafts need a subject.');
@@ -459,12 +459,12 @@ const handlers = {
         const emailDraft = statuses => db.prepare(`SELECT id, status FROM drafts WHERE channel = 'email' AND prospect_id = ?
           AND status IN (${statuses.map(() => '?').join(',')}) ORDER BY id DESC LIMIT 1`).get(prospect.id, ...statuses);
         if (s(input.kind) === 'follow-up') {
-          if (!emailDraft(['sent'])) fail('A follow-up needs a first email that was actually sent.');
+          if (!(await emailDraft(['sent']))) fail('A follow-up needs a first email that was actually sent.');
           if (prospect.status === 'replied' || prospect.status === 'won' || prospect.status === 'lost') fail(`Prospect #${prospect.id} already ${prospect.status === 'replied' ? 'replied' : 'has an outcome'}; a person handles the conversation from here.`);
-          const open = emailDraft(['pending', 'approved']);
+          const open = await emailDraft(['pending', 'approved']);
           if (open) fail(`Prospect #${prospect.id} already has email draft #${open.id} waiting (${open.status}).`);
         } else {
-          const dup = emailDraft(['pending', 'approved', 'sent']);
+          const dup = await emailDraft(['pending', 'approved', 'sent']);
           if (dup) fail(`Prospect #${prospect.id} already has email draft #${dup.id} (${dup.status}). Do not contact them twice; write a "follow-up" only when the team asks for follow-ups.`);
         }
         meta.subject = subject;
@@ -475,11 +475,10 @@ const handlers = {
       case 'ad': if (chars(body) > 1000) fail('Ad copy drafts must be 1,000 characters or fewer. Use create_campaign for full ad plans.'); break;
     }
     if (input.campaign_id != null) {
-      if (!Number.isInteger(input.campaign_id) || !db.prepare('SELECT 1 FROM campaigns WHERE id = ?').get(input.campaign_id)) fail(`There is no campaign #${input.campaign_id}.`);
+      if (!Number.isInteger(input.campaign_id) || !(await db.prepare('SELECT 1 FROM campaigns WHERE id = ?').get(input.campaign_id))) fail(`There is no campaign #${input.campaign_id}.`);
     }
     if (input.prospect_id != null && channel !== 'email') {
-      if (!Number.isInteger(input.prospect_id) || !getProspect(input.prospect_id)) fail(`There is no prospect #${input.prospect_id}.`);
-      prospect = getProspect(input.prospect_id);
+      if (!Number.isInteger(input.prospect_id) || !(prospect = await getProspect(input.prospect_id))) fail(`There is no prospect #${input.prospect_id}.`);
       if (prospect.status === 'do_not_contact') fail(`Prospect #${prospect.id} is on the do-not-contact list. Do not contact them in any channel.`);
     }
     if (s(input.scheduled_for)) {
@@ -490,17 +489,17 @@ const handlers = {
     if (s(input.notes)) meta.notes = s(input.notes);
     if (ctx.runId) meta.run_id = ctx.runId;
 
-    const id = addDraft({
+    const id = await addDraft({
       channel, kind: s(input.kind) || null, title: title || (meta.subject ?? null), body,
       prospect_id: prospect?.id ?? null, campaign_id: input.campaign_id ?? null, meta, created_by: 'agent'
     });
-    if (prospect && prospect.status === 'new' && channel === 'email') setProspectStatus(prospect.id, 'drafted');
+    if (prospect && prospect.status === 'new' && channel === 'email') await setProspectStatus(prospect.id, 'drafted');
     ctx.draftsThisRun = (ctx.draftsThisRun || 0) + 1;
     return `Draft #${id} saved to the review queue (${channel}, pending). Nothing is posted or sent until a person approves it.`;
   },
 
-  list_campaigns({ limit } = {}) {
-    const rows = listCampaigns(clampInt(limit, 1, 50, 20));
+  async list_campaigns({ limit } = {}) {
+    const rows = await listCampaigns(clampInt(limit, 1, 50, 20));
     if (!rows.length) return 'No campaign plans yet.';
     return JSON.stringify(rows.map(r => ({
       id: r.id, name: r.name, channel: r.channel, objective: r.objective, status: r.status,
@@ -510,9 +509,9 @@ const handlers = {
     })), null, 1);
   },
 
-  create_campaign(input = {}, ctx = {}) {
+  async create_campaign(input = {}, ctx = {}) {
     const plan = validateCampaign(input);
-    const id = addCampaign({
+    const id = await addCampaign({
       name: plan.name, channel: plan.channel, objective: plan.objective,
       budget_cents: plan.total_budget_usd_cents, plan: { ...plan, run_id: ctx.runId || undefined }
     });
@@ -521,11 +520,11 @@ const handlers = {
     return `Campaign plan #${id} saved for review: ${plan.ad_groups.length} ad group(s), ${ads} ad(s), $${(plan.daily_budget_usd_cents / 100).toFixed(2)}/day, $${(plan.total_budget_usd_cents / 100).toFixed(2)} total. Nothing is bought; the team exports it with: npm run agent -- export ${id} ${fmt}`;
   },
 
-  finish_run({ summary } = {}, ctx = {}) {
+  async finish_run({ summary } = {}, ctx = {}) {
     const text = s(summary);
     if (!text) fail('summary is empty.');
     ctx.summary = text;
-    if (ctx.runId) updateRun(ctx.runId, { summary: text });
+    if (ctx.runId) await updateRun(ctx.runId, { summary: text });
     return 'Report saved. The run is finished; stop here.';
   }
 };

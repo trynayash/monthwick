@@ -64,18 +64,18 @@ let clientInstance;
 const client = () => (clientInstance ??= new Anthropic());
 
 /**
- * Starts a task. Returns at once with the run id; `done` resolves when the session ends.
+ * Starts a task. Resolves as soon as the run is recorded, with the run id; `done` resolves when the session ends.
  * Throws straight away (before anything is recorded) if the task name is wrong or setup has not run.
  * @param {keyof TASKS} task
  * @param {{ notes?: string, onEvent?: (kind: string, data: any) => void, client?: object }} [opts]  client: a stand-in SDK client, for tests
- * @returns {{ runId: number, done: Promise<{ runId: number, sessionId: string|null, status: string, summary: string|null, error?: string }> }}
+ * @returns {Promise<{ runId: number, done: Promise<{ runId: number, sessionId: string|null, status: string, summary: string|null, error?: string }> }>}
  */
-export function startTask(task, { notes, onEvent, client: injected } = {}) {
+export async function startTask(task, { notes, onEvent, client: injected } = {}) {
   const def = TASKS[task];
   if (!def) throw new Error(`Unknown task "${task}". Choose one of: ${Object.keys(TASKS).join(', ')}.`);
   const ids = readAgentIds();
   const cleanNotes = notes ? String(notes).trim().slice(0, 4000) : '';
-  const runId = startRun(task, cleanNotes ? { notes: cleanNotes } : {});
+  const runId = await startRun(task, cleanNotes ? { notes: cleanNotes } : {});
   const done = runSession({ runId, task, def, notes: cleanNotes, ids, emit: onEvent || (() => {}), c: injected });
   return { runId, done };
 }
@@ -93,7 +93,7 @@ async function runSession({ runId, task, def, notes, ids, emit, c: injected }) {
       budget: { type: 'limit', max_list_cost: { amount: String(BUDGET_CENTS), currency: 'USD' } }
     });
     sessionId = session.id;
-    updateRun(runId, { session_id: sessionId });
+    await updateRun(runId, { session_id: sessionId });
     emit('session', { sessionId, url: CONSOLE_URL(sessionId) });
     console.log(`[agent] run ${runId} (${task}) session ${sessionId}: ${CONSOLE_URL(sessionId)}`);
 
@@ -199,7 +199,7 @@ async function runSession({ runId, task, def, notes, ids, emit, c: injected }) {
     console.error(`[agent] run ${runId} failed:`, error);
   }
   const summary = ctx.summary || (lastText ? lastText.slice(0, 8000) : null);
-  updateRun(runId, { status, summary, error, cost_cents: costCents, ended_at: now() });
+  await updateRun(runId, { status, summary, error, cost_cents: costCents, ended_at: now() }).catch(e => console.error(`[agent] could not save run ${runId}:`, e.message));
   emit('done', { status, summary, error, costCents });
   return { runId, sessionId, status, summary, ...(error ? { error } : {}) };
 }

@@ -7,7 +7,7 @@ The project has three parts:
 | Part | What it is | Where |
 |---|---|---|
 | **Website** | Landing page, workbench, 24 tool pages, passports | `web/` (plain HTML, CSS and JavaScript, no build step) |
-| **Server** | Database, API, short passport links, preview images, email, admin | `server/` (Node 22, Hono, SQLite) |
+| **Server** | Database, API, short passport links, preview images, email, admin | `server/` (Node 22, Hono, SQLite via libSQL; Turso when hosted) |
 | **Marketing agent** | Drafts posts, outreach emails and ad plans for Monthwick only, into an approval queue | `agent/` (Claude Managed Agents) |
 
 The marketing plan, in plain language: **[docs/MARKETING.md](docs/MARKETING.md)**.
@@ -33,11 +33,11 @@ npm run dev
 - Site: http://localhost:8787
 - Admin: http://localhost:8787/admin (sign in with your `ADMIN_TOKEN`)
 
-The database is a single file, `data/monthwick.db`, created on first start. Back it up.
+Locally the database is a single file, `data/monthwick.db`, created on first start. Back it up. Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use a hosted Turso database instead.
 
 ## Put it online
 
-Any host that runs a Docker container or a Node app works (Render, Railway, Fly.io, a small VPS).
+Vercel is covered below. Any host that runs a Docker container or a Node app also works (Render, Railway, Fly.io, a small VPS).
 
 ```bash
 docker build -t monthwick .
@@ -48,6 +48,29 @@ docker run -d -p 8787:8787 --env-file .env -v monthwick-data:/app/data monthwick
 ```
 
 Keep `/app/data` on a persistent volume so passports and leads survive restarts. Set `TRUST_PROXY=1` if the host puts a proxy in front of the app (most do), so rate limits see real visitor addresses.
+
+## Deploy on Vercel
+
+The repo is ready for Vercel: `vercel.json` sends pages and the API to one function (`api/index.js`), and Vercel's CDN serves CSS, JavaScript and fonts.
+
+1. **Import the project.** In Vercel choose Add New → Project → import `monthwick` from GitHub. Keep the settings it reads from `vercel.json`.
+2. **Connect a database.** Vercel wipes a function's disk between requests, so data must live in a hosted database. In the project go to Storage → Create Database → **Turso** (free plan), connect it to the project, and check that `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` appear under Settings → Environment Variables.
+3. **Add settings** under Settings → Environment Variables:
+   - `BASE_URL`: your address, e.g. `https://monthwick.vercel.app`
+   - `ADMIN_TOKEN`: a long random password for `/admin`
+   - `APP_SECRET`: a long random string that signs unsubscribe links (required on Vercel)
+   - Email settings (`SMTP_URL`, `MAIL_FROM`, `MAIL_POSTAL_ADDRESS`, `OWNER_EMAIL`) when you want email
+4. **Redeploy** so the settings take effect.
+
+Without a database connected the site still works, but data is kept in a temporary file and is lost within minutes. The admin overview shows a red "Temporary" warning until Turso is connected.
+
+**The marketing agent on Vercel.** A run can take up to 30 minutes, longer than Vercel keeps a request open, so on Vercel runs start from your computer. Put the same `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in your local `.env`, then:
+
+```bash
+npm run agent -- run content
+```
+
+Drafts land in the approval queue at `/admin`, as usual.
 
 ## Settings
 

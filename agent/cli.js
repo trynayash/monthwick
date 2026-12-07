@@ -95,7 +95,7 @@ async function main() {
       const quiet = !!flag('quiet');
       let started;
       try {
-        started = startTask(task, {
+        started = await startTask(task, {
           notes,
           onEvent: (kind, data) => {
             if (kind === 'session') say(`Run started. Watch it live: ${data.url}\n`);
@@ -112,7 +112,7 @@ async function main() {
       const r = await started.done;
       say(`\nRun #${r.runId} finished: ${r.status}${r.error ? ` (${r.error})` : ''}`);
       if (r.summary) say('\n' + r.summary + '\n');
-      const pending = listDrafts({ status: 'pending', limit: 500 }).length;
+      const pending = (await listDrafts({ status: 'pending', limit: 500 })).length;
       if (pending) say(`${pending} draft(s) waiting for you: npm run agent -- queue`);
       if (r.status !== 'done') process.exitCode = 1;
       return;
@@ -120,7 +120,7 @@ async function main() {
 
     case 'queue': {
       const status = typeof flag('status') === 'string' ? flag('status') : 'pending';
-      const rows = listDrafts({ status, limit: 200 });
+      const rows = await listDrafts({ status, limit: 200 });
       if (!rows.length) { say(`No ${status} drafts.`); return; }
       say(`${rows.length} ${status} draft(s), newest first:\n`);
       rows.forEach(d => printDraft(d));
@@ -129,19 +129,19 @@ async function main() {
     }
 
     case 'show': {
-      const d = getDraft(idArg());
+      const d = await getDraft(idArg());
       if (!d) { say('No such draft.'); process.exitCode = 1; return; }
-      const p = d.prospect_id ? getProspect(d.prospect_id) : null;
+      const p = d.prospect_id ? await getProspect(d.prospect_id) : null;
       if (p) Object.assign(d, { prospect_company: p.company, prospect_name: p.name });
       printDraft(d, true);
       return;
     }
 
     case 'approve': case 'reject': {
-      const id = idArg(); const d = getDraft(id);
+      const id = idArg(); const d = await getDraft(id);
       if (!d) { say('No such draft.'); process.exitCode = 1; return; }
       if (!['pending', 'approved', 'rejected'].includes(d.status)) { say(`Draft #${id} is already ${d.status}.`); return; }
-      setDraftStatus(id, cmd === 'approve' ? 'approved' : 'rejected');
+      await setDraftStatus(id, cmd === 'approve' ? 'approved' : 'rejected');
       say(`Draft #${id} ${cmd === 'approve' ? 'approved' : 'rejected'}.`);
       if (cmd === 'approve') {
         const link = intentLink(d);
@@ -153,11 +153,11 @@ async function main() {
     }
 
     case 'posted': {
-      const id = idArg(); const d = getDraft(id);
+      const id = idArg(); const d = await getDraft(id);
       if (!d) { say('No such draft.'); process.exitCode = 1; return; }
       if (d.channel === 'email') { say('Emails are marked sent automatically by: npm run agent -- send <id>'); return; }
       if (d.status !== 'approved') { say(`Approve draft #${id} first.`); return; }
-      setDraftStatus(id, 'sent');
+      await setDraftStatus(id, 'sent');
       say(`Draft #${id} marked as posted.`);
       return;
     }
@@ -171,7 +171,7 @@ async function main() {
 
     case 'send-approved': {
       const { sendDraft } = await import('../server/mail.js');
-      const rows = listDrafts({ status: 'approved', channel: 'email', limit: 500 }).reverse();
+      const rows = (await listDrafts({ status: 'approved', channel: 'email', limit: 500 })).reverse();
       if (!rows.length) { say('No approved emails waiting.'); return; }
       let sent = 0;
       for (const d of rows) {
@@ -199,15 +199,15 @@ async function main() {
           const email = get('email').toLowerCase();
           if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { say(`Row ${n + 2}: "${email}" is not an email, skipped.`); skipped++; continue; }
           if (!email && !get('website')) { say(`Row ${n + 2}: no email or website, skipped.`); skipped++; continue; }
-          if (email && isSuppressed(email)) { blocked++; continue; }
+          if (email && await isSuppressed(email)) { blocked++; continue; }
           const kind = KINDS.includes(get('kind').toLowerCase()) ? get('kind').toLowerCase() : 'sponsor';
-          upsertProspect({ kind, name: get('name'), email: email || null, company: get('company'), website: get('website'), role: get('role'), notes: get('notes'), source: `import:${basename(file)}` });
+          await upsertProspect({ kind, name: get('name'), email: email || null, company: get('company'), website: get('website'), role: get('role'), notes: get('notes'), source: `import:${basename(file)}` });
           added++;
         }
         say(`${added} prospect(s) added or updated, ${skipped} skipped${blocked ? `, ${blocked} on the do-not-contact list left out` : ''}.`);
         return;
       }
-      const rows = listProspects({ status: typeof flag('status') === 'string' ? flag('status') : undefined, kind: typeof flag('kind') === 'string' ? flag('kind') : undefined, limit: 500 });
+      const rows = await listProspects({ status: typeof flag('status') === 'string' ? flag('status') : undefined, kind: typeof flag('kind') === 'string' ? flag('kind') : undefined, limit: 500 });
       if (!rows.length) { say('No prospects. Import some: npm run agent -- prospects import prospects.csv'); return; }
       for (const p of rows) say(`#${p.id}  ${p.status.padEnd(14)} ${p.kind.padEnd(9)} ${short(p.company || p.name || '', 30).padEnd(30)} ${p.email || p.website || ''}`);
       return;
@@ -216,13 +216,13 @@ async function main() {
     case 'suppress': {
       const email = String(positional[0] || '').trim().toLowerCase();
       if (!email.includes('@')) { say('Give an email address.'); process.exitCode = 1; return; }
-      suppress(email, 'manual');
+      await suppress(email, 'manual');
       say(`${email} will never be contacted again.`);
       return;
     }
 
     case 'campaigns': {
-      const rows = listCampaigns(100);
+      const rows = await listCampaigns(100);
       if (!rows.length) { say('No campaign plans yet. Make some: npm run agent -- run ads'); return; }
       for (const c of rows) say(`#${c.id}  ${c.status.padEnd(9)} ${c.channel.padEnd(9)} $${((c.plan?.daily_budget_usd_cents || 0) / 100).toFixed(0)}/day  ${c.name}`);
       return;
@@ -230,9 +230,9 @@ async function main() {
 
     case 'campaign': {
       const id = idArg(); const status = positional[1];
-      if (!getCampaign(id)) { say('No such campaign.'); process.exitCode = 1; return; }
+      if (!(await getCampaign(id))) { say('No such campaign.'); process.exitCode = 1; return; }
       if (!['draft', 'approved', 'live', 'done'].includes(status)) { say('Status must be draft, approved, live or done.'); process.exitCode = 1; return; }
-      setCampaignStatus(id, status);
+      await setCampaignStatus(id, status);
       say(`Campaign #${id} is now ${status}.`);
       return;
     }
@@ -241,7 +241,7 @@ async function main() {
       const { campaignCsv } = await import('./exports.js');
       const id = idArg();
       try {
-        const { filename, csv, notes } = campaignCsv(getCampaign(id), positional[1]);
+        const { filename, csv, notes } = campaignCsv(await getCampaign(id), positional[1]);
         mkdirSync(resolve('data/exports'), { recursive: true });
         const out = resolve('data/exports', filename);
         writeFileSync(out, csv);
@@ -252,7 +252,7 @@ async function main() {
     }
 
     case 'runs': {
-      const rows = listRuns(50);
+      const rows = await listRuns(50);
       if (!rows.length) { say('No runs yet. Try: npm run agent -- run content'); return; }
       for (const r of rows) say(`#${r.id}  ${r.started_at.slice(0, 16).replace('T', ' ')}  ${r.task.padEnd(9)} ${r.status.padEnd(15)} ${r.cost_cents != null ? '$' + (r.cost_cents / 100).toFixed(2) : ''}  ${short(r.error || r.summary || '', 70)}`);
       return;

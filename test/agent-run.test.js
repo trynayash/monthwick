@@ -54,7 +54,7 @@ test('answers custom tools, denies approval requests and records the run', async
     idle('end_turn', 'e9')
   ]]);
   const events = [];
-  const { runId, done } = R.startTask('content', { notes: 'test notes', client: c, onEvent: k => events.push(k) });
+  const { runId, done } = await R.startTask('content', { notes: 'test notes', client: c, onEvent: k => events.push(k) });
   const r = await done;
 
   assert.equal(r.status, 'done');
@@ -70,12 +70,12 @@ test('answers custom tools, denies approval requests and records the run', async
   const confirm = c.sent.find(e => e.type === 'user.tool_confirmation');
   assert.equal(confirm.tool_use_id, 'e4');
   assert.equal(confirm.result, 'deny');
-  const run = DB.listRuns(10).find(x => x.id === runId);
+  const run = (await DB.listRuns(10)).find(x => x.id === runId);
   assert.equal(run.status, 'done');
   assert.equal(run.cost_cents, 87);
   assert.equal(run.session_id, 'sesn_test');
   assert.ok(run.ended_at);
-  assert.equal(DB.listDrafts({ channel: 'linkedin' }).length, 1);
+  assert.equal((await DB.listDrafts({ channel: 'linkedin' })).length, 1);
   assert.ok(events.includes('session') && events.includes('done'));
 });
 
@@ -86,28 +86,28 @@ test('reconnects after a dropped stream without answering a tool twice', async (
     [[{ id: 'r1', type: 'session.status_running' }, toolUse], [idle('end_turn', 'r5')]],
     [{ id: 'r1', type: 'session.status_running' }, toolUse, missed, idle('requires_action', 'r4')]
   );
-  const before = DB.listDrafts({ channel: 'linkedin' }).length;
-  const r = await R.startTask('content', { client: c }).done;
+  const before = (await DB.listDrafts({ channel: 'linkedin' })).length;
+  const r = await (await R.startTask('content', { client: c })).done;
   assert.equal(r.status, 'done');
   const answered = c.sent.filter(e => e.type === 'user.custom_tool_result').map(e => e.custom_tool_use_id);
   assert.deepEqual(answered, ['r2', 'r3']);
-  assert.equal(DB.listDrafts({ channel: 'linkedin' }).length, before + 2);
+  assert.equal((await DB.listDrafts({ channel: 'linkedin' })).length, before + 2);
   assert.equal(c.sent.filter(e => e.type === 'user.message').length, 1); // kicked off once
 });
 
 test('a run that hits the spend cap is recorded as budget_reached', async () => {
   const c = fakeClient([[{ id: 'b1', type: 'session.status_running' }, { id: 'b2', type: 'session.usage', usage: { list_cost: { amount: '301', currency: 'USD' } } }, idle('budget_reached', 'b3')]]);
-  const r = await R.startTask('report', { client: c }).done;
+  const r = await (await R.startTask('report', { client: c })).done;
   assert.equal(r.status, 'budget_reached');
   assert.match(r.error, /spend cap/);
-  assert.equal(DB.listRuns(1)[0].cost_cents, 301);
+  assert.equal((await DB.listRuns(1))[0].cost_cents, 301);
 });
 
 test('API failures end the run as failed with a plain reason', async () => {
   const c = fakeClient([]);
   c.beta.sessions.create = async () => { const e = new Error('Could not resolve authentication method.'); e.name = 'CredentialsError'; throw e; };
-  const r = await R.startTask('plan', { client: c }).done;
+  const r = await (await R.startTask('plan', { client: c })).done;
   assert.equal(r.status, 'failed');
   assert.match(r.error, /ant auth login/);
-  assert.equal(DB.listRuns(1)[0].status, 'failed');
+  assert.equal((await DB.listRuns(1))[0].status, 'failed');
 });
