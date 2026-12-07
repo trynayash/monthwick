@@ -13,14 +13,18 @@ export const BASE_URL = (env.BASE_URL || 'http://localhost:8787').replace(/\/$/,
 const FROM = env.MAIL_FROM || 'Monthwick <hello@monthwick.local>';
 const DAILY_LIMIT = Number(env.OUTREACH_DAILY_LIMIT || 25);
 
-// Secret for signing unsubscribe links. Set APP_SECRET in production; otherwise one is kept in data/.secret.
+// Secret for signing unsubscribe links. Set APP_SECRET in production (required on Vercel, where the disk is
+// read-only); on a normal server one is created once in data/.secret.
+let SECRET;
 function appSecret() {
-  if (env.APP_SECRET) return env.APP_SECRET;
+  if (SECRET) return SECRET;
+  if (env.APP_SECRET) return (SECRET = env.APP_SECRET);
   const f = resolve('data/.secret');
-  if (!existsSync(f)) writeFileSync(f, randomBytes(32).toString('hex'), { mode: 0o600 });
-  return readFileSync(f, 'utf8').trim();
+  try {
+    if (!existsSync(f)) writeFileSync(f, randomBytes(32).toString('hex'), { mode: 0o600 });
+    return (SECRET = readFileSync(f, 'utf8').trim());
+  } catch { throw new Error('Set APP_SECRET (a long random string) in the environment settings.'); }
 }
-const SECRET = appSecret();
 
 export const mailConfigured = () => !!(env.SMTP_URL || env.SMTP_HOST || env.MAIL_TRANSPORT === 'json');
 
@@ -38,7 +42,7 @@ function tx() {
 }
 
 /* Signed one-click unsubscribe for people who never signed up (outreach recipients). */
-const sign = s => createHmac('sha256', SECRET).update(s).digest('base64url').slice(0, 22);
+const sign = s => createHmac('sha256', appSecret()).update(s).digest('base64url').slice(0, 22);
 export function unsubToken(email) { const e = Buffer.from(email.toLowerCase()).toString('base64url'); return `${e}.${sign(e)}`; }
 export function readUnsubToken(t) {
   const [e, sig] = String(t || '').split('.');
@@ -72,15 +76,15 @@ function footer(email) {
 
 /** Send one approved email draft. Throws with a plain reason when any rule blocks it. */
 export async function sendDraft(id) {
-  const d = getDraft(id);
+  const d = await getDraft(id);
   if (!d) throw new Error('Draft not found');
   if (d.channel !== 'email') throw new Error('Only email drafts are sent from here. Social posts are posted by you, from the queue.');
   if (d.status !== 'approved') throw new Error('Approve the draft before sending it');
-  const p = d.prospect_id ? getProspect(d.prospect_id) : null;
+  const p = d.prospect_id ? await getProspect(d.prospect_id) : null;
   const to = p?.email;
   if (!to) throw new Error('This draft has no recipient with an email address');
-  if (isSuppressed(to) || p.status === 'do_not_contact') { setDraftStatus(id, 'failed', { error: 'Recipient opted out' }); throw new Error('Recipient opted out, not sent'); }
-  if (sentTodayCount() >= DAILY_LIMIT) throw new Error(`Daily cap of ${DAILY_LIMIT} outreach emails reached. Try again tomorrow.`);
+  if (await isSuppressed(to) || p.status === 'do_not_contact') { await setDraftStatus(id, 'failed', { error: 'Recipient opted out' }); throw new Error('Recipient opted out, not sent'); }
+  if (await sentTodayCount() >= DAILY_LIMIT) throw new Error(`Daily cap of ${DAILY_LIMIT} outreach emails reached. Try again tomorrow.`);
   if (!env.MAIL_POSTAL_ADDRESS && env.MAIL_TRANSPORT !== 'json') throw new Error('Set MAIL_POSTAL_ADDRESS in .env first. Cold email must carry a real postal address.');
   const subject = d.meta?.subject || d.title || 'Quick note from Monthwick';
   try {
@@ -89,11 +93,11 @@ export async function sendDraft(id) {
       list: { unsubscribe: { url: `${BASE_URL}/u/${unsubToken(to)}`, comment: 'Unsubscribe' } }
     });
   } catch (e) {
-    setDraftStatus(id, 'failed', { error: e.message });
+    await setDraftStatus(id, 'failed', { error: e.message });
     throw e;
   }
-  setDraftStatus(id, 'sent');
-  setProspectStatus(p.id, 'contacted');
+  await setDraftStatus(id, 'sent');
+  await setProspectStatus(p.id, 'contacted');
   return { to, subject };
 }
 

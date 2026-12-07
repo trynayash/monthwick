@@ -4,3 +4,5 @@ data/agent.json
 data/exports/
 data/.secret
 .env
+static/
+.vercel

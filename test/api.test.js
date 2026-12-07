@@ -98,7 +98,7 @@ test('sponsor and client leads are saved; bad email and bots are handled', async
   assert.equal((await req('/api/leads', { method: 'POST', body: { kind: 'sponsor', name: 'Ana', email: 'not-an-email' } })).status, 400);
   const bot = await req('/api/leads', { method: 'POST', body: { kind: 'client', name: 'Bot', email: 'bot@spam.example', hp: 'filled' } });
   assert.equal(bot.status, 200);
-  const leads = db.listLeads();
+  const leads = await db.listLeads();
   assert.ok(leads.some(l => l.company === 'Finbase'));
   assert.ok(!leads.some(l => l.email === 'bot@spam.example'));
 });
@@ -106,35 +106,35 @@ test('sponsor and client leads are saved; bad email and bots are handled', async
 test('weekly letter: subscribe is confirmed straight away when email is off, and unsubscribe works', async () => {
   const r = await (await req('/api/subscribe', { method: 'POST', body: { email: 'Reader@Example.com' } })).json();
   assert.equal(r.ok, true);
-  const row = db.db.prepare('SELECT * FROM subscribers WHERE email = ?').get('reader@example.com');
+  const row = await db.getSubscriber('reader@example.com');
   assert.equal(row.confirmed, 1);
   assert.equal((await req('/s/unsub/' + row.token, { method: 'POST' })).status, 200);
-  assert.ok(db.db.prepare('SELECT unsubscribed_at FROM subscribers WHERE email = ?').get('reader@example.com').unsubscribed_at);
+  assert.ok((await db.getSubscriber('reader@example.com')).unsubscribed_at);
 });
 
 test('outreach unsubscribe link puts the address on the do-not-contact list', async () => {
   const t = mail.unsubToken('owner@prospect.example');
   assert.equal((await req('/u/' + t)).status, 200);
-  assert.equal(db.isSuppressed('owner@prospect.example'), true);
+  assert.equal((await db.isSuppressed('owner@prospect.example')), true);
   assert.equal((await req('/u/forged-token')).status, 404);
 });
 
 test('events: only known events and real tools are counted', async () => {
-  const before = db.topKeys('tool_open', 1, 50).find(k => k.key === 'runway')?.n || 0;
+  const before = (await db.topKeys('tool_open', 1, 50)).find(k => k.key === 'runway')?.n || 0;
   assert.equal((await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'runway' } })).status, 204);
   await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'not-a-tool' } });
   await req('/api/events', { method: 'POST', body: { name: 'drop_table', key: 'x' } });
-  const after = db.topKeys('tool_open', 1, 50);
+  const after = await db.topKeys('tool_open', 1, 50);
   assert.equal(after.find(k => k.key === 'runway').n, before + 1);
   assert.ok(!after.some(k => k.key === 'not-a-tool'));
 });
 
 test('sponsor clicks redirect only to the saved link and are counted', async () => {
-  const id = db.addSponsor({ name: 'Finbase', line: 'Banking for founders.', url: 'https://finbase.example/?ref=ly', placement: 'cat:raise' });
+  const id = await db.addSponsor({ name: 'Finbase', line: 'Banking for founders.', url: 'https://finbase.example/?ref=ly', placement: 'cat:raise' });
   const r = await req('/go/s/' + id);
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), 'https://finbase.example/?ref=ly');
-  assert.equal(db.listSponsors().find(s => s.id === id).clicks, 1);
+  assert.equal((await db.listSponsors()).find(s => s.id === id).clicks, 1);
   const boot = await (await req('/api/boot')).json();
   assert.ok(boot.sponsors.some(s => s.id === id));
 });
@@ -150,26 +150,26 @@ test('admin API needs the token', async () => {
 });
 
 test('admin: approve a draft; email drafts cannot be faked as sent and will not send without a postal address', async () => {
-  const pid = db.upsertProspect({ kind: 'sponsor', name: 'Priya', company: 'Ledgerline', email: 'priya@ledgerline.example', source: 'test' });
-  const did = db.addDraft({ channel: 'email', kind: 'sponsor_pitch', body: 'Hi Priya', prospect_id: pid, meta: { subject: 'Hello' } });
+  const pid = await db.upsertProspect({ kind: 'sponsor', name: 'Priya', company: 'Ledgerline', email: 'priya@ledgerline.example', source: 'test' });
+  const did = await db.addDraft({ channel: 'email', kind: 'sponsor_pitch', body: 'Hi Priya', prospect_id: pid, meta: { subject: 'Hello' } });
   assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'approved', body: 'Hi Priya, edited' } })).status, 200);
-  assert.equal(db.getDraft(did).body, 'Hi Priya, edited');
+  assert.equal((await db.getDraft(did)).body, 'Hi Priya, edited');
   assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'sent' } })).status, 400);
   const send = await admin(`/drafts/${did}/send`, { method: 'POST', body: {} });
   assert.equal(send.status, 400);
-  assert.equal(db.getDraft(did).status, 'approved');
+  assert.equal((await db.getDraft(did)).status, 'approved');
 });
 
 test('admin: social drafts can be marked posted after approval', async () => {
-  const did = db.addDraft({ channel: 'x', kind: 'post', body: 'A post' });
+  const did = await db.addDraft({ channel: 'x', kind: 'post', body: 'A post' });
   await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'approved' } });
   assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'sent' } })).status, 200);
-  assert.equal(db.getDraft(did).status, 'sent');
+  assert.equal((await db.getDraft(did)).status, 'sent');
   assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'pending' } })).status, 400);
 });
 
 test('admin: CSV import skips bad rows and anyone who opted out', async () => {
-  db.suppress('gone@example.com', 'manual');
+  await db.suppress('gone@example.com', 'manual');
   const csv = 'name,email,company,kind\nA,a@one.example,One,sponsor\nB,not-an-email,Two,partner\nC,gone@example.com,Three,sponsor\n';
   const r = await (await admin('/prospects/import', { method: 'POST', body: csv, headers: { 'content-type': 'text/csv' } })).json();
   assert.deepEqual({ added: r.added, skipped: r.skipped, blocked: r.blocked }, { added: 1, skipped: 1, blocked: 1 });

@@ -8,15 +8,16 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "node --watch --no-warnings=ExperimentalWarning server/index.js",
-    "start": "node --no-warnings=ExperimentalWarning server/index.js",
+    "dev": "node --watch server/index.js",
+    "start": "node server/index.js",
     "agent:setup": "node agent/setup.js",
     "agent": "node agent/cli.js",
-    "test": "node --test --no-warnings=ExperimentalWarning \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@hono/node-server": "^2.1.11",
+    "@libsql/client": "^0.18.0",
     "@resvg/resvg-js": "^2.6.2",
     "hono": "^4.13.23",
     "nodemailer": "^10.6.4"
