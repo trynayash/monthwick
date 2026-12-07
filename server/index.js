@@ -96,7 +96,7 @@ app.get('/og/p/:file', async c => {
 });
 
 /* ---------- Public API ---------- */
-app.get('/api/health', c => c.json({ ok: true }));
+app.get('/api/health', c => c.json({ ok: true, storage: db.STORAGE }));
 app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats }); });
 
 const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view']);
