@@ -5,6 +5,7 @@ import {
   passportUrl, hashPassportUrl, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
+import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick } from './motion.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const ICON = {
@@ -18,6 +19,7 @@ const ICON = {
 };
 let boot = { sponsors: [], stats: null, contact: CONFIG.contactEmail };
 let route = { view: 'landing' };
+let instReady = false;
 
 /* ---------- Routing ---------- */
 function parseRoute() {
@@ -33,9 +35,15 @@ function parseRoute() {
   return { view: 'landing', anchor: h && h !== 'home' ? h : null };
 }
 function go(href) {
-  if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); render(true); }
+  if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
   else if (href.startsWith('#')) { if (location.hash === href) render(true); else location.hash = href.slice(1); }
   else location.href = href;
+}
+// Route changes between views cross-fade; jumps to a section of the landing page scroll smoothly.
+function navigate() {
+  const next = parseRoute();
+  if (next.view === 'landing' && route.view === 'landing') render(true);
+  else swap(() => render(true));
 }
 function render(nav) {
   const prev = route;
@@ -45,15 +53,16 @@ function render(nav) {
   if (route.view === 'app' || route.view === 'tool') {
     $('#site').hidden = true; $('#app').hidden = false; document.body.classList.add('app-mode');
     renderApp();
+    if (nav) enter($('#page'));
     if (route.view === 'tool' && (prev.view !== 'tool' || prev.id !== route.id)) track('tool_open', route.id);
-    if (nav) window.scrollTo(0, 0);
+    if (nav) scrollTop();
   } else {
     $('#app').hidden = true; $('#site').hidden = false; document.body.classList.remove('app-mode');
     document.title = 'Monthwick · The free founder workbench';
     renderLanding();
     if (route.view === 'pass') showPassportView(route.data);
-    else if (route.anchor) { const el = document.getElementById(route.anchor); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
-    else if (nav) window.scrollTo(0, 0);
+    else if (route.anchor) { const el = document.getElementById(route.anchor); if (el) requestAnimationFrame(() => scrollToEl(el)); }
+    else if (nav) scrollTop();
   }
 }
 
@@ -72,20 +81,23 @@ function renderInstrument(withInputs) {
   $$('[data-sym]').forEach(el => el.textContent = SYM[P.cur] || '$');
   if (withInputs) $$('#inst [data-p]').forEach(el => { if (el !== document.activeElement) el.value = fmtIn(P[el.dataset.p], F[el.dataset.p].t); });
   $('#instWho').textContent = store.sample ? 'Sample: Counterly, pre-seed. Type your numbers.' : `${or(P.name, 'Your numbers')} · saved in this browser`;
-  const set = (id, b, s, cls) => { const el = $(id); el.querySelector('b').innerHTML = b; el.querySelector('span').textContent = s; if (cls !== undefined) el.className = cls; };
+  const set = (id, b, s, cls) => { const el = $(id), bel = el.querySelector('b'); if (bel.innerHTML !== b) { bel.innerHTML = b; if (instReady) bump(bel); } el.querySelector('span').textContent = s; if (cls !== undefined) el.className = cls; };
   set('#oVerdict', esc(v.t), m.empty ? 'Add cash, spend and revenue' : `Health ${m.health}/100 · ${healthLabel(m.health)}`, 'verdict ' + v.c);
   set('#oRunway', m.net <= 0 ? 'Not burning' : moS(m.flat), m.net <= 0 ? `revenue covers spend` : `net burn ${money(m.net, true)}/mo`);
   set('#oZero', m.zeroFlat ? fMon(m.zeroFlat) : 'None', m.zeroFlat ? (m.s.zero === null ? `never at ${pct(P.growth)} growth` : `${fMon(addMo(m.s.zero))} at ${pct(P.growth)} growth`) : 'not burning cash');
   set('#oStart', m.startBy ? (m.days > 0 ? fDate(m.startBy) : 'Now') : 'No rush', m.startBy ? (m.days > 0 ? `in ${m.days} days` : `${-m.days} days past the safe date`) : 'raise when it suits you');
   $('#oSay').innerHTML = summary(P, m);
   renderRuler();
+  wick({ empty: m.empty, months: m.net <= 0 ? Infinity : m.flat, state: m.net <= 0 || m.alive ? 'alive' : 'dead',
+    sub: m.empty ? 'type them in below' : m.net <= 0 ? 'revenue covers spend' : m.alive && m.s.profit ? `profit by ${fMon(calMon(m.s.profit))}` : `zero cash ${fMon(m.zeroFlat)}` });
+  instReady = true;
 }
 function renderRuler() {
   const P = store.P, m = store.m, s = m.s, r = $('#ruler');
   const events = [isFinite(m.flat) ? m.flat : 0, m.alive ? (s.profit ?? 0) : (s.zero ?? 0)];
   const H = Math.max(...events) > 22 ? 36 : 24;
   const x = v => clamp(v / H * 100, 0, 100);
-  r.querySelector('.ticks').innerHTML = Array.from({ length: H + 1 }, (_, i) => `<i class="${i % 3 === 0 ? 'maj' : ''}"></i>`).join('');
+  r.querySelector('.ticks').innerHTML = Array.from({ length: H + 1 }, (_, i) => `<i class="${i % 3 === 0 ? 'maj' : ''}" style="--t:${i}"></i>`).join('');
   r.querySelector('.lbls').innerHTML = Array.from({ length: H / 3 + 1 }, (_, j) => `<span style="left:${x(j * 3)}%">${monL(j * 3)}</span>`).join('');
   const flat = m.net <= 0 ? H : (isFinite(m.flat) ? m.flat : H);
   const cash = r.querySelector('.cash'), grow = r.querySelector('.grow');
@@ -108,21 +120,24 @@ function renderRuler() {
   pins.sort((a, b) => a.at - b.at);
   let lowEnd = -999, hiEnd = -999;
   const tw = r.querySelector('.track').clientWidth || 800;
-  r.querySelector('.pins').innerHTML = pins.map(p => {
+  r.querySelector('.pins').innerHTML = pins.map((p, k) => {
     const beyond = p.at > H, left = x(Math.min(p.at, H)), px = left / 100 * tw, w = 16 + (p.t.length + (beyond ? 2 : 0)) * 6.8;
     const edge = px < w / 2 + 4 ? 'edge-l' : tw - px < w / 2 + 4 ? 'edge-r' : '';
     const a = edge === 'edge-l' ? px - 8 : edge === 'edge-r' ? px + 8 - w : px - w / 2, b = a + w;
     let row = '';
     if (a > lowEnd + 6) lowEnd = b; else if (a > hiEnd + 6) { row = 'hi'; hiEnd = b; } else lowEnd = b;
-    return `<div class="pin ${p.c} ${row} ${edge}" style="left:${left}%"><span>${beyond ? '→ ' : ''}${esc(p.t)}</span></div>`;
+    return `<div class="pin ${p.c} ${row} ${edge}" style="left:${left}%;--k:${k}"><span>${beyond ? '→ ' : ''}${esc(p.t)}</span></div>`;
   }).join('');
 }
 function renderIndex() {
-  const P = store.P, m = store.m;
-  $('#index').innerHTML = Object.entries(CATS).map(([c, name]) => {
+  const P = store.P, m = store.m, box = $('#index');
+  const before = new Map($$('a', box).map(a => [a.getAttribute('href'), a.querySelector('.v')?.textContent]));
+  box.innerHTML = Object.entries(CATS).map(([c, name]) => {
     const ts = TOOLS.filter(t => t.cat === c);
     return `<div class="col"><h3>${name}<small>${String(ts.length).padStart(2, '0')}</small></h3>${ts.map(t => { let v = ''; try { v = t.mini(P, m)[0]; } catch (e) {} return `<a href="${toolHref(t.id)}"><span class="n">${t.n}</span><span>${esc(t.short)}</span><span class="v">${esc(v)}</span></a>`; }).join('')}</div>`;
   }).join('');
+  // One set of numbers: rows whose value just changed light up for a moment.
+  if (before.size) $$('a', box).forEach(a => { const was = before.get(a.getAttribute('href')); if (was !== undefined && was !== a.querySelector('.v')?.textContent) a.classList.add('flash'); });
 }
 function tilesHTML(P, m, n = 6) {
   const v = verdict(P, m);
@@ -441,7 +456,7 @@ async function onAct(act, el, e) {
     case 'close': closeLayer(); break;
     case 'side-open': document.body.classList.add('side-open'); break;
     case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => b.classList.toggle('on', b === el)); drawChart(); break;
-    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
+    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
     case 'pview-close': closePview(); break;
   }
 }
@@ -459,10 +474,10 @@ async function publishPassport(btn) {
 }
 
 /* ---------- Layers: palette, sheet, passport view ---------- */
-function closeLayer() { const l = $('#layer'); if (!l.firstChild) return; const s = l.firstElementChild; s.classList.remove('on'); setTimeout(() => { l.innerHTML = ''; }, 140); if (lastFocus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} lastFocus = null; } }
+function closeLayer() { const l = $('#layer'); if (!l.firstChild) return; lock(false); const s = l.firstElementChild; s.classList.remove('on'); setTimeout(() => { l.innerHTML = ''; }, 140); if (lastFocus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} lastFocus = null; } }
 let lastFocus = null;
 function openSheet() {
-  lastFocus = document.activeElement;
+  lastFocus = document.activeElement; lock(true);
   $('#layer').innerHTML = `<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH"><div class="body"><div class="sh"><h2 id="sheetH">Your numbers</h2><div class="end"><button class="x" type="button" data-act="close" aria-label="Close">${ICON.x}</button></div></div>
     <div class="sb"><p class="mut small">Every tool reads these. They are saved in this browser and never leave it unless you publish a passport.</p><div class="fgrid">${CORE.map(k => pField(k, 'e')).join('')}</div><details><summary>Round, team and positioning</summary><div class="fgrid">${MORE.map(k => pField(k, 'e')).join('')}</div></details></div>
     <div class="sf"><button class="btn" type="button" data-act="close">Done</button><button class="btn ghost" type="button" data-act="sample-load">Load sample</button><button class="btn quiet" type="button" data-act="clear" style="margin-left:auto">Clear all</button></div></div></div>`;
@@ -483,7 +498,7 @@ function palItems() {
 }
 function openPalette() {
   if ($('#pal')) return;
-  lastFocus = document.activeElement; track('palette');
+  lastFocus = document.activeElement; track('palette'); lock(true);
   const all = palItems(); let list = all, sel = 0;
   $('#layer').innerHTML = `<div class="scrim" id="pal"><div class="pal" role="dialog" aria-modal="true" aria-label="Search tools and actions"><div class="q">${ICON.search}<input id="palQ" placeholder="Search 24 tools and actions" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palList"><span class="kbd">esc</span></div><div class="list" id="palList" role="listbox"></div><div class="ft"><span><span class="kbd">↑</span><span class="kbd">↓</span>move</span><span><span class="kbd">↵</span>open</span><span><span class="kbd">esc</span>close</span></div></div></div>`;
   const sc = $('#pal'), q = $('#palQ'), box = $('#palList');
@@ -521,11 +536,11 @@ function showPassportView(raw, data) {
   const own = !!data;
   const pv = document.createElement('div'); pv.className = 'pview'; pv.id = 'pview'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-modal', 'true'); pv.setAttribute('aria-label', 'Startup passport');
   pv.innerHTML = `<div class="inner"><div class="row"><a class="brand" href="${homeHref}" data-act="pview-close">${MARK}Monthwick</a><button class="x" type="button" data-act="pview-close" aria-label="Close">${ICON.x}</button></div>${passCard(d)}<div class="panel cta"><h3>${own ? 'This is what investors see.' : 'Founders: make yours in sixty seconds.'}</h3><p>Monthwick is a free founder workbench: runway, default alive, round planning, outreach and a passport like this one. No sign-up. Your numbers stay in your browser.</p><button class="btn acc" type="button" data-act="pview-close" data-goto="${own ? 'back' : 'passport'}">${own ? 'Back to my passport' : 'Build my passport, free'} <span class="ar">→</span></button></div></div>`;
-  document.body.appendChild(pv); document.body.style.overflow = 'hidden';
+  document.body.appendChild(pv); document.body.style.overflow = 'hidden'; lock(true);
   pv.querySelector('.btn.acc').addEventListener('click', ev => { if (ev.currentTarget.dataset.goto === 'passport') { closePview(); go(toolHref('passport')); } });
 }
 function closePview() {
-  const pv = $('#pview'); if (!pv) return; pv.remove(); document.body.style.overflow = '';
+  const pv = $('#pview'); if (!pv) return; pv.remove(); document.body.style.overflow = ''; lock(false);
   if (location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search);
 }
 
@@ -555,12 +570,13 @@ function init() {
   }
   const nav = $('#nav');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
-  addEventListener('hashchange', () => render(true));
-  addEventListener('popstate', () => render(true));
+  addEventListener('hashchange', navigate);
+  addEventListener('popstate', navigate);
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (route.view === 'app') drawChart(); if (route.view === 'landing') renderRuler(); }, 120); });
   $('#letterForm').addEventListener('submit', e => { e.preventDefault(); submitLetter(e.target); });
   document.addEventListener('submit', e => { if (e.target.id === 'fSponsor') { e.preventDefault(); submitLead(e.target, 'sponsor'); } if (e.target.id === 'fWork') { e.preventDefault(); submitLead(e.target, 'client'); } });
   render(false);
+  initMotion();
   loadBoot().then(() => {
     $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
     if (route.view === 'landing' || route.view === 'pass') { renderTiers(); renderStats(); } else renderApp();

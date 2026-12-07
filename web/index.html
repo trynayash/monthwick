@@ -21,6 +21,7 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <div id="site">
+  <div class="progress" aria-hidden="true"></div>
   <div class="announce"><a href="#moves">New: the workbench now ranks your next three moves <span>→</span></a></div>
   <header class="nav" id="nav">
     <div class="wrap">
@@ -42,9 +43,9 @@
 
   <main id="main">
     <section class="hero" id="home">
-      <div class="wrap">
+      <div class="wrap hero-top">
         <div class="eyebrow"><span class="dot"></span>Free founder workbench · No sign-up</div>
-        <h1 class="display">Default alive<em>?</em></h1>
+        <h1 class="display"><span class="ln"><span>Default</span></span> <span class="ln"><span>alive<em>?</em></span></span></h1>
         <p class="lede">Know the month your cash runs out, <b>and the three moves that change it.</b></p>
         <p class="sub">Monthwick is a free workbench for founders: 24 tools that all run on one set of numbers. Runway, round planning, outreach and a Startup Passport you can share in one link. Your numbers stay in your browser.</p>
         <div class="cta">
@@ -52,10 +53,11 @@
           <a class="btn lg ghost" href="#t-passport" data-tool="passport" data-track="cta" data-key="hero-passport">Make your passport</a>
           <span class="meta"><span>24 tools</span><span>no account</span><span>free</span></span>
         </div>
+        <div class="wick-box" aria-hidden="true"><canvas id="wick"></canvas><div class="wick-tag" id="wickTag"></div></div>
       </div>
 
       <div class="wrap">
-        <div class="inst-frame">
+        <div class="inst-frame spot">
           <div class="inst" id="inst">
             <div class="inst-bar">
               <span class="live"><i></i>Live</span><span id="instWho">Sample: Counterly, pre-seed</span>
@@ -73,7 +75,7 @@
               <div id="oZero"><small>Zero-cash date</small><b>–</b><span>–</span></div>
               <div id="oStart"><small>Start raising by</small><b>–</b><span>–</span></div>
             </div>
-            <div class="ruler" id="ruler" aria-hidden="true">
+            <div class="ruler intro" id="ruler" aria-hidden="true" data-io>
               <div class="track"><div class="cash"></div><div class="grow"></div><div class="ticks"></div><div class="pins"></div></div>
               <div class="lbls"></div>
             </div>
@@ -85,14 +87,16 @@
         </div>
       </div>
 
-      <div class="strip">
+      <div class="strip" data-r>
         <div class="wrap">
-          <span>The maths behind it</span>
-          <div><b>Default alive</b>Paul Graham, 2015</div>
-          <div><b>Burn multiple</b>David Sacks, 2020</div>
-          <div><b>Animal sizes</b>Christoph Janz, 2014</div>
-          <div><b>142-day seed round</b>Carta, via Seedforge</div>
-          <div><b>Post-money SAFE</b>Y Combinator</div>
+          <span class="strip-l">The maths behind it</span>
+          <div class="marq"><div class="marq-t">
+            <div><b>Default alive</b>Paul Graham, 2015</div>
+            <div><b>Burn multiple</b>David Sacks, 2020</div>
+            <div><b>Animal sizes</b>Christoph Janz, 2014</div>
+            <div><b>142-day seed round</b>Carta, via Seedforge</div>
+            <div><b>Post-money SAFE</b>Y Combinator</div>
+          </div></div>
         </div>
       </div>
     </section>
@@ -100,17 +104,18 @@
     <div class="rails">
       <section class="sec" id="tools">
         <div class="wrap">
-          <div class="sec-h">
+          <div class="sec-h" data-rv>
             <div><span class="eyebrow">01 · The workbench</span><h2>One set of numbers. <span class="g">Twenty-four tools that read it.</span></h2></div>
             <p>Type your cash, spend and revenue once. Every tool recalculates from the same profile, so your runway, your round plan and your investor update never disagree.</p>
           </div>
-          <div class="index" id="index"></div>
+          <div class="index-hint" data-r><span class="live"><i></i>Live</span>Change a number in the instrument above and every tool below updates.</div>
+          <div class="index" id="index" data-rv></div>
         </div>
       </section>
 
       <section class="sec" id="moves">
         <div class="wrap split">
-          <div class="copy">
+          <div class="copy" data-rv>
             <span class="eyebrow">02 · Next moves</span>
             <h2 style="margin-top:22px">Numbers are not a plan. <span class="g">Next moves are.</span></h2>
             <p>Monthwick reads your profile the way an experienced investor would, and ranks what to do this week. Fix default dead first, then the raise date, then efficiency.</p>
@@ -120,7 +125,7 @@
               <div><span class="n">03</span><div><b>Ranks three moves</b><p>Each one opens the tool that fixes it, with your numbers already filled in.</p></div></div>
             </div>
           </div>
-          <div class="window">
+          <div class="window spot intro" id="movesWin" data-r>
             <div class="window-bar"><span>Workbench</span><span>/</span><b id="winName">Counterly</b><span class="sp" id="winHealth"></span></div>
             <div id="winBody"></div>
           </div>
@@ -129,8 +134,19 @@
 
       <section class="sec" id="passport">
         <div class="wrap split rev">
-          <div id="passDemo"></div>
-          <div class="copy">
+          <div class="pstage" id="pstage" data-r data-px>
+            <div class="chip chip-x" aria-hidden="true"><div class="chip-in">
+              <div class="cx-h"><span class="av">A</span><div><b>Asha</b><small>Founder, Counterly</small></div><span class="t">now</span></div>
+              <div class="cx-card"><div class="og"><span>Counterly</span><i>Default alive</i></div><small>monthwick.app/p/counterly</small></div>
+            </div></div>
+            <div class="chip chip-wa" aria-hidden="true"><div class="chip-in">
+              <div class="bub">Can you send your latest numbers?</div>
+              <div class="bub me">monthwick.app/p/counterly<small>10:42</small></div>
+            </div></div>
+            <div class="chip chip-ok" aria-hidden="true"><div class="chip-in"><i></i>Link copied</div></div>
+            <div class="tilt" id="ptilt"><div id="passDemo"></div><i class="sheen" aria-hidden="true"></i></div>
+          </div>
+          <div class="copy" data-rv>
             <span class="eyebrow">03 · Startup Passport</span>
             <h2 style="margin-top:22px">One link instead of <span class="g">thirty retellings.</span></h2>
             <p>Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows only the numbers you choose.</p>
@@ -156,32 +172,32 @@
 
       <section class="sec" id="sponsor">
         <div class="wrap">
-          <div class="sec-h">
+          <div class="sec-h" data-rv>
             <div><span class="eyebrow">04 · Sponsors</span><h2>Reach founders <span class="g">at the moment they decide.</span></h2></div>
             <p>A bank on the runway tool. A law firm on the SAFE converter. A CRM on Pocket CRM. One sponsor per slot, clearly labelled. No tracking pixels, no visitor data sold.</p>
           </div>
           <table class="ptable">
             <thead><tr><th>Slot</th><th>Price</th><th>What you get</th><th style="text-align:right">Availability</th></tr></thead>
-            <tbody id="tiers"></tbody>
+            <tbody id="tiers" data-rv></tbody>
           </table>
           <div class="split" style="margin-top:64px;align-items:start">
-            <div class="copy">
+            <div class="copy" data-rv>
               <h2 style="font-size:28px">What a slot looks like</h2>
               <p>One line under the tool's result, where the founder is reading. Your name, your line, your link.</p>
-              <div class="window" style="margin-top:24px">
+              <div class="window spot demo-slot" style="margin-top:24px">
                 <div class="window-bar"><span>Money</span><span>/</span><b>Runway and zero-cash date</b></div>
                 <div class="blk"><div class="big" id="spDemoBig">9.8 mo</div><p class="lead">At today's revenue, the bank hits zero around <b id="spDemoDate">–</b>.</p></div>
                 <div class="sponsorline"><span class="tag acc">Sponsor</span><span><a class="s" href="#sponsor">Your company</a> · One line about the offer, written by you.</span></div>
               </div>
             </div>
-            <div class="panel" id="sponsorForm"></div>
+            <div class="panel spot" id="sponsorForm" data-r></div>
           </div>
         </div>
       </section>
 
       <section class="sec" id="work">
         <div class="wrap split" style="align-items:start">
-          <div class="copy">
+          <div class="copy" data-rv>
             <span class="eyebrow">05 · Work with us</span>
             <h2 style="margin-top:22px">Want it done <span class="g">with you?</span></h2>
             <p>The team behind the workbench takes on a few founders each month for hands-on work, built from your Monthwick numbers.</p>
@@ -192,14 +208,14 @@
               <div><span class="n">04</span><div><b>Go-to-market sprint</b><p>Thirty days on one channel: list, scripts, outreach and a weekly review.</p></div></div>
             </div>
           </div>
-          <div class="panel" id="workForm"></div>
+          <div class="panel spot" id="workForm" data-r></div>
         </div>
       </section>
 
       <section class="sec" id="faq">
         <div class="wrap split" style="align-items:start">
-          <div class="copy"><span class="eyebrow">06 · Questions</span><h2 style="margin-top:22px">Plain answers.</h2></div>
-          <div class="faq">
+          <div class="copy" data-r><span class="eyebrow">06 · Questions</span><h2 style="margin-top:22px">Plain answers.</h2></div>
+          <div class="faq" data-rv>
             <details><summary>Is it really free?</summary><p>Yes. Every tool is free with no account. Sponsors pay for clearly labelled slots, and some founders hire the team for hands-on work. That pays for the workbench.</p></details>
             <details><summary>Where are my numbers stored?</summary><p>In your browser, on this device. Nothing leaves it unless you publish a Startup Passport, and then only the numbers you switch on.</p></details>
             <details><summary>How accurate is the maths?</summary><p>The formulas are the standard ones, and each tool names its source. It is a planning tool, not financial, legal or tax advice. Have a professional check real documents before you sign them.</p></details>
@@ -211,7 +227,7 @@
       </section>
 
       <section class="sec" id="letter">
-        <div class="wrap letter">
+        <div class="wrap letter" data-rv>
           <h2>One email a week. <span class="g">Real numbers, one new tool, nothing else.</span></h2>
           <div>
             <form id="letterForm" novalidate>
@@ -229,13 +245,13 @@
 
   <footer class="foot">
     <div class="wrap">
-      <div class="top">
+      <div class="cols" data-rv>
         <div><span class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#fff"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#0a0a0b" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>Monthwick</span><p>The free workbench for founders, built around the decisions that keep a company alive.</p></div>
         <div><h4>Workbench</h4><ul><li><a href="#app" data-app>Open the workbench</a></li><li><a href="#t-runway" data-tool="runway">Runway</a></li><li><a href="#t-alive" data-tool="alive">Default alive</a></li><li><a href="#t-dilution" data-tool="dilution">Round planner</a></li><li><a href="#t-passport" data-tool="passport">Startup Passport</a></li></ul></div>
         <div><h4>Company</h4><ul><li><a href="#sponsor">Sponsor a tool</a></li><li><a href="#work">Work with us</a></li><li><a href="#letter">Weekly letter</a></li><li><a href="#faq">Questions</a></li></ul></div>
         <div><h4>Contact</h4><ul><li id="footMail"></li><li><a href="#sponsor">Partnerships</a></li></ul></div>
       </div>
-      <div class="word" aria-hidden="true">Monthwick</div>
+      <div class="word" aria-hidden="true" data-rv><span>M</span><span>o</span><span>n</span><span>t</span><span>h</span><span>w</span><span>i</span><span>c</span><span>k</span><i class="ember"></i></div>
       <div class="src"><p>Sources: Paul Graham, "Default Alive or Default Dead?" (2015). David Sacks, "The Burn Multiple" (2020). Christoph Janz, "Five ways to build a $100 million business" (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta's 142-day median seed round. The Lonely Entrepreneur founder survey (2026).</p><span>© <span id="yr">2026</span> Monthwick</span></div>
     </div>
   </footer>
