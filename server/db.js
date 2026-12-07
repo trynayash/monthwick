@@ -7,7 +7,11 @@ import { dirname, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 
 const env = process.env;
-const REMOTE_URL = env.TURSO_DATABASE_URL || env.LIBSQL_URL || '';
+// Vercel can put a prefix on the names a connected database creates (MW_TURSO_DATABASE_URL); accept that too.
+const URL_KEY = ['TURSO_DATABASE_URL', 'LIBSQL_URL'].find(k => env[k])
+  || Object.keys(env).find(k => k.endsWith('_TURSO_DATABASE_URL') || (k.endsWith('DATABASE_URL') && /^libsql:/.test(env[k])));
+const REMOTE_URL = URL_KEY ? env[URL_KEY] : '';
+const AUTH_TOKEN = URL_KEY ? env[URL_KEY.replace(/DATABASE_URL$|URL$/, 'AUTH_TOKEN')] || env.TURSO_AUTH_TOKEN || env.LIBSQL_AUTH_TOKEN : undefined;
 // On Vercel the disk is read-only and wiped between requests. Without a hosted database the site still runs,
 // but on a throwaway file in /tmp, and the admin shows a warning.
 const FILE = env.VERCEL && !REMOTE_URL ? '/tmp/monthwick.db' : resolve(env.DB_PATH || 'data/monthwick.db');
@@ -17,7 +21,7 @@ if (STORAGE === 'temporary') console.warn('No TURSO_DATABASE_URL set: data is st
 if (LOCAL) mkdirSync(dirname(FILE), { recursive: true });
 // The web client is plain JavaScript (HTTPS); the full client adds local files through a native module.
 const { createClient } = LOCAL ? await import('@libsql/client') : await import('@libsql/client/web');
-export const client = createClient(LOCAL ? { url: `file:${FILE}` } : { url: REMOTE_URL, authToken: env.TURSO_AUTH_TOKEN || env.LIBSQL_AUTH_TOKEN || undefined });
+export const client = createClient(LOCAL ? { url: `file:${FILE}` } : { url: REMOTE_URL, authToken: AUTH_TOKEN || undefined });
 
 // A small statement API shaped like node:sqlite's, but async: await db.prepare(sql).get(...args)
 const clean = args => args.map(v => v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v);
