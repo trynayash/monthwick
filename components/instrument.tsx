@@ -9,7 +9,7 @@ import {
 } from '@/lib/model';
 import { loadSample, setCurrency, setNumber, startBlank, useWorkbench, type NumberField } from '@/lib/store';
 import { openShare } from './share-dialog';
-import { Arrow, Button, Candle, EASE, Live, Ticker } from './ui';
+import { Arrow, Button, EASE, Live, Ticker } from './ui';
 
 const FIELDS: { key: NumberField; label: string; hint: string; max: number; step: number; unit: 'money' | 'pct' }[] = [
   { key: 'cash', label: 'Cash in bank', hint: 'In the account today', max: 1_000_000, step: 5_000, unit: 'money' },
@@ -83,25 +83,24 @@ function CashChart({ profile, m }: { profile: Profile; m: Metrics }) {
       mark: m.empty ? null : { x: X(mt), y: Y(at(mt)), dead, label: dead ? `Cash out · ${monthYear(addMonths(mt), profile.cur)}` : m.s.profit === 0 ? 'Profitable today' : `Revenue passes spend · ${monthYear(calendarMonth(m.s.profit ?? 0), profile.cur)}` },
     };
   }, [m, profile.cash, profile.cur]);
-  const color = m.empty ? '#9a9ca3' : m.alive ? '#0b7a4b' : '#d42e1c';
+  const color = m.empty ? '#8f8c85' : m.alive ? '#0b7a4b' : '#c8301e';
   const right = mark ? mark.x > W * 0.6 : false;
   return (
     <figure className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" role="img" aria-label="Projected cash in the bank over the coming months">
         <defs>
           <linearGradient id="cash-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={color} stopOpacity="0.2" />
+            <stop offset="0" stopColor={color} stopOpacity="0.1" />
             <stop offset="1" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[0.25, 0.5, 0.75].map(f => <line key={f} x1={PAD.l} x2={W - PAD.r} y1={PAD.t + f * (H - PAD.t - PAD.b)} y2={PAD.t + f * (H - PAD.t - PAD.b)} stroke="#e7e5df" strokeDasharray="2 5" />)}
-        <line x1={PAD.l} x2={W - PAD.r} y1={zeroY} y2={zeroY} stroke="#0a0a0b" strokeOpacity="0.25" />
+        {[0.25, 0.5, 0.75].map(f => <line key={f} x1={PAD.l} x2={W - PAD.r} y1={PAD.t + f * (H - PAD.t - PAD.b)} y2={PAD.t + f * (H - PAD.t - PAD.b)} stroke="#e4e0d8" strokeDasharray="2 5" />)}
+        <line x1={PAD.l} x2={W - PAD.r} y1={zeroY} y2={zeroY} stroke="#121212" strokeOpacity="0.3" />
         <motion.path initial={false} animate={{ d: area }} transition={{ duration: 0.6, ease: EASE }} fill="url(#cash-fill)" />
-        <motion.path initial={false} animate={{ d, stroke: color }} transition={{ duration: 0.6, ease: EASE }} fill="none" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+        <motion.path initial={false} animate={{ d, stroke: color }} transition={{ duration: 0.6, ease: EASE }} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         {mark && (
           <motion.g initial={false} animate={{ x: mark.x, y: mark.y }} transition={{ duration: 0.6, ease: EASE }}>
-            <circle r="9" fill={color} opacity="0.18" />
-            <circle r="4.5" fill="#fff" stroke={color} strokeWidth="2.25" />
+                        <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
             <text x={right ? -12 : 12} y="-14" textAnchor={right ? 'end' : 'start'} className="fill-ink font-mono text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
           </motion.g>
         )}
@@ -130,24 +129,22 @@ export function Instrument() {
   const tone = v.tone === 'alive' ? 'text-alive' : v.tone === 'dead' ? 'text-dead' : 'text-soft';
 
   return (
-    <div id="instrument" className="relative rounded-[28px] border border-line bg-white shadow-[0_1px_0_rgb(255_255_255)_inset,0_40px_80px_-40px_rgb(10_10_11/0.28),0_12px_30px_-18px_rgb(10_10_11/0.2)]">
+    <div id="instrument" className="relative overflow-hidden rounded-xl border border-rule bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_30px_60px_-40px_rgb(0_0_0/0.22)]">
       {/* Title bar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3 sm:px-6">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-alive">
-          <i className="size-1.5 animate-pulse-dot rounded-full bg-current" />Live
-        </span>
+        <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /></span>
         <Live className="text-[13px] text-mute">{sample ? 'Sample: Counterly, pre-seed' : profile.name && profile.name !== SAMPLE.name ? `${profile.name}, ${profile.stage.toLowerCase()}` : 'Your numbers'}</Live>
         <div className="ml-auto flex items-center gap-1">
-          <div className="mr-1 flex rounded-full bg-mist p-0.5" role="group" aria-label="Currency">
+          <div className="mr-1 flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
             {CURRENCIES.map(code => (
               <button key={code} type="button" aria-pressed={ready && c === code} onClick={() => setCurrency(code)}
-                className={cn('rounded-full px-2 py-1 font-mono text-[11px] transition-colors', c === code ? 'bg-white text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
+                className={cn('rounded px-2 py-1 font-mono text-[11px] transition-colors', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
                 {SYMBOL[code]}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="rounded-full px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Sample</button>
-          <button type="button" onClick={startBlank} className="rounded-full px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Start blank</button>
+          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Sample</button>
+          <button type="button" onClick={startBlank} className="rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Start blank</button>
         </div>
       </div>
 
@@ -160,9 +157,6 @@ export function Instrument() {
         {/* A verdict out */}
         <div className="flex min-w-0 flex-col" aria-live="polite">
           <div className="flex items-center gap-5 px-5 pb-2 pt-6 sm:px-6">
-            <div className="h-[92px] w-6 shrink-0 pt-5">
-              <Candle level={m.empty ? 0.1 : m.net <= 0 ? 1 : Math.min(m.flat, 18) / 18} lit={!m.empty && (m.net <= 0 || m.flat > 0.05)} />
-            </div>
             <div className="min-w-0">
               <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-soft">Verdict</div>
               <AnimatePresence mode="popLayout" initial={false}>
@@ -170,7 +164,7 @@ export function Instrument() {
                   key={v.title}
                   initial={{ opacity: 0, y: 14, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -14, filter: 'blur(8px)' }}
                   transition={{ duration: 0.45, ease: EASE }}
-                  className={cn('text-[clamp(30px,4.6vw,46px)] font-semibold leading-none tracking-[-0.035em]', tone)}
+                  className={cn('text-[clamp(30px,4.4vw,44px)] font-medium leading-none tracking-[-0.035em]', tone)}
                 >
                   <Live>{v.title}</Live>
                 </motion.div>
