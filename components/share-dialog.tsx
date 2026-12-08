@@ -52,7 +52,7 @@ export function ShareDialog() {
       ref={ref}
       aria-labelledby="share-title"
       onClick={e => { if (e.target === ref.current) ref.current?.close(); }}
-      className="m-auto w-[min(560px,calc(100vw-24px))] rounded-3xl bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm open:animate-[pop_0.35s_var(--ease-out-expo)]"
+      className="m-auto w-[min(560px,calc(100vw-24px))] rounded-xl bg-card p-0 text-ink shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm open:animate-[pop_0.35s_var(--ease-out-expo)]"
     >
       {code && (
         <div className="p-5 sm:p-6">
@@ -63,9 +63,9 @@ export function ShareDialog() {
             </button>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- drawn on demand by the API, not a static asset */}
-          <img src={`/og/w/${code}.png`} width={1200} height={630} alt={`Card: ${code.startsWith('inf') ? 'not burning cash' : `${code.split('-')[0]} months of wick left`}, default ${code.split('-')[1]}`} className="mt-4 h-auto w-full rounded-2xl bg-night" />
+          <img src={`/og/w/${code}.png`} width={1200} height={630} alt={`Card: ${code.startsWith('inf') ? 'not burning cash' : `${code.split('-')[0]} months of wick left`}, default ${code.split('-')[1]}`} className="mt-4 h-auto w-full rounded-lg bg-night" />
           <p className="mt-3 text-[13px] text-mute">The link carries two things: months of runway and the verdict. No cash, revenue or name.</p>
-          <div className="mt-4 rounded-2xl bg-mist p-4 text-sm leading-relaxed">
+          <div className="mt-4 rounded-lg bg-mist p-4 text-sm leading-relaxed">
             {text}
             <span className="mt-1 block break-all font-mono text-xs text-mute">{url}</span>
           </div>
