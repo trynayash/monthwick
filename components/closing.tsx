@@ -124,6 +124,9 @@ export function Footer() {
               <a href="https://greateststartups.com/products/monthwick" target="_blank" rel="noopener">
                 <img src="https://greateststartups.com/api/badge/monthwick" alt="Launched on GreatestStartups" height={48} className="h-12 w-auto" />
               </a>
+              <a href="https://startupfa.me/s/monthwick?utm_source=www.monthwick.cv" target="_blank" rel="noopener">
+                <img src="https://startupfa.me/badge?t=classic&theme=default" alt="Monthwick - Featured on Startup Fame" width={171} height={54} />
+              </a>
             </div>
           </div>
           {COLUMNS.map(([title, links]) => (
