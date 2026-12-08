@@ -170,8 +170,8 @@ The marketing agent (`agent/`) now runs **every day on GitHub Actions** (`.githu
 **What it still can't do, on purpose.** It cannot post, send, spend or contact anyone not on the prospect list. Nothing goes out until a person approves it in **Admin → Approval queue**. A daily agent that posts by itself is how accounts get banned and brands get burned. Ten minutes a day of approving keeps a human hand on every post.
 
 **Switch it on (once):**
-1. On your computer: `npm run agent:setup -- --update` (or `npm run agent:setup` the first time). This sends the new tasks and tools to the agent. Note the agent id and environment id it prints (also in `data/agent.json`).
-2. In GitHub: **Settings → Secrets and variables → Actions**, add `ANTHROPIC_API_KEY`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (the live site's database), `AGENT_ID` and `AGENT_ENVIRONMENT_ID`.
+1. In GitHub: **Settings → Secrets and variables → Actions**, add `ANTHROPIC_API_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (the live site's database: Vercel → Storage → Turso → `.env.local` tab).
+2. Nothing else to set up: the first run creates the agent on your Anthropic account, and every later run finds it and pushes any edits to its prompt or tools.
 3. **Actions → Marketing agent → Run workflow** once to check it. After that it runs by itself.
 
 **Cost.** Each run is capped at $2 (`AGENT_BUDGET_CENTS`, a repository variable). Daily growth plus four weekly runs is about 35 runs a month, so **at most about $70 a month**, usually less. To pause: Actions → Marketing agent → Disable workflow.
