@@ -42,10 +42,13 @@ export function appPage({ path = '/', title, description, image = '/og/default.p
   if (path !== '/') {
     // Workbench routes open straight into the app, so the old landing markup in index.html is hidden from the
     // first paint (no flash before the script runs) and its headline is not this page's heading.
-    // The guide goes first in the source, so readers without JavaScript meet the tool's content before anything else.
-    h = h.replace('<div id="site">', `${body}<div id="site" hidden>`)
-      .replace(/<h1 class="display">([\s\S]*?)<\/h1>/, '<p class="display">$1</p>')
-      .replace('<div id="app" hidden></div>', '<div id="app"></div>');
+    // Workbench routes open straight into the app, so the old landing markup (#site) is left out entirely: no
+    // flash before the script runs, no duplicate copy of the landing page, a smaller page. The guide goes first,
+    // so readers without JavaScript meet the tool's content before anything else.
+    const start = h.indexOf('<div id="site">'), end = h.indexOf('<div id="app" hidden></div>');
+    if (start < 0 || end < start) throw new Error('index.html no longer has #site followed by #app');
+    h = h.slice(0, start) + body + '<div id="app"></div>' + h.slice(end + '<div id="app" hidden></div>'.length);
+    h = h.replace('<a class="skip" href="#main">', '<a class="skip" href="#app">');
   }
   return h;
 }
@@ -69,6 +72,7 @@ ${g.example ? sec('ex', 'Worked example', `<p class="g-setup"><b>${esc(EXAMPLE_L
 ${g.read && g.read.length ? sec('read', 'How to read the result', dl(g.read)) : ''}
 ${sec('faq', 'Questions', g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary>${p(a)}</details>`).join(''))}
 ${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools →</a></p>`)}
+${g.reading ? sec('more', 'Further reading', `<ul>${g.reading.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ul>`) : ''}
 <footer class="g-foot">${g.sources.length ? `<p><b>Sources:</b> ${g.sources.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join('; ')}.</p>` : ''}
 <p>Monthwick is a free planning tool, not financial, legal or tax advice. Your numbers stay in your browser. <a href="/methodology#${esc(t.id)}">Methodology</a> · Reviewed ${esc(fmtDay(GUIDES_UPDATED))} · <a href="${esc(url)}">${esc(BASE().replace(/^https?:\/\//, '') + url)}</a></p></footer>
 </article>`;
@@ -137,7 +141,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 /** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
-const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/stats', '2026-12-08']];
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/stats', '2026-12-08']];
 export function sitemap() {
   const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
@@ -174,6 +178,9 @@ ${TOOLS.map(t => `- [${t.name}](${B}/tools/${t.id}): ${t.desc}`).join('\n')}
 - [Methodology](${B}/methodology): every formula, the shared assumptions and the sources (Paul Graham, David Sacks, David Skok, Y Combinator, Christoph Janz, Carta via Seedforge).
 - [About Monthwick](${B}/about): what it is, how it is paid for, how data is handled.
 - [Runway spreadsheet vs Monthwick](${B}/compare/runway-spreadsheet): when to use each, with spreadsheet formulas.
+
+## Guides
+- [How much runway does a hire cost?](${B}/guides/runway-cost-of-a-hire): one hire uses loaded cost ÷ (net burn + loaded cost) of runway, whatever the cash; tables in USD and INR.
 
 ## Optional
 - [Full text of every tool guide](${B}/llms-full.txt)

@@ -38,7 +38,8 @@ test('home, workbench and tool pages render in server mode with meta tags', asyn
   assert.equal((t.match(/<h1[\s>]/g) || []).length, 1);
   assert.match(t, /<h1 id="g-title">Startup runway calculator<\/h1>/);
   assert.match(t, /Worked example/);
-  assert.match(t, /<div id="site" hidden>/);
+  assert.doesNotMatch(t, /id="site"|Default<\/span>|id="letterForm"/); // no copy of the old landing page
+  assert.ok(t.length < 16000, `tool page is ${t.length} bytes`);
   assert.match(t, /href="\/tools\/alive"/);
   const app = await (await req('/app')).text();
   assert.match(app, /<meta name="robots" content="noindex, follow">/);

@@ -105,7 +105,7 @@ export function Closing() {
 
 const COLUMNS: [string, [string, string][]][] = [
   ['Tools', [['All 24 tools', '/tools'], ['Runway calculator', '/tools/runway'], ['Default alive check', '/tools/alive'], ['SAFE calculator', '/tools/safe'], ['Dilution calculator', '/tools/dilution'], ['Startup Passport', '/tools/passport']]],
-  ['Company', [['About', '/about'], ['Methodology', '/methodology'], ['Runway spreadsheet vs Monthwick', '/compare/runway-spreadsheet'], ['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Live stats', '/stats'], ['Weekly letter', '/#letter']]],
+  ['Company', [['About', '/about'], ['Methodology', '/methodology'], ['Runway spreadsheet vs Monthwick', '/compare/runway-spreadsheet'], ['Runway cost of a hire', '/guides/runway-cost-of-a-hire'], ['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Live stats', '/stats'], ['Weekly letter', '/#letter']]],
   ['Contact', [['hello@monthwick.cv', 'mailto:hello@monthwick.cv']]],
 ];
 

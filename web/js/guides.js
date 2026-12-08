@@ -227,7 +227,8 @@ export const GUIDES = {
       ['How does hiring affect runway?', 'It increases net burn, so runway shrinks. The tool shows the exact number of months lost.']
     ],
     sources: [],
-    related: ['runway', 'alive', 'raiseamt', 'burnmult']
+    related: ['runway', 'alive', 'raiseamt', 'burnmult'],
+    reading: [['How much runway does a hire cost? Tables by salary and burn', '/guides/runway-cost-of-a-hire']]
   },
 
   raiseamt: {
