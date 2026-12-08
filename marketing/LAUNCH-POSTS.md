@@ -396,29 +396,162 @@ Measure yours, free and no sign-up: https://www.monthwick.cv?ref=li
 
 ## Instagram
 
-### Carousel post
+### Carousel 1: the wick (launch day)
 
-**Attach:** `carousel-01.png` to `carousel-08.png`
+**Attach:** `carousel-01.png` to `carousel-08.png`, in order
+
+**Caption: launch**
 ```
-Every startup is a candle. 🕯️
+Your startup is a candle. How much wick is left? 🕯️
 
-How many months are left on yours?
+Swipe for the sums every founder should know:
+→ runway = cash ÷ (spend − revenue)
+→ default alive or default dead
+→ the 142 days a seed round takes
+→ three levers that make the wick longer
 
-Four numbers, ten seconds, and you know whether you're default alive. Free, no sign-up. Link in bio.
+Then measure yours in 10 seconds. Free, no sign-up, and your numbers never leave your phone. Link in bio.
 
-#startup #founder #startuplife #fundraising #runway #indianstartups #buildinpublic #saas
+Save this for your next board meeting.
+
+#startup #founder #fundraising #runway #buildinpublic
 ```
 
-### Stories
+**Caption: comment trigger** (reply to every "WICK" comment with the link by DM)
+```
+You know your bank balance. Do you know the month it hits zero?
 
-**Day 1** · attach `story-01.png` with a link sticker
-```
-https://www.monthwick.cv?ref=ig
+8 slides on runway, default alive and the 142 days a seed round takes. 🕯️
+
+Comment WICK and I'll send you the free tool that works out your own date in 10 seconds.
+
+#startup #founder #fundraising #runway #startuptips
 ```
 
-**Product Hunt day** · attach `story-02.png` with a link sticker
+**Caption: India**
 ```
-[your Product Hunt link]
+Runway in lakhs and crores, not converted to dollars. 🇮🇳
+
+Swipe through the sum, then put in your own numbers: cash, monthly spend, revenue and growth. You get the month your money runs out, whether you're default alive, and the date to start raising.
+
+Free, no sign-up, works in ₹. Link in bio.
+
+#startupindia #indianstartups #founder #runway #fundraising
+```
+
+### Carousel 2: the question (day 4)
+
+**Attach:** `ad-01-question.png`, `ad-02-verdict.png`, `ad-04-142.png`, `ad-03-product.png`, in that order
+
+**Caption**
+```
+4 slides. 1 uncomfortable question. 🕯️
+
+How many months are left on your wick? And are you default alive, or default dead?
+
+A seed round takes about 142 days to close (Carta's median), so the answer decides when you start raising.
+
+Find out in 10 seconds. Link in bio.
+
+#startup #founder #defaultalive #fundraising #runway
+```
+
+### Stories: launch day
+
+**Frame 1** · attach `story-01.png`
+```
+Text: Launched today 🕯️
+Sticker: none
+```
+
+**Frame 2** · plain background, your colours
+```
+Text: Quick one for founders
+Sticker: Poll · "Do you know the month your cash runs out?" · Yes, to the month / Roughly / No idea
+```
+
+**Frame 3** · screen recording on your phone, 15 seconds: type the four numbers, the verdict appears
+```
+Text: 4 numbers. 10 seconds.
+Sticker: none
+```
+
+**Frame 4** · plain background
+```
+Text: Guess
+Sticker: Quiz · "How long does a seed round take to close, median?" · 60 days / 142 days (correct) / 1 year
+```
+
+**Frame 5** · attach `story-02.png`
+```
+Text: Default alive or default dead?
+Sticker: Link · "Check yours" · https://www.monthwick.cv?ref=ig
+```
+
+**Frame 6** · plain background
+```
+Text: I read every answer
+Sticker: Question · "What tool should I build next?"
+```
+
+### Stories: the day before Product Hunt
+
+**Frame 1** · attach `story-01.png`
+```
+Text: Tomorrow 👀
+Sticker: Countdown · "Monthwick on Product Hunt" · set to 12:01 AM Pacific (1:31 PM IST)
+```
+
+### Stories: Product Hunt day
+
+**Frame 1** · attach `ph-01-hero.png` on a dark background
+```
+Text: We're live on Product Hunt
+Sticker: Link · "Support the launch" · [your Product Hunt link]
+```
+
+**Frame 2** · screen recording of the Product Hunt page scrolling
+```
+Text: An honest comment helps more than anything
+Sticker: none
+```
+
+**Frame 3** · face to camera, 15 seconds
+```
+Say: "I built this because the most important sum in a startup is the one nobody checks: when the money runs out. It's free, no sign-up. Tell me what's wrong with it."
+Sticker: Question · "Ask me anything about building it"
+```
+
+**Frame 4** · attach `story-02.png`
+```
+Text: Try it first
+Sticker: Link · "Check your runway" · https://www.monthwick.cv?ref=ig
+```
+
+### Stories: the day after
+
+**Frame 1** · screenshot of monthwick.cv/stats
+```
+Text: Day 1, in public. Every number is real.
+Sticker: Link · "See the live numbers" · https://www.monthwick.cv/stats
+```
+
+**Frame 2** · reshare a founder's wick card (only ones they tagged you in)
+```
+Text: [name] is default alive 🕯️
+Sticker: Mention · @[their handle]
+```
+
+**Frame 3** · plain background
+```
+Text: Be honest
+Sticker: Emoji slider 😬 · "How scary is your runway right now?"
+```
+
+**Frame 4** · attach `story-01.png`
+```
+Text: Post yours and tag me
+Sticker: Link · "Measure your wick" · https://www.monthwick.cv?ref=ig
 ```
 
 ## Threads
