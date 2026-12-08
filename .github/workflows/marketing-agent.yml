@@ -1,14 +1,14 @@
 # The Monthwick marketing agent, on a schedule, every day, until you switch it off.
 # It only writes drafts into Admin → Approval queue. It cannot post, send or spend anything.
 #
-# Setup (once): run `npm run agent:setup` on your computer, then in GitHub open
-# Settings → Secrets and variables → Actions and add these repository secrets:
-#   ANTHROPIC_API_KEY      from platform.claude.com
-#   TURSO_DATABASE_URL     the same database the live site uses (Vercel → Storage → Turso)
+# Setup (once): in GitHub open Settings → Secrets and variables → Actions and add these repository secrets:
+#   ANTHROPIC_API_KEY      from platform.claude.com → API keys
+#   TURSO_DATABASE_URL     the same database the live site uses (Vercel → Storage → Turso → .env.local tab)
 #   TURSO_AUTH_TOKEN
-#   AGENT_ID               printed by `npm run agent:setup` (also in data/agent.json)
-#   AGENT_ENVIRONMENT_ID   printed by `npm run agent:setup` (also in data/agent.json)
-# Until those exist, every scheduled run stops at the first step without an error.
+# That is all. The first run creates the agent on your Anthropic account, and later runs find it by name
+# (and push any edits to agent/prompts/system.md or agent/tools.js). AGENT_ID and AGENT_ENVIRONMENT_ID are
+# optional: set them only to pin a specific agent.
+# Until those secrets exist, every scheduled run stops at the first step without an error.
 # To pause the agent: Actions → Marketing agent → ⋯ → Disable workflow.
 name: Marketing agent
 
@@ -56,7 +56,7 @@ jobs:
         id: ready
         run: |
           missing=""
-          for k in ANTHROPIC_API_KEY TURSO_DATABASE_URL AGENT_ID AGENT_ENVIRONMENT_ID; do
+          for k in ANTHROPIC_API_KEY TURSO_DATABASE_URL TURSO_AUTH_TOKEN; do
             [ -z "${!k}" ] && missing="$missing $k"
           done
           if [ -n "$missing" ]; then
@@ -95,6 +95,10 @@ jobs:
       - name: Install
         if: steps.ready.outputs.go == 'true'
         run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Set up or update the agent
+        if: steps.ready.outputs.go == 'true'
+        run: node agent/setup.js --sync
 
       - name: Run the agent (${{ steps.task.outputs.name }})
         if: steps.ready.outputs.go == 'true'

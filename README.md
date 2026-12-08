@@ -139,7 +139,7 @@ npm run agent -- run content --notes "focus on Indian founders this week"
 npm run agent -- help
 ```
 
-**Every day, by itself.** `.github/workflows/marketing-agent.yml` runs the agent on GitHub Actions: the `growth` loop every morning, plus `content` on Mondays, `outreach` on Wednesdays, `hottakes` on Thursdays and `report` on the 1st. Add the secrets listed at the top of that file (`ANTHROPIC_API_KEY`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `AGENT_ID`, `AGENT_ENVIRONMENT_ID`) and it starts. Until they exist, scheduled runs stop quietly at the first step. The goals it measures itself against are in `agent/goals.md`.
+**Every day, by itself.** `.github/workflows/marketing-agent.yml` runs the agent on GitHub Actions: the `growth` loop every morning, plus `content` on Mondays, `outreach` on Wednesdays, `hottakes` on Thursdays and `report` on the 1st. Add the three secrets listed at the top of that file (`ANTHROPIC_API_KEY`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) and it starts: the first run creates the agent, and later runs find it by name and push any prompt or tool edits. Until they exist, scheduled runs stop quietly at the first step. The goals it measures itself against are in `agent/goals.md`.
 
 Each run is capped by `AGENT_BUDGET_CENTS` (default $3) and `AGENT_MAX_MINUTES`. What the agent may claim about Monthwick is in `agent/facts.md`; edit that file to change it. Its instructions are in `agent/prompts/system.md`; after editing those, run `npm run agent:setup -- --update`.
 

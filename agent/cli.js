@@ -20,6 +20,7 @@ const HELP = `Monthwick marketing agent
 Set up once
   npm run agent:setup                      create the agent on your Anthropic account
   npm run agent:setup -- --update          push prompt or tool changes as a new version
+  npm run agent:setup -- --sync            find or create; update only if the prompt or tools changed
 
 Run a task (the agent drafts, you approve)
   npm run agent -- run plan                two-week plan, first week of posts drafted
