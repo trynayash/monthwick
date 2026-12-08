@@ -36,11 +36,15 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; background: var(--color-paper); }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(80px + var(--banner, 0px)); -webkit-text-size-adjust: 100%; background: var(--color-paper); }
   body { background: var(--color-paper); color: var(--color-ink); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ::selection { background: var(--color-ink); color: var(--color-paper); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
   button { cursor: pointer; }
+  /* Launch banner (components/launch-banner.tsx): its height, while it shows, for the hero and anchors. */
+  :root:has(.launch-banner) { --banner: 36px; }
+  :root[data-banner-off] { --banner: 0px; }
+  :root[data-banner-off] .launch-banner { display: none; }
   input[type="number"]::-webkit-inner-spin-button { appearance: none; }
 }
 
