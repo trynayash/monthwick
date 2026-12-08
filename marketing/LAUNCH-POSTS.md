@@ -373,6 +373,240 @@ One runs out of cash in month 9. The other never does.
 
 `LI-2` and `LI-3` in `posts.md` follow on days 2 and 5. LI-3 is the 8-slide carousel. Upload it as a PDF document post: LinkedIn shows documents as swipeable slides, and people tend to spend longer on them.
 
+## Reddit
+
+Reddit punishes anything that reads like an ad. The rules below are the strictest version the guides report. They change often, so **read each subreddit's sidebar and pinned posts the day you post**.
+
+- **One subreddit a day.** Never paste the same post in two places. Reddit flags that as spam.
+- **Teach first.** Every post below is useful even if nobody clicks anything.
+- **Stay for two hours** and answer every comment. A post you leave alone sinks.
+- **Use an account with some history.** Brand-new accounts with no comments get caught by spam filters. Spend a few days commenting helpfully first.
+- **Never ask friends to upvote.** Reddit detects vote rings and can ban the account and the domain.
+
+Every number below was run through Monthwick's own model.
+
+### r/SideProject (launch posts are welcome here)
+
+**Title**
+```
+I built 24 free founder calculators that share one set of numbers. No sign-up, and nothing leaves your browser
+```
+
+**Body**
+```
+Runway, "are we default alive", when to start raising, what a hire really costs: these sums usually live in separate spreadsheets, and every one goes stale the moment a number changes.
+
+So I built Monthwick. You type four numbers once: cash, monthly spend, monthly revenue and monthly growth. Then 24 tools read them:
+
+- Runway and the month your cash hits zero
+- Default alive or default dead (Paul Graham's test), plus the growth rate that would flip it
+- When to start raising, using Carta's 142-day median for a seed round
+- Round planner, SAFE converter, dilution, burn multiple, unit economics
+- Cost of a hire, measured in months of runway
+- An investor update writer, a pocket CRM and a 30-day plan
+
+Change your spend once and all 24 update.
+
+Some decisions I made:
+
+- No accounts. You're using it within 10 seconds.
+- Your numbers are saved in your own browser. Nothing is uploaded unless you publish a Startup Passport, and then only the numbers you choose.
+- No cookies and no third-party analytics. The visitor counts are public at /stats.
+- $, €, £ and ₹, with rupees shown in lakh and crore.
+
+Stack: Next.js 16, Hono, Turso (libSQL), on Vercel. Each tool page has its own server-rendered guide with the formula and a worked example, so the maths is out in the open.
+
+It's free. Two things I'd love feedback on:
+1. Which tool is missing for the stage you're at?
+2. Where is the maths too simple? (It holds spending flat, which real companies rarely do.)
+
+https://www.monthwick.cv?ref=reddit
+```
+
+### r/startups (teach only: no product name, no link)
+
+r/startups removes posts that name your own product or link to it outside its "Share Your Startup" thread. This post is pure method. If someone asks "is there a tool for this?", answer only if the rules allow it, or point them to your comment in the weekly thread.
+
+**Title**
+```
+The runway number most founders quote is the wrong one. A worked example
+```
+
+**Body**
+```
+Most founders answer "how much runway do you have?" with cash divided by burn. That's a fine start, and it's the wrong number to make decisions with, because it ignores growth.
+
+A worked example. One startup:
+- $200k in the bank
+- $36k a month going out
+- $11k a month coming in
+
+Cash ÷ net burn says 8 months. Now hold spending flat and let revenue grow each month:
+
+- 5% monthly growth: cash runs out in month 9. Default dead.
+- 10%: it survives, with about $1,750 left at the lowest point.
+- 12%: revenue passes spending in month 11, and the bank never drops below $31k.
+
+Same company, same bank balance, three different futures. Growth decides it.
+
+That's Paul Graham's "default alive or default dead" test. You can build it in a spreadsheet in five minutes:
+
+1. One cell for cash.
+2. Each month: revenue = last month's revenue × (1 + growth).
+3. Each month: cash = last month's cash + revenue − spending.
+4. If revenue passes spending before cash goes below zero, you're default alive. If cash hits zero first, you're default dead.
+
+Then change only the growth rate until the answer flips. That number is your real target for the quarter.
+
+One more thing, if you're default dead: a seed round takes about 142 days from first meeting to money in the bank (Carta's median). With 8 months of runway, that means starting to raise around month 3, not month 8.
+
+What growth rate are you planning on, and how did you pick it?
+```
+
+**For the weekly "Share Your Startup" thread** (only there)
+```
+Monthwick: 24 free founder tools on one set of numbers. Runway, default alive, when to start raising, round planner, SAFE converter, cost of a hire, investor updates. No sign-up, and your numbers stay in your browser.
+
+Looking for: feedback on where the maths is too simple, and which tool is missing.
+
+https://www.monthwick.cv?ref=reddit
+```
+
+### r/Entrepreneur (no link in the post)
+
+A different angle, so it isn't a repeat of the r/startups post.
+
+**Title**
+```
+Before you hire, work out what the person costs in months, not dollars
+```
+
+**Body**
+```
+"Can we afford a $6k a month hire?" is usually answered with the bank balance. The better question is how many months it takes off your runway, and whether it changes your survival maths.
+
+A worked example. One startup:
+- $200k in the bank
+- $36k a month going out
+- $11k a month coming in, growing 10% a month
+
+As it stands, it's default alive: revenue passes spending in month 13, and cash bottoms out just above zero on the way.
+
+Add one $6k-a-month hire and hold everything else equal:
+- Runway on flat revenue drops from 8 months to 6.5
+- The company flips to default dead. Cash runs out in about month 7.5, before revenue catches up
+- To be default alive again, growth has to rise from 10% to about 15% a month
+
+So the real question isn't "can we pay the salary?" It's "will this person lift growth from 10% to 15%, fast enough?" Sometimes the answer is yes, and that's the hire to make. But you should know that's the bet before you post the job.
+
+The sum is simple: hold spending flat, grow revenue by your monthly rate, and see whether revenue passes spending before cash hits zero. Run it once without the hire and once with it.
+
+How do you decide when a hire is worth it?
+```
+
+### r/StartUpIndia (weekly promotion thread only)
+
+```
+Built a free runway and "default alive" calculator that speaks lakh and crore: ₹15,00,000, not ₹1,500,000.
+
+Type cash, monthly spend, revenue and growth once, and 24 tools use them: runway, the month cash hits zero, when to start raising, round planner, SAFE converter, cost of a hire, investor updates.
+
+No sign-up. Your numbers stay in your browser.
+
+Would love to hear what's missing for Indian founders: https://www.monthwick.cv?ref=reddit
+```
+
+### r/SaaS (only in its feedback or promotion thread, on the day it allows)
+
+```
+Free founder workbench, monetised without a paywall. Feedback welcome on the model.
+
+24 tools (runway, default alive, round planner, SAFE converter, unit economics) on one set of numbers, with no accounts. Revenue comes from one clearly labelled sponsor line per tool and from 15-minute reviews, not from locking features.
+
+Is "no accounts, ever" a mistake for a free tool? It's great for trust and I lose email capture.
+
+https://www.monthwick.cv?ref=reddit
+```
+
+---
+
+## Indie Hackers
+
+Indie Hackers readers want the real decisions, the real numbers and what you're unsure about. Post in the main feed with the **Launch** tag, and add Monthwick to the Products directory the same day.
+
+Fill in the `[brackets]` with real numbers from monthwick.cv/stats on the morning you post. Zero is fine; Indie Hackers respects honest small numbers far more than vague big ones.
+
+### Title (pick one)
+```
+I launched 24 free founder tools with no sign-up and no paywall. Here's how I plan to make money
+```
+```
+No accounts, no paywall, public traffic: launching a free founder workbench
+```
+
+### Post
+
+```
+Today I launched Monthwick: 24 free tools for founders that all read one set of numbers.
+
+You type cash, monthly spend, monthly revenue and growth once. You get your runway, the month your cash hits zero, whether you're default alive (Paul Graham's test), the date to start raising, and your next three moves in order. Behind that: a round planner, SAFE converter, burn multiple, unit economics, cost of a hire, an investor update writer, a pocket CRM and more. Change one number and all 24 update.
+
+**Why I built it**
+
+These sums usually live in separate spreadsheets that go stale the moment one number changes. The default-alive question is the most important one and the least checked. It's not a hard sum. It's an uncomfortable one.
+
+**Decisions I'd like you to challenge**
+
+1. **No accounts, ever.** Numbers are saved in the browser. You're using it in 10 seconds, and I never hold anyone's financials. The cost: no email list from signups. There's an optional weekly letter instead.
+
+2. **No paywall.** Every tool is free. Money comes from:
+   - One clearly labelled sponsor line per tool, matched to the moment (a bank on the runway tool, a law firm on the SAFE converter). $149/month, and $79/month locked in for the first 5 founding sponsors. No tracking pixels and no visitor data shared.
+   - 15-minute reviews for founders who want a second pair of eyes on their numbers.
+   - Hands-on work for a few founders each month, and a Buy Me a Coffee link.
+
+3. **Public traffic.** No cookies, no third-party analytics. I count daily totals myself and publish them at monthwick.cv/stats. Sponsors can see exactly what they're buying before they pay.
+
+**Growth loops I'm betting on**
+
+- **Share your wick.** A card that shows only "9.8 months · default alive". Founders can share it without revealing their actual numbers.
+- **Startup Passport.** A public page with only the numbers a founder switches on, for investors and hires. Every passport is a link back.
+- **Search.** Each of the 24 tool pages has its own server-rendered guide: a plain definition, the formula, a worked example and sources. There's also an llms.txt so AI assistants can cite the maths correctly.
+
+**Stack**
+
+Next.js 16 and Hono on Vercel, with Turso (libSQL) for passports, sponsors and the daily counts. Preview images are drawn on the server for every tool, passport and wick card.
+
+**Numbers so far** (it launched [day/date])
+
+- Visitors: [from /stats]
+- Tools opened: [from /stats]
+- Passports published: [from /stats]
+- Revenue: $[real number]
+
+I'll post the numbers again in two weeks, good or bad.
+
+**What I'd love from you**
+
+- Would you pay $79/month to put your product in front of founders at the moment they're checking runway or converting a SAFE? If not, what would make it worth it?
+- Is "no accounts" brave or naive for a free tool?
+- Which tool would you add?
+
+Try it: https://www.monthwick.cv?ref=ih
+```
+
+### Two-week follow-up (template)
+
+```
+Monthwick, two weeks in: [visitors] visitors, [passports] passports, $[revenue]
+
+What worked: [the channel that drove most visits, from /stats or your referrer data]
+What didn't: [honest flop]
+What I changed: [one product change]
+Next two weeks: [one experiment]
+
+Live numbers, as always: monthwick.cv/stats
+```
+
 ## Product Hunt
 
 ### Name
@@ -420,7 +654,7 @@ Hi Product Hunt 👋
 
 I'm the maker of Monthwick.
 
-Every startup is a candle, and every month there is a little less wick. I kept watching founders, me included, avoid one simple sum: how many months are left, and is it getting better or worse? The answer usually sat across three spreadsheets and a calculator, so nobody looked at it until it was urgent.
+Every startup is a candle, and every month there is a little less wick. Yet one simple sum gets avoided: how many months are left, and is it getting better or worse? The answer usually sits across three spreadsheets and a calculator, so nobody looks at it until it is urgent.
 
 Monthwick is my answer. It's a free workbench for founders, built around the decisions that keep a company alive.
 
