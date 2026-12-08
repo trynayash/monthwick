@@ -333,7 +333,7 @@ function shellHTML() {
     <button class="find" type="button" data-act="palette">${ICON.search}Search tools<span class="kbd">${isMac ? '⌘K' : 'Ctrl K'}</span></button>
     <nav><a href="${appHref}" data-nav="app">${ICON.home}Overview</a><a href="${toolHref('passport')}" data-nav="t-passport">${ICON.pass}Startup Passport</a>${cats}</nav>
     <div class="bottom"><div class="spons" id="sideSpons"></div><a class="btn sm ghost" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor a tool</a></div>
-  </aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" data-act="side-open" aria-label="Open navigation">${ICON.menu}</button><div class="crumbs" id="crumbs"></div><div class="end"><button class="btn sm ghost" type="button" data-act="edit">Edit numbers</button><a class="btn sm" href="${toolHref('passport')}">Share passport</a></div></div><div class="page" id="page"></div></div></div>`;
+  </aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" data-act="side-open" aria-label="Open navigation">${ICON.menu}</button><div class="crumbs" id="crumbs"></div><div class="end"><button class="btn sm ghost" type="button" data-act="edit">Edit numbers</button><a class="btn sm" href="${toolHref('passport')}">Share passport</a></div></div><div class="page" id="page"></div><nav class="mbar" id="mbar" aria-label="Tool navigation" hidden></nav></div></div>`;
 }
 function renderApp() {
   const app = $('#app');
@@ -342,6 +342,7 @@ function renderApp() {
   $$('.side nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   const hs = boot.sponsors.find(s => s.placement === 'headline');
   $('#sideSpons').innerHTML = hs ? `<span class="tag acc" style="margin-bottom:6px">Headline partner</span><br><a href="${sponsorHref(hs)}" target="_blank" rel="sponsored noopener"><b>${esc(hs.name)}</b></a> · ${esc(hs.line)}` : '<b>Your name here.</b> Reach founders while they plan their runway and raise.';
+  $('#mbar').hidden = route.view !== 'tool';
   if (route.view === 'app') renderOverview(); else renderTool(route.id);
   placeGuide();
   refreshShell();
@@ -449,6 +450,7 @@ function renderTool(id) {
       <section class="card out"><div id="toolOut"></div>${toolSponsor(t)}</section>
     </div>
     <div class="related">${TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<a href="${toolHref(x.id)}">${esc(x.short)}<span>${esc((() => { try { return x.mini(store.P, store.m)[0]; } catch (e) { return ''; } })())}</span></a>`).join('')}</div>`;
+  $('#mbar').innerHTML = `<a class="mb-nav" href="${toolHref(prev.id)}" aria-label="Previous tool: ${esc(prev.name)}">←</a><button class="mb-res" type="button" data-act="mb-result" aria-label="Jump to the result"><small>${esc(t.short)}</small><b id="mbV"></b><span id="mbS"></span></button><button class="mb-nav" type="button" data-act="palette" aria-label="Search tools">${ICON.search}</button><a class="mb-nav" href="${toolHref(next.id)}" aria-label="Next tool: ${esc(next.name)}">→</a>`;
   refreshTool();
 }
 function refreshTool() {
@@ -456,6 +458,8 @@ function refreshTool() {
   const out = $('#toolOut'); if (!out) return;
   const y = window.scrollY;
   out.innerHTML = t.out(store.P, store.m);
+  const v = $('#mbV');
+  if (v) { let mi = ['', '']; try { mi = t.mini(store.P, store.m); } catch (e) {} v.textContent = mi[0] || '–'; $('#mbS').textContent = mi[1] || ''; }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
 
@@ -521,6 +525,7 @@ async function onAct(act, el, e) {
   const P = store.P, m = store.m;
   switch (act) {
     case 'palette': openPalette(); break;
+    case 'mb-result': { const o = $('#toolOut'); if (o) o.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
     case 'share-wick': openShare(); break;
     case 'menu': { const n = $('#nav'); n.classList.toggle('open'); el.setAttribute('aria-expanded', n.classList.contains('open')); break; }
     case 'inst-sample': store.loadSample(); track('sample'); renderInstrument(true); refresh(); toast('Sample numbers loaded'); break;

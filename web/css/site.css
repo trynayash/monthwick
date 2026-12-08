@@ -999,3 +999,34 @@ body.app-mode { background: var(--bg); }
 .g-foot { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); }
 .g-foot a { color: var(--mut); }
 @media (max-width: 760px) { .guide { padding: 4px 18px 64px; } .g-dl > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- Mobile tool bar: live result, previous/next and search, kept in reach ---------- */
+.mbar { display: none; }
+@media (max-width: 960px) {
+  .mbar:not([hidden]) {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 44px; gap: 6px; align-items: center;
+    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
+    padding: 6px; background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow-2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .mbar .mb-nav { display: grid; place-items: center; height: 44px; border-radius: 10px; color: var(--ink); font-size: 17px; text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .mbar .mb-nav:hover, .mbar .mb-nav:focus-visible { background: var(--alu); }
+  .mbar .mb-nav svg { width: 17px; height: 17px; }
+  .mbar .mb-res { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; min-height: 44px; padding: 4px 10px; border-radius: 10px; background: var(--night); color: #fff; border: 0; cursor: pointer; font: inherit; min-width: 0; }
+  .mbar .mb-res small { grid-column: 1 / -1; font-size: 11px; letter-spacing: .02em; color: rgba(255, 255, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mbar .mb-res b { font-family: var(--mono); font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .mbar .mb-res span { font-size: 12px; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
+  body.app-mode:has(.mbar:not([hidden])) .page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body.side-open .mbar { display: none; }
+}
+@media (max-width: 620px) {
+  /* Money and percentage fields are short: two to a row keeps the result closer to the top. */
+  .fgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fgrid > :has(select), .fgrid > :has(textarea), .fgrid > :has(input[type="text"]) { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) { .fgrid { grid-template-columns: 1fr; } }
+@media (max-width: 960px) {
+  /* Toasts sit above the mobile tool bar rather than over it. */
+  body:has(.mbar:not([hidden])) .vtoast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body:has(.mbar:not([hidden])) .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
