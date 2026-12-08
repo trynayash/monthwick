@@ -90,7 +90,7 @@ export function Passport() {
           <motion.div style={reduce ? undefined : { y: cardY, rotate: cardR }}>
             <Card p={profile} m={m} />
           </motion.div>
-          <motion.div style={reduce ? undefined : { y: chatY }} aria-hidden="true" className="absolute -bottom-2 -left-4 w-64 rounded-xl border border-rule bg-card p-3 text-[12px] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] sm:-left-12">
+          <motion.div style={reduce ? undefined : { y: chatY }} aria-hidden="true" className="absolute -bottom-2 left-2 w-64 rounded-xl border border-rule bg-card p-3 text-[12px] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] sm:-left-12">
             <p className="w-fit rounded-lg rounded-bl-sm bg-mist px-3 py-2 text-mute">Can you send your latest numbers?</p>
             <Live as="p" className="ml-auto mt-1.5 w-fit rounded-lg rounded-br-sm bg-ink px-3 py-2 font-mono text-[11px] text-paper">{`monthwick.cv/p/${slug(profile.name)}`}</Live>
           </motion.div>
