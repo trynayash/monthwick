@@ -32,11 +32,13 @@ function Wick() {
 }
 
 const SPEC: [string, string][] = [
-  ['Tools', '24, on one set of numbers'],
+  ['Tools', '24, all connected'],
   ['Sign-up', 'None'],
-  ['Your numbers', 'Stay in this browser'],
+  ['Your numbers', 'In your browser'],
   ['Currencies', '$ ₹ € £'],
 ];
+// Two columns on phones, one row of four from sm up, with a rule between each pair.
+const CELL = ['pr-4', 'border-l pl-4', 'pr-4 sm:border-l sm:pl-4', 'border-l pl-4'];
 
 export function Hero() {
   const reduce = useReducedMotion();
@@ -46,34 +48,36 @@ export function Hero() {
     transition: { duration: 0.9, delay, ease: EASE },
   });
   return (
-    <section id="top" className="pt-28 sm:pt-36">
-      <div className="wrap grid items-center gap-14 pb-20 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:pb-28">
+    // On laptops and up the hero is one screen tall: content centred under the 64px bar, nothing past the fold.
+    <section id="top" className="flex flex-col justify-center pb-16 pt-24 sm:pt-28 lg:min-h-svh lg:pb-10 lg:pt-20">
+      <div className="wrap grid w-full items-center gap-8 sm:gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
         <div>
           <motion.div {...fade(0)}><Label>The free founder workbench</Label></motion.div>
-          <h1 className="mt-7 max-w-[16ch] text-[clamp(44px,5.3vw,76px)] font-medium leading-[0.97] tracking-[-0.045em]">
+          <h1 className="mt-6 max-w-[19ch] text-[clamp(42px,4.6vw,70px)] font-medium leading-[0.98] tracking-[-0.045em] text-balance">
             <span className="sr-only">How many months are left on your wick?</span>
             <span aria-hidden="true">
               {WORDS.map((w, i) => <Word key={w} i={i}>{w}&nbsp;</Word>)}
               <Word i={WORDS.length}><Wick /></Word>
             </span>
           </h1>
-          <motion.p {...fade(0.5)} className="mt-7 max-w-[46ch] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-mute text-pretty">
+          <motion.p {...fade(0.5)} className="mt-6 max-w-[48ch] text-[clamp(16.5px,1.3vw,18.5px)] leading-relaxed text-mute text-pretty">
             Four numbers give you the month your cash runs out, whether you are default alive, and the three moves that change it. Then 24 tools pick up the same numbers.
           </motion.p>
-          <motion.div {...fade(0.62)} className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <motion.div {...fade(0.62)} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Button href="#instrument" size="lg" onClick={() => track('cta', 'hero')}>Measure your wick <Arrow /></Button>
             <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
           </motion.div>
-          <motion.dl {...fade(0.75)} className="mt-14 grid max-w-[520px] grid-cols-2 border-t border-line">
+          <motion.dl {...fade(0.75)} className="mt-10 grid max-w-[640px] grid-cols-2 border-t border-line sm:grid-cols-4 lg:mt-12">
             {SPEC.map(([k, v], i) => (
-              <div key={k} className={`border-b border-line py-3.5 ${i % 2 ? 'pl-5' : 'border-r pr-5'}`}>
+              <div key={k} className={`border-b border-line py-3 ${CELL[i]}`}>
                 <dt className="text-[12px] text-soft">{k}</dt>
-                <dd className="mt-0.5 text-[14px] font-medium">{v}</dd>
+                <dd className="mt-0.5 text-[13.5px] font-medium leading-snug">{v}</dd>
               </div>
             ))}
           </motion.dl>
         </div>
-        <div className="mx-auto w-full max-w-[560px] lg:max-w-none">
+        {/* The drawing is almost square, so its width is capped by the screen height as well: it never pushes the hero past the fold. */}
+        <div className="mx-auto w-full max-w-[480px] lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
           <CandleFigure />
         </div>
       </div>
