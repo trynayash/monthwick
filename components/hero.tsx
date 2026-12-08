@@ -25,7 +25,7 @@ function Wick() {
       w
       <span className="relative inline-block">
         ı
-        <Flame className="absolute bottom-[0.62em] left-1/2 h-[0.28em] w-[0.19em] -translate-x-1/2" />
+        <Flame className="absolute bottom-[0.62em] left-[calc(50%+0.02em)] h-[0.28em] w-[0.19em] -translate-x-1/2" />
       </span>
       ck?
     </span>

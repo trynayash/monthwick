@@ -75,7 +75,8 @@ export function CandleFigure() {
         <motion.g initial={reduce ? false : { y: BASE }} animate={{ y: top }} transition={{ ...glide, delay: reduce ? 0 : 0.5, duration: reduce ? 0 : 1.2 }}>
           <path d={`M${CX} 0V-13`} stroke={INK} strokeWidth="1.75" strokeLinecap="round" />
           <motion.g initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: m.empty ? 0 : 1, scale: 1 }} transition={{ duration: 0.6, delay: reduce ? 0 : 1.6, ease: EASE }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
-            <g transform={`translate(${CX - 11} -46) scale(1.1)`}>
+            {/* Flame base sits over the wick tip (wick ends at -13; the flame's round base ends 29.7 units below its top). */}
+            <g transform={`translate(${CX - 11} -40) scale(1.1)`}>
               <g className="animate-flicker" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
                 <path d="M10 0c5 7 9 11 9 18a9 9 0 1 1-18 0C1 12 6 8 10 0Z" fill="#ff4f00" />
                 <path d="M10 12c2.4 3.3 4.2 5.2 4.2 8.2a4.2 4.2 0 1 1-8.4 0c0-2.9 2.2-4.8 4.2-8.2Z" fill="#ffc46b" />
@@ -84,15 +85,15 @@ export function CandleFigure() {
           </motion.g>
         </motion.g>
 
-        {/* Dimension: runway */}
-        <motion.g {...fade(1.3)}>
+        {/* Dimension: runway. Hidden until there are numbers: at zero height the arrows collapse into stray marks. */}
+        {!m.empty && <motion.g {...fade(1.3)}>
           <motion.path initial={false} animate={{ d: `M${X1 + 8} ${top}H${X1 + 52}M${X1 + 8} ${BASE}H${X1 + 52}` }} transition={glide} stroke={INK} strokeOpacity="0.45" strokeWidth="1" />
           <motion.path initial={false} animate={{ d: `M${X1 + 40} ${top + 1}V${BASE - 1}M${X1 + 36} ${top + 8}L${X1 + 40} ${top + 1}L${X1 + 44} ${top + 8}M${X1 + 36} ${BASE - 8}L${X1 + 40} ${BASE - 1}L${X1 + 44} ${BASE - 8}` }} transition={glide} stroke={INK} strokeWidth="1.25" fill="none" />
           <motion.g initial={false} animate={{ y: (top + BASE) / 2 }} transition={glide}>
             <text x={X1 + 58} y="-2" className={`${MONO} fill-ink text-[22px] font-medium`} suppressHydrationWarning>{label}</text>
             <text x={X1 + 58} y="17" className={`${MONO} fill-soft text-[11px]`}>{infinite ? 'revenue covers spend' : 'to zero cash'}</text>
           </motion.g>
-        </motion.g>
+        </motion.g>}
 
         {/* Callout: when to start raising */}
         {showRaise && (
