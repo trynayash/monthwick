@@ -224,7 +224,7 @@ Most founders know their balance to the dollar and their slope not at all.
 Find yours (free, no sign-up): https://www.monthwick.cv/alive?ref=li
 
 ### LI-3 · Carousel · Day 5
-**Attach:** `carousel-01.png` to `carousel-08.png` as a document post (combine into one PDF)
+**Attach:** `assets/linkedin-carousel.pdf` as a document post
 
 Four numbers every founder should know by heart, and the one question they answer.
 
