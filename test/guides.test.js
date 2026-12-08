@@ -108,3 +108,28 @@ test('the runway-cost-of-a-hire article uses the same maths as the hire calculat
   }
   near(R.runwayShareLost(25000, 120000), 1 / 3, 1e-9, 'lean startup headline'); near(R.runwayShareLost(200000, 120000), 0.0588, 1e-4, 'big startup headline');
 });
+
+test('the default alive growth article uses the same maths as the default alive check', async () => {
+  const R = await import('../lib/research.ts');
+  for (const s of R.ALIVE.shares) for (const r of R.ALIVE.runways) {
+    const spend = 70000, mrr = s * spend, p = { ...core.BLANK, cash: r * (spend - mrr), burn: spend, mrr };
+    near(R.aliveGrowth(s, r), core.needG(p), 1e-9, `coverage ${s}, runway ${r}`);
+  }
+  near(R.aliveGrowth(0.5, 12), R.aliveGrowth(0.5, 12, 2e6), 1e-6, 'scale does not matter');
+  near(R.aliveGrowth(0.5, 12), 3.4, 0.05, 'headline'); near(R.aliveGrowth(0.1, 12), 14.5, 0.05, 'headline');
+  near(R.aliveGrowth(20000 / 70000, 12), core.needG(P), 1e-9, 'worked example is the alive tool example'); has('alive', '6.8%');
+});
+
+test('the when-to-start-fundraising article uses the same maths as the raise timeline', async () => {
+  const R = await import('../lib/research.ts');
+  assert.equal(R.RAISE.medianDays, core.RAISE_DAYS_DEFAULT);
+  near(R.runwayToStart(R.RAISE.medianDays, R.RAISE.cushion), 7.7, 0.05, 'headline');
+  for (const runway of R.RAISE.runways) for (const buf of [3, 6]) {
+    const p = { ...P, cash: runway * (P.burn - P.mrr) }, S = { timeline: { days: R.RAISE.medianDays, buf } };
+    core.store.P = p; core.store.S = S;
+    near(R.daysUntilStart(runway, R.RAISE.medianDays, buf), core.metrics(p, S).days, 1, `runway ${runway}, cushion ${buf}`);
+  }
+  const src = (await import('node:fs')).readFileSync(new URL('../web/js/tools.js', import.meta.url), 'utf8');
+  for (const [n, w] of R.RAISE.phases) assert.ok(src.includes(`['${n}', ${w}`), `timeline tool still has phase ${n} at ${w}`);
+  assert.equal(R.RAISE.phases.reduce((a, [, w]) => a + w, 0).toFixed(6), '1.000000');
+});
