@@ -105,12 +105,12 @@ export function VisitorCounter() {
         </div>
       </div>
       <div className="text-center md:text-left">
-        <Label className="justify-center md:justify-start">Visitor count</Label>
+        <Label className="justify-center md:justify-start">Total visitors</Label>
         <p className="mt-4 text-[clamp(24px,3vw,34px)] font-medium leading-[1.08] tracking-[-0.03em] text-balance">
           Everyone who visits gets a number.
         </p>
         <p className="mt-3 text-[16px] leading-relaxed text-mute">
-          {n ? <>Yours is <b className="tnum font-medium text-ink">No. {fmt(n)}</b>. Thanks for visiting.</> : 'Thanks for visiting.'}
+          {n ? <>You&apos;re our <b className="tnum font-medium text-ink">{ordinal(n)}</b> visitor. Thanks for stopping by.</> : 'Thanks for visiting.'}
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] font-medium md:justify-start">
           <a href="/stats" className="text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">See our live stats</a>
