@@ -120,7 +120,7 @@ app.get('/api/boot', async c => {
   return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } });
 });
 // The public /stats page reads this. Totals only; cached for five minutes at the edge.
-app.get('/api/stats', async c => c.json(await db.statsPage(30), 200, { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' }));
+app.get('/api/stats', async c => c.json(await db.statsPage(30), 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' }));
 
 // "You are the 1,284th visitor." A browser's first visit takes the next number and keeps it in its own
 // storage; later visits send it back. The server stores only the running total.

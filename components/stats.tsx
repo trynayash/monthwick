@@ -98,7 +98,7 @@ export function StatsPage() {
             <Heading as="h1" className="mt-6 text-[clamp(40px,5.6vw,76px)] font-medium leading-[1] tracking-[-0.04em]">Monthwick, in the open.</Heading>
           </div>
           <Reveal as="p" delay={0.1} className="max-w-[46ch] text-[17px] leading-relaxed text-mute">
-            Our own numbers, live. Counted as daily totals, with no cookies, no tracking pixels and nothing that identifies a person. Refreshed every few minutes.
+            Our own numbers, live. Counted as daily totals, with no cookies, no tracking pixels and nothing that identifies a person. Updated every minute.
           </Reveal>
         </div>
       </section>
