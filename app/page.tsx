@@ -28,11 +28,19 @@ const STRUCTURED = {
   ],
 };
 
+/** The launch announcement for the homepage banner. The page is rebuilt hourly, so the wording moves
+ *  from "launching" to "today" to "launched" on its own, by the date in India. Remove <Nav banner> to take it down. */
+function launchBanner() {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); // YYYY-MM-DD
+  const lead = today < '2026-12-09' ? 'Monthwick launches on 9 December' : today === '2026-12-09' ? 'Monthwick launches today' : 'Monthwick has launched';
+  return { lead, text: '24 free founder tools on one set of numbers. No sign-up.' };
+}
+
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED).replace(/</g, '\\u003c') }} />
-      <Nav />
+      <Nav banner={launchBanner()} />
       <main id="main">
         <div className="rails">
           <Hero />

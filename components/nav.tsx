@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useEffect, useState } from 'react';
 import { track } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { LaunchBanner } from './launch-banner';
 import { Arrow, Button, EASE, Mark } from './ui';
 
 const LINKS = [
@@ -13,7 +14,8 @@ const LINKS = [
   { href: '/#faq', label: 'Questions' },
 ] as const;
 
-export function Nav() {
+/** The site header. On the homepage it can carry a launch announcement above the bar. */
+export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}) {
   const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -29,6 +31,7 @@ export function Nav() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper">Skip to content</a>
       <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent')}>
+        {banner && <LaunchBanner {...banner} />}
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">

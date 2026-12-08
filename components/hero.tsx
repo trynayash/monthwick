@@ -52,7 +52,7 @@ export function Hero() {
     // On laptops and up the hero is one screen tall: content centred under the 64px bar, nothing past the fold.
     // Phones: headline, the four numbers, then the candle they redraw, all on the first screen; the rest follows.
     // Tablets: one column, as before. Laptops and up: two columns, one screen tall, nothing past the fold.
-    <section id="top" className="flex flex-col justify-center pb-16 pt-[72px] sm:pt-28 lg:min-h-svh lg:pb-10 lg:pt-20">
+    <section id="top" className="flex flex-col justify-center pb-16 pt-[calc(72px+var(--banner,0px))] sm:pt-[calc(7rem+var(--banner,0px))] lg:min-h-svh lg:pb-10 lg:pt-[calc(5rem+var(--banner,0px))]">
       <div className="wrap grid w-full items-center gap-5 sm:gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-x-14 lg:gap-y-0">
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <motion.div {...fade(0)} className="hidden sm:block"><Label>The free founder workbench</Label></motion.div>
