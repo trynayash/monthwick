@@ -14,7 +14,7 @@
   --color-line: #e4e0d8;
   --color-rule: #d6d1c6;
   --color-mute: #5f5d58;
-  --color-soft: #8f8c85;
+  --color-soft: #706d66; /* 4.9:1 on paper: small labels pass WCAG AA */
   --color-accent: #ff4f00;
   --color-ember: #ffb347;
   --color-alive: #0b7a4b;
