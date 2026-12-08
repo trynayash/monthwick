@@ -1,15 +1,11 @@
-import { Bento } from '@/components/bento';
-import { Burn } from '@/components/burn';
-import { Faq, Footer, Letter } from '@/components/closing';
+import { Closing, Faq, Footer } from '@/components/closing';
 import { Hero } from '@/components/hero';
-import { Moves } from '@/components/moves';
 import { Nav } from '@/components/nav';
 import { Passport } from '@/components/passport';
+import { Companies, How, Tools, Try } from '@/components/sections';
 import { ShareDialog } from '@/components/share-dialog';
-import { Sponsors } from '@/components/sponsors';
-import { ToolIndex } from '@/components/tool-index';
-import { SectionHead, Toaster } from '@/components/ui';
-import { Work } from '@/components/work';
+import { Story } from '@/components/story';
+import { Rule, Toaster } from '@/components/ui';
 import { FAQ } from '@/lib/faq';
 
 // The page is static; rebuilt hourly so the dates in the sample are never stale.
@@ -35,23 +31,24 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED).replace(/</g, '\\u003c') }} />
       <Nav />
       <main id="main">
-        <Hero />
-        <Burn />
-        <section id="tools" className="py-24 sm:py-32">
-          <div className="wrap">
-            <SectionHead eyebrow="01 · The workbench" title="One set of numbers." muted="Twenty-four tools that read it.">
-              Type your cash, spend and revenue once. Every tool recalculates from the same profile, so your runway, your round plan and your investor update never disagree.
-            </SectionHead>
-            <Bento />
-            <ToolIndex />
-          </div>
-        </section>
-        <Moves />
-        <Passport />
-        <Sponsors />
-        <Work />
-        <Faq />
-        <Letter />
+        <div className="rails">
+          <Hero />
+          <Rule />
+          <Try />
+          <Rule />
+          <Story />
+          <Rule />
+          <How />
+          <Rule />
+          <Tools />
+          <Rule />
+          <Passport />
+          <Rule />
+          <Companies />
+          <Rule />
+          <Faq />
+        </div>
+        <Closing />
       </main>
       <Footer />
       <ShareDialog />

@@ -1,82 +1,88 @@
 @import "tailwindcss";
 
+/*
+ * Monthwick, "ledger" system: warm paper, ink, hairline rules and line drawings.
+ * One accent (the flame) used sparingly; green and red only ever mean alive and dead.
+ */
 @theme {
-  --color-ink: #0a0a0b;
-  --color-night: #111214;
-  --color-coal: #1a1b1e;
-  --color-paper: #ffffff;
-  --color-mist: #f6f5f2;
-  --color-line: #e7e5df;
-  --color-mute: #62646b;
-  --color-soft: #9a9ca3;
+  --color-ink: #121212;
+  --color-coal: #2a2a2a;
+  --color-night: #121212;
+  --color-paper: #fbfaf7;
+  --color-card: #ffffff;
+  --color-mist: #f3f1ec;
+  --color-line: #e4e0d8;
+  --color-rule: #d6d1c6;
+  --color-mute: #5f5d58;
+  --color-soft: #8f8c85;
   --color-accent: #ff4f00;
   --color-ember: #ffb347;
   --color-alive: #0b7a4b;
-  --color-dead: #d42e1c;
+  --color-dead: #c8301e;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
-  --animate-flicker: flicker 2.4s ease-in-out infinite;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-pulse-dot: pulse-dot 2s ease-out infinite;
-  --animate-rise: rise 2.6s ease-out infinite;
+  --animate-flicker: flicker 2.6s ease-in-out infinite;
 
   @keyframes flicker {
-    0%, 100% { transform: scale(1, 1) rotate(-1.5deg); opacity: 1; }
-    25% { transform: scale(0.94, 1.07) rotate(1.5deg); opacity: 0.92; }
-    50% { transform: scale(1.04, 0.95) rotate(-0.5deg); opacity: 1; }
-    75% { transform: scale(0.97, 1.05) rotate(2deg); opacity: 0.95; }
-  }
-  @keyframes marquee { to { transform: translateX(-50%); } }
-  @keyframes pulse-dot {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
-    100% { box-shadow: 0 0 0 8px transparent; }
-  }
-  @keyframes rise {
-    0% { transform: translateY(0) scaleX(1); opacity: 0.55; }
-    100% { transform: translateY(-22px) scaleX(1.8); opacity: 0; }
+    0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+    30% { transform: scale(0.95, 1.06) rotate(1.2deg); }
+    60% { transform: scale(1.03, 0.96) rotate(-0.4deg); }
   }
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; background: var(--color-paper); }
   body { background: var(--color-paper); color: var(--color-ink); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  ::selection { background: var(--color-accent); color: #fff; }
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-ink); color: var(--color-paper); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
   button { cursor: pointer; }
   input[type="number"]::-webkit-inner-spin-button { appearance: none; }
 }
 
+/* The page column. Its left and right edges are drawn as rails on wide screens. */
 @utility wrap {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4vw, 40px);
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+@utility rails {
+  position: relative;
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+    pointer-events: none;
+  }
+  &::before { left: max(0px, calc(50% - 600px)); }
+  &::after { right: max(0px, calc(50% - 600px)); }
 }
 @utility tnum { font-variant-numeric: tabular-nums; }
-@utility dot-grid {
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, currentColor 16%, transparent) 1px, transparent 0);
-  background-size: 22px 22px;
-}
-@utility fade-x {
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+/* Diagonal hatching, as on a technical drawing. */
+@utility hatch {
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, currentColor 22%, transparent) 0 1px, transparent 1px 7px);
 }
 
 /* Range sliders in the instrument */
-.slider { appearance: none; width: 100%; height: 20px; background: transparent; cursor: pointer; }
-.slider::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--color-ink) var(--fill, 0%), var(--color-line) var(--fill, 0%)); }
-.slider::-moz-range-track { height: 3px; border-radius: 3px; background: var(--color-line); }
-.slider::-moz-range-progress { height: 3px; border-radius: 3px; background: var(--color-ink); }
-.slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--color-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); transition: transform 0.15s var(--ease-out-expo), border-color 0.15s; }
-.slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1.5px solid var(--color-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
-.slider:hover::-webkit-slider-thumb, .slider:focus-visible::-webkit-slider-thumb { transform: scale(1.2); border-color: var(--color-accent); }
+.slider { appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--color-ink) var(--fill, 0%), var(--color-line) var(--fill, 0%)); }
+.slider::-moz-range-track { height: 2px; background: var(--color-line); }
+.slider::-moz-range-progress { height: 2px; background: var(--color-ink); }
+.slider::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--color-card); border: 1.5px solid var(--color-ink); transition: transform 0.15s var(--ease-out-expo); }
+.slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--color-card); border: 1.5px solid var(--color-ink); }
+.slider:hover::-webkit-slider-thumb, .slider:focus-visible::-webkit-slider-thumb { transform: scale(1.2); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } }
