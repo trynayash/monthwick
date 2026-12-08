@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ContentPage, Hero, Rows, Section, link } from '@/components/content';
 import { ORG, SITE, ld } from '@/lib/guides';
-import { LEGAL_UPDATED, LEGAL_UPDATED_LABEL } from '@/lib/legal';
+import { GRIEVANCE_EMAIL, GRIEVANCE_OFFICER, LEGAL_UPDATED, LEGAL_UPDATED_LABEL } from '@/lib/legal';
 
 // Every statement here must match what the code does: server/index.js (routes, rate limits), server/db.js
 // (tables), server/mail.js (email), lib/store.ts and web/js/core.js (browser storage). Change this page
@@ -117,7 +117,13 @@ export default function Page() {
 
       <S title="Changes and contact">
         <p>If we change what we collect, we will update this page and the date at the top before the change takes effect. For a significant change, we will also tell letter subscribers by email.</p>
-        <p>Questions, requests and grievances: <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. See also our <a className={link} href="/terms">Terms of Use</a>.</p>
+        <p>Questions and requests: <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. See also our <a className={link} href="/terms">Terms of Use</a>.</p>
+      </S>
+
+      <S title="Grievance Officer">
+        <p>In line with the Information Technology Act 2000 and the rules made under it, and the Digital Personal Data Protection Act 2023, complaints about your personal data or anything published on Monthwick can be sent to our Grievance Officer:</p>
+        <p><strong>{GRIEVANCE_OFFICER}</strong>, Grievance Officer, Monthwick<br />Email: <a className={link} href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a></p>
+        <p>We acknowledge complaints within 24 hours and resolve them within 15 days of receipt.</p>
       </S>
     </ContentPage>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ContentPage, Hero, Section, link } from '@/components/content';
 import { ORG, SITE, ld } from '@/lib/guides';
-import { LEGAL_UPDATED, LEGAL_UPDATED_LABEL } from '@/lib/legal';
+import { GRIEVANCE_EMAIL, GRIEVANCE_OFFICER, LEGAL_UPDATED, LEGAL_UPDATED_LABEL } from '@/lib/legal';
 
 const TITLE = 'Terms of Use';
 const DESCRIPTION = 'The terms for using Monthwick: a free planning tool, not financial, legal or tax advice, provided as is. Rules for passports, sponsors and acceptable use.';
@@ -89,6 +89,7 @@ export default function Page() {
 
       <S title="11. Contact">
         <p>Questions, complaints or notices: <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. We aim to reply within a few working days.</p>
+        <p>Grievance Officer (India): <strong>{GRIEVANCE_OFFICER}</strong>, <a className={link} href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Complaints are acknowledged within 24 hours and resolved within 15 days, as described in the <a className={link} href="/privacy">Privacy Policy</a>.</p>
       </S>
     </ContentPage>
   );
