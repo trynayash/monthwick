@@ -86,3 +86,45 @@
 }
 
 @keyframes pop { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Split-flap display (components/flap.tsx) ----------
+   Each tile is two halves hinged at the middle. A change drops the old top half down and lands the
+   new bottom half, like a station departures board. --fh sets the tile height. */
+.flap {
+  --fd: 70ms;
+  --fr: calc(var(--fh) * 0.11);
+  position: relative; display: inline-block; flex: none;
+  width: calc(var(--fh) * 0.68); height: var(--fh);
+  perspective: calc(var(--fh) * 5);
+  border-radius: var(--fr);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06), 0 calc(var(--fh) * 0.06) calc(var(--fh) * 0.12) rgb(0 0 0 / 0.45);
+}
+.flap-half {
+  position: absolute; left: 0; right: 0; height: 50%; overflow: hidden;
+  color: #f3efe6; backface-visibility: hidden;
+}
+.flap-half.top { top: 0; border-radius: var(--fr) var(--fr) 0 0; transform-origin: 50% 100%; background: linear-gradient(#26272c, #1e1f23); }
+.flap-half.bottom { bottom: 0; border-radius: 0 0 var(--fr) var(--fr); transform-origin: 50% 0; background: linear-gradient(#1a1b1f, #151619); }
+.flap-half > span {
+  position: absolute; left: 0; right: 0; height: var(--fh);
+  font-family: var(--font-mono); font-weight: 500; font-size: calc(var(--fh) * 0.58); line-height: var(--fh);
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.flap-half.top > span { top: 0; }
+.flap-half.bottom > span { bottom: 0; }
+/* the split, and the two hinge pins at its ends */
+.flap::after { content: ''; position: absolute; z-index: 4; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px; background: rgb(0 0 0 / 0.9); box-shadow: 0 1px 0 rgb(255 255 255 / 0.05); }
+.flap::before {
+  content: ''; position: absolute; z-index: 5; top: 50%; left: -1px; right: -1px; height: calc(var(--fh) * 0.14); transform: translateY(-50%);
+  background: linear-gradient(90deg, #0a0a0c 0 2px, transparent 2px calc(100% - 2px), #0a0a0c calc(100% - 2px));
+}
+.flap-leaf { z-index: 2; }
+.flap-leaf.top { animation: flap-fall var(--fd) ease-in both; }
+.flap-leaf.bottom { animation: flap-land var(--fd) ease-out var(--fd) both; }
+@keyframes flap-fall { from { transform: rotateX(0); filter: brightness(1); } to { transform: rotateX(-90deg); filter: brightness(0.55); } }
+@keyframes flap-land { from { transform: rotateX(90deg); filter: brightness(1.4); } to { transform: rotateX(0); filter: brightness(1); } }
+
+/* The welcome toast's life line: runs once, pauses while the pointer or focus is on the toast. */
+@keyframes toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-life { transform-origin: left; animation: toast-life 7s linear forwards; }
+.group:hover .toast-life, .group:focus-within .toast-life { animation-play-state: paused; }

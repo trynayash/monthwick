@@ -1,0 +1,112 @@
+# The Monthwick marketing agent, on a schedule, every day, until you switch it off.
+# It only writes drafts into Admin → Approval queue. It cannot post, send or spend anything.
+#
+# Setup (once): run `npm run agent:setup` on your computer, then in GitHub open
+# Settings → Secrets and variables → Actions and add these repository secrets:
+#   ANTHROPIC_API_KEY      from platform.claude.com
+#   TURSO_DATABASE_URL     the same database the live site uses (Vercel → Storage → Turso)
+#   TURSO_AUTH_TOKEN
+#   AGENT_ID               printed by `npm run agent:setup` (also in data/agent.json)
+#   AGENT_ENVIRONMENT_ID   printed by `npm run agent:setup` (also in data/agent.json)
+# Until those exist, every scheduled run stops at the first step without an error.
+# To pause the agent: Actions → Marketing agent → ⋯ → Disable workflow.
+name: Marketing agent
+
+on:
+  schedule:
+    - cron: '47 2 * * *'    # every day 08:17 IST: growth loop
+    - cron: '13 4 * * 1'    # Monday 09:43 IST: content batch for the week
+    - cron: '13 4 * * 3'    # Wednesday: sponsor and partner outreach
+    - cron: '13 4 * * 4'    # Thursday: hot takes
+    - cron: '29 5 1 * *'    # 1st of the month: marketing report
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task to run
+        type: choice
+        options: [growth, content, outreach, hottakes, ads, plan, report]
+        default: growth
+      notes:
+        description: Notes to steer this run (optional)
+        required: false
+
+concurrency:
+  group: marketing-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      AGENT_ID: ${{ secrets.AGENT_ID }}
+      AGENT_ENVIRONMENT_ID: ${{ secrets.AGENT_ENVIRONMENT_ID }}
+      BASE_URL: ${{ vars.BASE_URL || 'https://www.monthwick.cv' }}
+      AGENT_BUDGET_CENTS: ${{ vars.AGENT_BUDGET_CENTS || '200' }}
+      AGENT_MAX_MINUTES: '30'
+      AGENT_SENDER_NAME: ${{ vars.AGENT_SENDER_NAME || 'The Monthwick team' }}
+    steps:
+      - name: Check the settings
+        id: ready
+        run: |
+          missing=""
+          for k in ANTHROPIC_API_KEY TURSO_DATABASE_URL AGENT_ID AGENT_ENVIRONMENT_ID; do
+            [ -z "${!k}" ] && missing="$missing $k"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Marketing agent not set up yet. Missing secrets:$missing. See the top of .github/workflows/marketing-agent.yml."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pick the task
+        if: steps.ready.outputs.go == 'true'
+        id: task
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_TASK: ${{ inputs.task }}
+        run: |
+          case "$SCHEDULE" in
+            '13 4 * * 1') t=content ;;
+            '13 4 * * 3') t=outreach ;;
+            '13 4 * * 4') t=hottakes ;;
+            '29 5 1 * *') t=report ;;
+            '') t="${INPUT_TASK:-growth}" ;;
+            *) t=growth ;;
+          esac
+          echo "name=$t" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Run the agent (${{ steps.task.outputs.name }})
+        if: steps.ready.outputs.go == 'true'
+        env:
+          TASK: ${{ steps.task.outputs.name }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -n "$NOTES" ]; then node agent/cli.js run "$TASK" --notes "$NOTES" | tee run.log
+          else node agent/cli.js run "$TASK" | tee run.log; fi
+          exit "${PIPESTATUS[0]}"
+
+      - name: Put the report on the run page
+        if: always() && steps.ready.outputs.go == 'true'
+        run: |
+          { echo "## Marketing agent: ${{ steps.task.outputs.name }}"; echo; echo '```'; tail -n 120 run.log 2>/dev/null || echo "No output."; echo '```'; echo; echo "Drafts are waiting in Admin → Approval queue."; } >> "$GITHUB_STEP_SUMMARY"

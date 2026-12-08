@@ -4,6 +4,8 @@ import { track } from '@/lib/api';
 import { metrics, wickCode } from '@/lib/model';
 import { useWorkbench } from '@/lib/store';
 import { Button, toast } from './ui';
+import { CoffeeLink } from './visitor';
+import { useVisitor } from '@/lib/visitor';
 
 let open: (() => void) | null = null;
 /** Opens the "Share my wick" dialog from anywhere on the page. */
@@ -21,6 +23,7 @@ export function ShareDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   const { profile, side, sample } = useWorkbench();
   const [code, setCode] = useState<string | null>(null);
+  const { coffee } = useVisitor();
 
   useEffect(() => {
     open = () => {
@@ -73,6 +76,12 @@ export function ShareDialog() {
             <Button variant="ghost" onClick={copy}>Copy</Button>
             <Button variant="ghost" href={`/og/w/${code}.png`} download="my-wick.png" target="_blank" onClick={() => track('share', 'image')}>Save image</Button>
           </div>
+          {coffee && (
+            <p className="mt-5 border-t border-line pt-4 text-[13px] text-mute">
+              Monthwick is free, with no sign-up and no ad tracking.{' '}
+              <CoffeeLink place="share" className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">If it saved you a spreadsheet, buy us a coffee</CoffeeLink>
+            </p>
+          )}
         </div>
       )}
     </dialog>

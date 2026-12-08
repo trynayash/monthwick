@@ -107,6 +107,11 @@ CREATE TABLE IF NOT EXISTS drafts (
 CREATE TABLE IF NOT EXISTS suppression (
   email TEXT PRIMARY KEY, reason TEXT, created_at TEXT NOT NULL
 );
+-- Running totals, e.g. how many browsers have ever visited ('visitors'). One row per counter.
+CREATE TABLE IF NOT EXISTS counters (
+  name TEXT PRIMARY KEY,
+  n INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS agent_runs (
   id INTEGER PRIMARY KEY,
   task TEXT NOT NULL, args TEXT, session_id TEXT,
@@ -188,17 +193,28 @@ export const eventSeries = (name, days = 30) =>
 export const topKeys = (name, days = 30, limit = 10) =>
   db.prepare(`SELECT key, SUM(count) AS n FROM events_daily WHERE name = ? AND key <> '' AND day >= date('now', ?) GROUP BY key ORDER BY n DESC LIMIT ?`).all(name, `-${days} days`, limit);
 
+/* ---------- Visitor number ---------- */
+// Each browser is given the next number once, on its first visit, and keeps it in its own storage.
+// The server keeps only the running total: no cookies, no IP addresses, no visitor ids.
+export async function nextVisitor() {
+  const r = await db.prepare(`INSERT INTO counters (name, n) VALUES ('visitors', 1)
+    ON CONFLICT(name) DO UPDATE SET n = n + 1 RETURNING n`).get();
+  return Number(r.n);
+}
+export const visitorTotal = async () => Number((await db.prepare(`SELECT n FROM counters WHERE name = 'visitors'`).get())?.n || 0);
+
 /* ---------- Public stats (real numbers only) ---------- */
 const count = async sql => (await db.prepare(sql).get()).n;
 export async function publicStats() {
-  const [passports, passportsWeek, passportViews, toolOpens30d, subscribers] = await Promise.all([
+  const [passports, passportsWeek, passportViews, toolOpens30d, subscribers, visitors] = await Promise.all([
     count('SELECT COUNT(*) AS n FROM passports'),
     count(`SELECT COUNT(*) AS n FROM passports WHERE created_at >= datetime('now','-7 days')`),
     count('SELECT COALESCE(SUM(views),0) AS n FROM passports'),
     count(`SELECT COALESCE(SUM(count),0) AS n FROM events_daily WHERE name = 'tool_open' AND day >= date('now','-30 days')`),
-    count('SELECT COUNT(*) AS n FROM subscribers WHERE unsubscribed_at IS NULL')
+    count('SELECT COUNT(*) AS n FROM subscribers WHERE unsubscribed_at IS NULL'),
+    visitorTotal()
   ]);
-  return { passports, passportsWeek, passportViews, toolOpens30d, subscribers };
+  return { passports, passportsWeek, passportViews, toolOpens30d, subscribers, visitors };
 }
 
 /* ---------- Sponsors ---------- */
@@ -294,7 +310,7 @@ export const listRuns = (limit = 30) => db.prepare('SELECT * FROM agent_runs ORD
 
 /* ---------- Admin overview ---------- */
 export async function adminOverview() {
-  const [stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsors, events30d, toolOpenSeries, passportSeries, topTools] = await Promise.all([
+  const [stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsors, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace] = await Promise.all([
     publicStats(),
     count(`SELECT COUNT(*) AS n FROM leads WHERE status = 'new'`),
     count('SELECT COUNT(*) AS n FROM leads'),
@@ -305,9 +321,11 @@ export async function adminOverview() {
     eventTotals(30),
     eventSeries('tool_open', 30),
     db.prepare(`SELECT substr(created_at,1,10) AS day, COUNT(*) AS n FROM passports WHERE created_at >= datetime('now','-30 days') GROUP BY day ORDER BY day`).all(),
-    topKeys('tool_open', 30, 10)
+    topKeys('tool_open', 30, 10),
+    eventSeries('visitor_new', 30),
+    topKeys('coffee', 30, 10)
   ]);
-  return { ...stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools };
+  return { ...stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace };
 }
 
 /* ---------- Admin helpers ---------- */

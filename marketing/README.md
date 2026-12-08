@@ -5,6 +5,7 @@ Everything needed to launch Monthwick on every channel in one week: the idea, th
 | What | Where |
 |---|---|
 | This plan | `marketing/README.md` |
+| **Growth playbook**: research, hot takes, the always-on agent, money | [`marketing/GROWTH-PLAYBOOK.md`](GROWTH-PLAYBOOK.md) |
 | Copy for every channel, ready to paste | [`marketing/posts.md`](posts.md) |
 | Paid ads: keywords, audiences, ad copy, budgets | [`marketing/ads.md`](ads.md) |
 | 27 images and 2 videos | `marketing/assets/` |

@@ -17,7 +17,7 @@ So marketing has one job: **get founders to use a tool, then publish and share a
 
 **Monthwick.** A startup's runway is a candle: a number of months, burning down. Monthwick shows how much wick is left and what makes it last longer. The logo is the same idea: a wick on a timeline with the flame on top. Use the line in launch posts: *"How many months are left on your wick?"*
 
-The site lives at https://www.monthwick.cv. Claim @monthwick on X, LinkedIn, Instagram and Product Hunt before the launch posts go out. The launch campaign itself (plan, copy, ads and assets) is in [`marketing/`](../marketing/README.md).
+The site lives at https://www.monthwick.cv. Claim @monthwick on X, LinkedIn, Instagram and Product Hunt before the launch posts go out. The launch campaign itself (plan, copy, ads and assets) is in [`marketing/`](../marketing/README.md). What we learned from sites that took off overnight, the hot-take rules, the visitor counter, Buy Me a Coffee, and the agent that now runs every day are in the [growth playbook](../marketing/GROWTH-PLAYBOOK.md).
 
 ## Who we are for
 
@@ -115,6 +115,8 @@ The agent is an assistant that **only** works on Monthwick's own marketing. Each
 | Sponsor and partner outreach | Up to 12 personal first emails, each written after reading the prospect's website |
 | Paid ad tests | 1–2 small ad plans, ready to export for Google Ads or Meta |
 | Marketing report | What happened in 30 days and what to do next |
+| Daily growth loop | Every morning: scoreboard against `agent/goals.md`, the weakest funnel step, yesterday's experiment judged, today's started, 3 posts |
+| Hot takes | A week of sharp, true, debate-starting posts, each with its counter-argument |
 
 **Safety rails built in:**
 - It can only write to people on our prospect list. It never writes to anyone on the do-not-contact list.
