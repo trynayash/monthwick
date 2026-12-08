@@ -35,7 +35,7 @@ function parseRoute() {
   return { view: 'landing', anchor: h && h !== 'home' ? h : null };
 }
 function go(href) {
-  if (SERVER && (href === '/' || href.startsWith('/#') || href.startsWith('/?'))) location.href = href; // the landing page is a separate (Next.js) page
+  if (SERVER && /^\/(?:$|[#?]|sponsors\b|work\b)/.test(href)) location.href = href; // the landing, sponsor and services pages are Next.js pages
   else if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
   else if (href.startsWith('#')) { if (location.hash === href) render(true); else location.hash = href.slice(1); }
   else location.href = href;
@@ -320,7 +320,7 @@ function shellHTML() {
     <button class="ws" type="button" data-act="edit" aria-label="Edit your numbers"><span class="av" id="wsAv">${esc((or(P.name, 'Y'))[0].toUpperCase())}</span><div><b id="wsName">${esc(or(P.name, 'Your startup'))}</b><small id="wsMeta">${esc(P.stage)} · ${esc(P.cur)}</small></div>${ICON.chev}</button>
     <button class="find" type="button" data-act="palette">${ICON.search}Search tools<span class="kbd">${isMac ? '⌘K' : 'Ctrl K'}</span></button>
     <nav><a href="${appHref}" data-nav="app">${ICON.home}Overview</a><a href="${toolHref('passport')}" data-nav="t-passport">${ICON.pass}Startup Passport</a>${cats}</nav>
-    <div class="bottom"><div class="spons" id="sideSpons"></div><a class="btn sm ghost" href="${SERVER ? '/#sponsor' : '#sponsor'}">Sponsor a tool</a></div>
+    <div class="bottom"><div class="spons" id="sideSpons"></div><a class="btn sm ghost" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor a tool</a></div>
   </aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" data-act="side-open" aria-label="Open navigation">${ICON.menu}</button><div class="crumbs" id="crumbs"></div><div class="end"><button class="btn sm ghost" type="button" data-act="edit">Edit numbers</button><a class="btn sm" href="${toolHref('passport')}">Share passport</a></div></div><div class="page" id="page"></div></div></div>`;
 }
 function renderApp() {
@@ -406,7 +406,7 @@ function sponsorLine(s) { if (!seenSponsors.has(s.id)) { seenSponsors.add(s.id);
 function toolSponsor(t) {
   const s = boot.sponsors.find(x => x.placement === 'tool:' + t.id) || boot.sponsors.find(x => x.placement === 'cat:' + t.cat);
   if (s) return sponsorLine(s);
-  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, from $${CONFIG.tiers[0].p} a month.</span><a class="end" href="${SERVER ? '/#sponsor' : '#sponsor'}">Sponsor this tool →</a></div>`;
+  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, from $${CONFIG.tiers[0].p} a month.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool →</a></div>`;
 }
 function renderTool(id) {
   const t = tool(id), i = TOOLS.indexOf(t), prev = TOOLS[(i - 1 + TOOLS.length) % TOOLS.length], next = TOOLS[(i + 1) % TOOLS.length];
@@ -559,8 +559,8 @@ function palItems() {
   items.push({ g: 'Actions', t: 'Edit your numbers', s: 'Cash, spend, revenue and more', ic: '⌘', run: () => openSheet() });
   items.push({ g: 'Actions', t: 'Copy passport link', s: 'One link with the numbers you choose', ic: '↗', run: () => { copyText(passportUrl(passData(P, m))); track('passport_copy'); } });
   items.push({ g: 'Actions', t: 'Load sample numbers', s: 'Counterly, a made-up pre-seed startup', ic: '↺', run: () => { store.loadSample(); refresh(true); toast('Sample numbers loaded'); } });
-  items.push({ g: 'Site', t: 'Sponsor a tool', s: `From $${CONFIG.tiers[0].p} a month`, ic: '$', run: () => go(SERVER ? '/#sponsor' : '#sponsor') });
-  items.push({ g: 'Site', t: 'Work with us', s: 'Fundraise prep, runway rescue, launch week', ic: '→', run: () => go(SERVER ? '/#work' : '#work') });
+  items.push({ g: 'Site', t: 'Sponsor a tool', s: `From $${CONFIG.tiers[0].p} a month`, ic: '$', run: () => go(SERVER ? '/sponsors' : '#sponsor') });
+  items.push({ g: 'Site', t: 'Work with us', s: 'Fundraise prep, runway rescue, launch week', ic: '→', run: () => go(SERVER ? '/work' : '#work') });
   return items;
 }
 function openPalette() {
