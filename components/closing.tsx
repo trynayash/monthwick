@@ -110,9 +110,12 @@ const COLUMNS: [string, [string, string][]][] = [
 ];
 
 // Launch-directory badges, all shown at one height (h-9) so the row reads as one set.
-const BADGES: [href: string, src: string, alt: string, rel: string][] = [
+// GreatestStartups only serves a dark badge, so it is flipped to light here (invert, then hue-rotate to
+// bring its blue icon back) with a hairline shadow so it does not melt into the page.
+const LIGHTEN = '[filter:invert(1)_hue-rotate(180deg)_brightness(1.15)_drop-shadow(0_0_1px_rgb(0_0_0/0.3))]';
+const BADGES: [href: string, src: string, alt: string, rel: string, extra?: string][] = [
   ['https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light', 'https://statics.startupbase.io/site/badges/launched-on-sb.svg', 'Launched on StartupBase', 'noopener noreferrer'],
-  ['https://greateststartups.com/products/monthwick', 'https://greateststartups.com/api/badge/monthwick', 'Launched on GreatestStartups', 'noopener'],
+  ['https://greateststartups.com/products/monthwick', 'https://greateststartups.com/api/badge/monthwick', 'Launched on GreatestStartups', 'noopener', LIGHTEN],
   ['https://startupfa.me/s/monthwick?utm_source=www.monthwick.cv', 'https://startupfa.me/badge?t=classic&theme=default', 'Monthwick - Featured on Startup Fame', 'noopener'],
   ['https://another.directory/tools/monthwick', 'https://another.directory/badges/listed-light.svg', 'Listed on Another Directory', 'noopener'],
   ['https://neeed.directory/products/monthwick?utm_source=monthwick', 'https://neeed.directory/badges/neeed-badge-light.svg', 'Featured on neeed.directory', 'noopener'],
@@ -139,11 +142,11 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:gap-8">
           <h4 className="shrink-0 text-[13px] text-soft">Featured on</h4>
-          <ul className="flex flex-wrap items-center gap-2.5">
-            {BADGES.map(([href, src, alt, rel]) => (
+          <ul className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            {BADGES.map(([href, src, alt, rel, extra]) => (
               <li key={alt}>
                 <a href={href} target="_blank" rel={rel} title={alt} className="block rounded-md opacity-90 transition-opacity hover:opacity-100">
-                  <img src={src} alt={alt} className="block h-9 w-auto" />
+                  <img src={src} alt={alt} className={cn('block h-8 w-auto max-w-full sm:h-9', extra)} />
                 </a>
               </li>
             ))}
