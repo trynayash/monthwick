@@ -127,6 +127,12 @@ export function Footer() {
               <a href="https://startupfa.me/s/monthwick?utm_source=www.monthwick.cv" target="_blank" rel="noopener">
                 <img src="https://startupfa.me/badge?t=classic&theme=default" alt="Monthwick - Featured on Startup Fame" width={171} height={54} />
               </a>
+              <a href="https://another.directory/tools/monthwick" target="_blank" rel="noopener" title="Listed on Another Directory">
+                <img src="https://another.directory/badges/listed-light.svg" alt="Listed on Another Directory" width={214} height={48} className="h-12 w-auto" />
+              </a>
+              <a href="https://neeed.directory/products/monthwick?utm_source=monthwick" target="_blank" rel="noopener">
+                <img src="https://neeed.directory/badges/neeed-badge-light.svg" alt="Featured on neeed.directory" width={139} height={20} />
+              </a>
             </div>
           </div>
           {COLUMNS.map(([title, links]) => (
