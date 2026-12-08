@@ -239,7 +239,7 @@ Monthwick has 24 tools founders use to make those choices. A bank account when t
 
 We are opening sponsor slots: one clearly labelled line inside the tool your buyer is using. No tracking, no visitor data shared. From $149 a month, booked by the month.
 
-Details: https://www.monthwick.cv/sponsor
+Details: https://www.monthwick.cv/sponsors
 
 ---
 

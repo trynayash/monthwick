@@ -84,7 +84,7 @@ app.get('/w/:code', async c => {
   return c.html(R.wickPage(w), 200, { 'Cache-Control': 'public, max-age=3600' });
 });
 // Short, sayable addresses used in posts, emails and ads.
-for (const [from, to] of [['/sponsor', '/#sponsor'], ['/sponsors', '/#sponsor'], ['/work', '/#work'], ['/letter', '/#letter'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/letter', '/#letter'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
 app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 app.get('/robots.txt', c => c.text(R.robots()));

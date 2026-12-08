@@ -1,15 +1,15 @@
 'use client';
-import { motion, useMotionTemplate, useReducedMotion, useSpring } from 'motion/react';
-import { useMemo, type PointerEvent } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useMemo, useRef } from 'react';
 import { metrics, money, pct, type Metrics, type Profile } from '@/lib/model';
 import { useWorkbench } from '@/lib/store';
-import { Steps } from './moves';
-import { Button, Arrow, Eyebrow, Live, Mark, Reveal } from './ui';
+import { cn } from '@/lib/cn';
+import { Arrow, Button, Heading, Label, Live, Mark, Reveal } from './ui';
 
-const STEPS: [string, string][] = [
-  ['Preview card on X, LinkedIn and WhatsApp', 'Your name, your verdict and your numbers, drawn as an image when the link is shared.'],
-  ['You choose what shows', 'Hide revenue, show runway. Every number is a switch.'],
-  ['A badge for your website', 'One line of HTML that links to your live passport.'],
+const POINTS: [string, string][] = [
+  ['A preview card', 'Your name, verdict and numbers, drawn as an image when the link is pasted into X, LinkedIn or WhatsApp.'],
+  ['Every number is a switch', 'Show runway, hide revenue. Only what you switch on is published.'],
+  ['A badge for your site', 'One line of HTML that links to the live page.'],
 ];
 
 function slug(name: string): string {
@@ -24,28 +24,28 @@ function Card({ p, m }: { p: Profile; m: Metrics }) {
     ['Runway', m.net <= 0 ? 'Cash positive' : Number.isFinite(m.flat) ? `${m.flat.toFixed(1)} months` : '–'],
   ];
   return (
-    <article className="w-full rounded-[26px] bg-white p-7 text-ink shadow-[0_50px_100px_-30px_rgb(0_0_0/0.6)]">
-      <div className="flex flex-wrap-reverse items-start justify-between gap-x-4 gap-y-3">
+    <article className="rounded-xl border border-rule bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_80px_-50px_rgb(0_0_0/0.35)] sm:p-7">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <Eyebrow className="whitespace-nowrap"><Live>{`${p.stage || 'Startup'} · Passport`}</Live></Eyebrow>
-          <Live as="h3" className="mt-3 truncate text-3xl font-semibold tracking-[-0.03em]">{p.name || 'Your startup'}</Live>
-          <Live as="p" className="mt-1 text-sm text-mute">{p.oneLiner || 'What you do, in one line'}</Live>
+          <Live as="p" className="text-[12px] text-soft">{`${p.stage || 'Startup'} · Startup Passport`}</Live>
+          <Live as="h3" className="mt-2 truncate text-[28px] font-medium tracking-[-0.03em]">{p.name || 'Your startup'}</Live>
+          <Live as="p" className="mt-1 text-[14px] text-mute">{p.oneLiner || 'What you do, in one line'}</Live>
         </div>
         {!m.empty && (
-          <Live className={`mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] ${m.alive ? 'bg-alive/10 text-alive' : 'bg-dead/10 text-dead'}`}>
+          <Live className={cn('mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium', m.alive ? 'border-alive/30 text-alive' : 'border-dead/30 text-dead')}>
             <i className="size-1.5 rounded-full bg-current" />{m.alive ? 'Default alive' : 'Default dead'}
           </Live>
         )}
       </div>
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line">
-        {cells.map(([k, v]) => (
-          <div key={k} className="bg-mist p-4">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-soft">{k}</dt>
-            <Live as="dd" className="mt-1 font-mono text-xl font-medium tracking-tight">{v}</Live>
+      <dl className="mt-6 grid grid-cols-2 border-t border-line">
+        {cells.map(([k, v], i) => (
+          <div key={k} className={cn('border-b border-line py-3.5', i % 2 ? 'pl-4' : 'border-r pr-4')}>
+            <dt className="text-[11.5px] text-soft">{k}</dt>
+            <Live as="dd" className="mt-1 font-mono text-[18px] tracking-tight">{v}</Live>
           </div>
         ))}
       </dl>
-      <div className="mt-5 flex items-center justify-between text-xs text-soft">
+      <div className="mt-4 flex items-center justify-between text-[12px] text-soft">
         <span>Only the numbers you switch on</span>
         <span className="flex items-center gap-1.5 font-medium text-ink"><Mark className="size-4" />Monthwick</span>
       </div>
@@ -56,49 +56,45 @@ function Card({ p, m }: { p: Profile; m: Metrics }) {
 export function Passport() {
   const { profile, side } = useWorkbench();
   const m = useMemo(() => metrics(profile, side), [profile, side]);
+  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const rx = useSpring(0, { stiffness: 150, damping: 18 }), ry = useSpring(0, { stiffness: 150, damping: 18 });
-  const gx = useSpring(50, { stiffness: 150, damping: 18 }), gy = useSpring(50, { stiffness: 150, damping: 18 });
-  const sheen = useMotionTemplate`radial-gradient(420px circle at ${gx}% ${gy}%, rgb(255 255 255 / 0.5), transparent 60%)`;
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    ry.set((x - 0.5) * 14); rx.set((0.5 - y) * 12); gx.set(x * 100); gy.set(y * 100);
-  };
-  const leave = () => { rx.set(0); ry.set(0); gx.set(50); gy.set(50); };
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const cardY = useTransform(scrollYProgress, [0, 1], [70, -50]);
+  const cardR = useTransform(scrollYProgress, [0, 0.5], [-3, 0]);
+  const chatY = useTransform(scrollYProgress, [0, 1], [140, -90]);
 
   return (
-    <section id="passport" className="relative overflow-hidden bg-night py-24 text-white sm:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="dot-grid absolute inset-0 text-white opacity-30 [mask-image:radial-gradient(ellipse_50%_60%_at_25%_50%,#000,transparent)]" />
-        <div className="absolute left-[18%] top-1/2 size-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_79_0/0.22),transparent)] blur-3xl" />
-      </div>
-      <div className="wrap relative grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
-        <Reveal className="relative mx-auto mb-16 w-full max-w-[460px] [perspective:1400px] lg:mb-0">
-          <motion.div onPointerMove={move} onPointerLeave={leave} style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }} className="relative">
-            <Card p={profile} m={m} />
-            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[26px] mix-blend-soft-light" style={{ background: sheen }} />
-            <motion.div aria-hidden="true" style={{ translateZ: 60 }} className="absolute -right-3 -top-6 rounded-2xl bg-white/95 px-3.5 py-2.5 text-xs text-ink shadow-2xl sm:-right-10">
-              <span className="flex items-center gap-2"><i className="grid size-4 place-items-center rounded-full bg-alive text-[9px] text-white">✓</i>Link copied</span>
-            </motion.div>
-            <motion.div aria-hidden="true" style={{ translateZ: 90 }} className="absolute -bottom-20 -left-3 w-56 rounded-2xl bg-coal p-3 text-xs shadow-2xl ring-1 ring-white/10 sm:-left-12">
-              <p className="w-fit rounded-xl rounded-bl-sm bg-white/10 px-3 py-2 text-white/80">Can you send your latest numbers?</p>
-              <Live as="p" className="ml-auto mt-1.5 w-fit rounded-xl rounded-br-sm bg-alive px-3 py-2 font-mono text-[11px] text-white">{`monthwick.cv/p/${slug(profile.name)}`}</Live>
-            </motion.div>
-          </motion.div>
-        </Reveal>
+    <section id="passport" className="overflow-hidden py-24 sm:py-32">
+      <div className="wrap grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <Reveal><Label>Startup Passport</Label></Reveal>
+          <Heading className="mt-5">One link instead of thirty retellings.</Heading>
+          <Reveal as="p" delay={0.1} className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-mute">
+            Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows only the numbers you choose.
+          </Reveal>
+          <Reveal delay={0.15} className="mt-8 flex max-w-md items-center gap-2 rounded-lg border border-rule bg-card p-1.5 pl-4">
+            <code className="min-w-0 flex-1 truncate font-mono text-[13px]"><span className="text-soft">monthwick.cv/p/</span><Live>{slug(profile.name)}</Live></code>
+            <Button href="/tools/passport" size="sm">Make mine <Arrow /></Button>
+          </Reveal>
+          <dl className="mt-10 border-t border-line">
+            {POINTS.map(([k, v], i) => (
+              <Reveal key={k} delay={0.1 + i * 0.06} className="grid gap-1 border-b border-line py-4 sm:grid-cols-[200px_1fr] sm:gap-6">
+                <dt className="text-[15px] font-medium">{k}</dt>
+                <dd className="text-[15px] leading-relaxed text-mute">{v}</dd>
+              </Reveal>
+            ))}
+          </dl>
+        </div>
 
-        <Reveal delay={0.1}>
-          <Eyebrow dark>03 · Startup Passport</Eyebrow>
-          <h2 className="mt-5 text-[clamp(30px,4.4vw,54px)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">One link instead of <span className="text-white/40">thirty retellings.</span></h2>
-          <p className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-white/60">Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows only the numbers you choose.</p>
-          <div className="mt-8 flex max-w-md items-center gap-2 rounded-full bg-white/[0.06] p-1.5 pl-5 ring-1 ring-inset ring-white/15">
-            <code className="min-w-0 flex-1 truncate font-mono text-sm"><span className="text-white/40">monthwick.cv/p/</span><Live>{slug(profile.name)}</Live></code>
-            <Button href="/tools/passport" variant="light" size="sm">Make mine <Arrow /></Button>
-          </div>
-          <Steps items={STEPS} dark />
-        </Reveal>
+        <div ref={ref} className="relative mx-auto w-full max-w-[460px] pb-20">
+          <motion.div style={reduce ? undefined : { y: cardY, rotate: cardR }}>
+            <Card p={profile} m={m} />
+          </motion.div>
+          <motion.div style={reduce ? undefined : { y: chatY }} aria-hidden="true" className="absolute -bottom-2 -left-4 w-64 rounded-xl border border-rule bg-card p-3 text-[12px] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] sm:-left-12">
+            <p className="w-fit rounded-lg rounded-bl-sm bg-mist px-3 py-2 text-mute">Can you send your latest numbers?</p>
+            <Live as="p" className="ml-auto mt-1.5 w-fit rounded-lg rounded-br-sm bg-ink px-3 py-2 font-mono text-[11px] text-paper">{`monthwick.cv/p/${slug(profile.name)}`}</Live>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

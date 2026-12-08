@@ -149,7 +149,7 @@ Everything is in **Admin → Overview**, with no cookies and no personal data:
 | **Tool opens, top tools** | As before |
 | **Shares, wick card views** | How far the card is travelling |
 | **Passports, subscribers, leads** | As before |
-| **Coffee clicks**, by place (counter, footer-brand, share) | Which coffee ask works |
+| **Coffee clicks**, by place (counter, share) | Which coffee ask works |
 
 The agent sees the same numbers, plus funnel ratios, every morning.
 
