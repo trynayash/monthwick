@@ -151,11 +151,12 @@ Success measure: referring domains (Search Console → Links), not the number of
 
 | Metric | Source | 30-day target | 90-day target |
 |---|---|---|---|
-| Pages indexed | Search Console → Pages | 30 of 31 sitemap URLs | 31 of 31 |
+| Pages indexed | Search Console → Pages | 33 of 35 sitemap URLs | 35 of 35 |
 | Brand query "monthwick": position of monthwick.cv | Search Console | #1 | #1 with sitelinks |
 | Non-brand impressions | Search Console | first impressions on 10 tool pages | 20 tool pages with impressions |
 | Clicks to tool pages from search | Search Console | baseline | 3× baseline |
-| Tool opens and passports published from search | first-party events (`/admin`), by `ref`/referrer | baseline | +50% |
+| Arrivals, tool opens and passports by channel (search engines, AI assistants, ads by ref, social) | `/admin` → "Where visitors come from" (built 8 Dec 2026; channel labels only, no cookies) | baseline | +50% from search, first AI-assistant arrivals |
+| Cost per tool open, per ad group | Google Ads spend ÷ `ad:g-…` tool opens in `/admin` | under $0.60 | under $0.40 |
 | Referring domains | Search Console → Links | 10 | 30 |
 | AI citations (12-question monthly check) | manual log | baseline | cited in 3 of 12 |
 
@@ -181,11 +182,20 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | B12 | India cluster: INR worked examples and "runway calculator India" page variant within the runway guide | M | L | Ready | Impressions for India queries |
 | B13 | Remove the hidden legacy landing markup from tool pages entirely | M | M | **Done**: the server cuts `#site` out of `/tools/:id` and `/app`; the app handles a missing landing (old `#p=` links still open the passport) | Tool pages about 22 KB → about 9.9 KB (45%, slightly above the 40% target because the guide content itself adds about 7 KB); `/app` 21.6 KB → 2.3 KB; Playwright run over 25 routes with no errors |
 | B14 | Core Web Vitals: measure live LCP, CLS and INP on `/` and `/tools/runway` (PageSpeed Insights or Vercel Speed Insights) and fix the worst | M | M | Needs you (live site) | All "good" at p75 |
-| B15 | Brand-protection and high-intent Google Ads (§7) | M | L | **Needs you** (budget) | Under the stop-rule thresholds |
-| B16 | IndexNow key and ping on publish (Bing, Yandex) | L | L | Ready | Bing indexes new pages within days |
+| B15 | Brand-protection and high-intent Google Ads (§7) | M | L | **Import files ready** in `marketing/google-ads/` (2 campaigns, 8 ad groups, all paused, limits tested). **Needs you** to import and switch on | Under the stop-rule thresholds |
+| B16 | IndexNow key and ping on publish (Bing, Yandex) | L | L | **Built**: set `INDEXNOW_KEY` in production, deploy, then `npm run indexnow` (needs you: it contacts an external service) | Bing indexes new pages within days |
 | B17 | Monthly AI-answer check (§5.3) and competitor watch (new free-tool collections, pricing changes) | M | L | Ready (recurring) | Log kept in this file |
 
 ---
+
+## 9a. Measurement and SEA infrastructure (8 Dec 2026, third pass)
+
+- **Channel attribution** (`web/js/source.js`, `components/arrival.tsx`, `web/js/app.js`, `server/index.js`, `server/db.js`, `web/admin/admin.js`): each browser tab counts one arrival labelled by channel: `search:google`, `ai:chatgpt` (also from ChatGPT's `utm_source=chatgpt.com`), `ad:g-runway`, `social:linkedin`, `ref:badge`, `site:<host>` or `direct`. Tool opens and published passports are counted per channel too. The server accepts only that label format, so no URL or free text is stored. Admin → Overview shows the table. Verified in a browser: a Google visitor who opened a tool from a guide was credited to `search:google`.
+- **Google Ads import files** (`marketing/google-ads/`): `plan.js` is the source; `npm run ads:export` writes Ads Editor CSVs; `test/ads.test.js` checks headline/description/path limits, banned claims, real final URLs with unique ref tags, duplicate keywords and negatives that would block our own keywords. New groups: brand (incl. the "monkwick" misspelling), runway India, when to raise, how much to raise, burn multiple.
+- **IndexNow** (`scripts/indexnow.js`, `/<INDEXNOW_KEY>.txt`): ready; not run.
+- **GEO**: `llms-full.txt` now carries the three guides with their tables, tested against the article pages; `robots.txt` names DuckAssistBot, MistralAI-User, Meta-ExternalAgent and Amazonbot as welcome.
+- **Technical sweep** of a production build: 35 URLs, all 200, compressed, self-canonical, unique titles and descriptions, every image has alt text, every page within 2 clicks of the homepage, trailing-slash and unknown URLs behave. No issues.
+- Tests: 81 pass.
 
 ## 10. Files changed in this change
 

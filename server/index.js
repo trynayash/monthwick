@@ -17,6 +17,7 @@ const mail = await import('./mail.js');
 const og = await import('./og.js');
 const R = await import('./render.js');
 const { CURS, today: todayDate } = await import('../web/js/core.js');
+const { SOURCE_KEY } = await import('../web/js/source.js');
 const { tool, CATS } = await import('../web/js/tools.js');
 
 const env = process.env;
@@ -91,6 +92,9 @@ for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.g
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
 app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 app.get('/robots.txt', c => c.text(R.robots()));
+// IndexNow ownership file: /<INDEXNOW_KEY>.txt returns the key (scripts/indexnow.js pings engines after a deploy).
+const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/.test(env.INDEXNOW_KEY || '') ? env.INDEXNOW_KEY : '';
+if (INDEXNOW_KEY) app.get(`/${INDEXNOW_KEY}.txt`, c => c.text(INDEXNOW_KEY));
 const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
 app.get('/llms.txt', txt(R.llmsTxt));
 app.get('/llms-full.txt', txt(R.llmsFullTxt));
@@ -144,13 +148,15 @@ app.post('/api/visit', async c => {
   return c.json({ n: next, total: next, coffee: COFFEE_URL }, 201);
 });
 
-const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee', 'book']);
+const EVENTS = new Set(['tool_open', 'tool_open_by', 'passport_publish', 'publish_by', 'arrival', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee', 'book']);
+const BY_SOURCE = new Set(['arrival', 'tool_open_by', 'publish_by']); // keys are traffic channels (web/js/source.js)
 app.post('/api/events', async c => {
   limit(c, 'ev', 240, 60_000);
   let b; try { b = JSON.parse(await c.req.text()); } catch { return c.body(null, 204); }
   if (!EVENTS.has(b?.name)) return c.body(null, 204);
   const key = str(b.key, 60);
   if (b.name === 'tool_open' && !tool(key)) return c.body(null, 204);
+  if (BY_SOURCE.has(b.name) && !SOURCE_KEY.test(key)) return c.body(null, 204);
   await db.track(b.name, key);
   if (b.name === 'sponsor_view' && /^\d+$/.test(key)) await db.sponsorImpressions([Number(key)]);
   return c.body(null, 204);

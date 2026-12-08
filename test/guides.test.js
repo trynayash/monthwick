@@ -133,3 +133,13 @@ test('the when-to-start-fundraising article uses the same maths as the raise tim
   for (const [n, w] of R.RAISE.phases) assert.ok(src.includes(`['${n}', ${w}`), `timeline tool still has phase ${n} at ${w}`);
   assert.equal(R.RAISE.phases.reduce((a, [, w]) => a + w, 0).toFixed(6), '1.000000');
 });
+
+test('llms-full.txt quotes the same guide numbers as the article pages', async () => {
+  const R = await import('../lib/research.ts');
+  const { guideFacts: F, llmsFullTxt } = await import('../server/render.js');
+  for (const b of R.HIRE.usd.burns) for (const s of R.HIRE.usd.salaries) near(F.share(b, s), R.runwayShareLost(b, s), 1e-12, 'hire share');
+  for (const c of R.ALIVE.shares) for (const r of R.ALIVE.runways) near(F.alive(c, r), R.aliveGrowth(c, r), 1e-9, 'alive growth');
+  for (const r of R.RAISE.runways) for (const c of [3, 6]) assert.equal(F.daysLeft(r, R.RAISE.medianDays, c), R.daysUntilStart(r, R.RAISE.medianDays, c));
+  const txt = llmsFullTxt();
+  for (const s of ['/guides/runway-cost-of-a-hire', '/guides/growth-needed-to-be-default-alive', '/guides/when-to-start-fundraising', '| 50% of spending |', '7.7 months', '33%']) assert.ok(txt.includes(s), s);
+});
