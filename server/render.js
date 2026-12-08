@@ -1,10 +1,10 @@
 // Server-rendered HTML: the app shell with per-page meta tags, public passport pages, and small notice pages.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { passCard, CONFIG } from '../web/js/core.js';
 import { TOOLS, CATS } from '../web/js/tools.js';
 
-const WEB = fileURLToPath(new URL('../web/', import.meta.url));
+const WEB = resolve(/*turbopackIgnore: true*/ 'web') + '/'; // relative to the project root, so it also works when bundled
 const DEV = process.env.NODE_ENV !== 'production';
 let indexCache = null;
 const indexHtml = () => (DEV || !indexCache) ? (indexCache = readFileSync(WEB + 'index.html', 'utf8')) : indexCache;
