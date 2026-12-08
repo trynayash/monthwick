@@ -219,6 +219,8 @@ function renderIndex() {
 }
 function tilesHTML(P, m, n = 6) {
   const v = verdict(P, m);
+  if (m.empty) return [['runway', 'Runway'], ['alive', 'Verdict'], ['timeline', 'Start raising'], ['alive', 'Health'], ['burnmult', 'Burn multiple'], ['unit', 'LTV : CAC']].slice(0, n === 3 ? 3 : 6)
+    .map(([id, l]) => `<a href="${toolHref(id)}"><small>${l}</small><b>–</b><span>add your numbers</span></a>`).join('');
   const all = [
     ['runway', 'Runway', m.net <= 0 ? 'Cash +' : moS(m.flat), m.net <= 0 ? 'revenue covers spend' : 'at flat revenue', ''],
     ['alive', 'Verdict', v.short, m.s.profit ? `profit in ${fMon(calMon(m.s.profit))}` : (m.alive ? 'already profitable' : 'cash runs out first'), v.c],

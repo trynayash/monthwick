@@ -39,6 +39,21 @@ app.use('*', secureHeaders({
 if (!env.VERCEL && !env.MW_EMBEDDED) app.use('*', compress()); // Vercel and Next.js compress responses themselves
 app.use('/api/*', bodyLimit({ maxSize: 64 * 1024, onError: c => c.json({ error: 'That request is too large.' }, 413) }));
 app.use('/admin/api/*', bodyLimit({ maxSize: 2 * 1024 * 1024, onError: c => c.json({ error: 'That file is too large (2 MB max).' }, 413) }));
+// Cross-site requests: browsers send Origin (and Sec-Fetch-Site) with every POST/PUT/PATCH/DELETE. A
+// request that a browser marks as coming from another site is refused, so a hostile page cannot make its
+// visitors submit our forms, spend our rate limits or call the admin API. Server-to-server callers send
+// no Origin and are still covered by the rate limits and the admin token.
+const BASE_HOST = (() => { try { return new URL(mail.BASE_URL).host; } catch { return ''; } })();
+const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+app.use('*', async (c, next) => {
+  if (WRITE.has(c.req.method) && (c.req.path.startsWith('/api/') || c.req.path.startsWith('/admin/api/'))) {
+    const origin = c.req.header('origin'), site = c.req.header('sec-fetch-site');
+    let ok = site !== 'cross-site';
+    if (ok && origin) { try { const h = new URL(origin).host; ok = h === (c.req.header('host') || new URL(c.req.url).host) || (!!BASE_HOST && h === BASE_HOST); } catch { ok = false; } }
+    if (!ok) return c.json({ error: 'Cross-site requests are not accepted.' }, 403);
+  }
+  await next();
+});
 app.onError((e, c) => {
   if (e instanceof Bad) return c.json({ error: e.message }, e.status);
   console.error(e);
@@ -144,7 +159,11 @@ app.post('/api/visit', async c => {
   let b = {}; try { b = JSON.parse(await c.req.text()); } catch { /* an empty body is a first visit */ }
   const total = await db.visitorTotal();
   const n = Number(b?.n);
-  if (Number.isInteger(n) && n > 0 && n <= total) { await db.track('visit_return'); return c.json({ n, total, coffee: COFFEE_URL }); }
+  if (Number.isInteger(n) && n > 0 && n <= total) {
+    let counted = true; try { limit(c, 'visitr', 60, 3600_000); } catch { counted = false; } // repeats from one address are answered, not counted
+    if (counted) await db.track('visit_return');
+    return c.json({ n, total, coffee: COFFEE_URL });
+  }
   if (BOT_UA.test(c.req.header('user-agent') || '')) return c.json({ n: null, total, coffee: COFFEE_URL });
   try { limit(c, 'visit', 20, 3600_000); } catch { return c.json({ n: null, total, coffee: COFFEE_URL }); } // stops one address inflating the count
   const next = await db.nextVisitor();
@@ -263,9 +282,11 @@ A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail
 A.get('/leads', async c => c.json(await db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
 A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); await db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
 A.get('/passports', async c => c.json(await db.listPassports(100)));
+// Quote every cell, and defuse cells a spreadsheet would run as a formula (=, +, -, @, tab, CR).
+const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
 A.get('/subscribers.csv', async c => {
   const rows = await db.listSubscribers({ confirmedOnly: c.req.query('confirmed') === '1' });
-  const csv = 'email,source,confirmed,created_at\r\n' + rows.map(r => [r.email, r.source || '', r.confirmed, r.created_at].join(',')).join('\r\n') + '\r\n';
+  const csv = 'email,source,confirmed,created_at\r\n' + rows.map(r => [r.email, r.source || '', r.confirmed, r.created_at].map(csvCell).join(',')).join('\r\n') + '\r\n';
   return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="monthwick-subscribers.csv"' });
 });
 

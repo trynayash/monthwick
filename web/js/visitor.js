@@ -5,16 +5,24 @@ const KEY = 'mw.visitor';
 const ordinal = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n.toLocaleString('en-US') + (s[(v - 20) % 10] || s[v] || s[0]); };
 const milestone = n => n === 1 || (n < 1000 ? n % 100 === 0 : n % 1000 === 0);
 
+// One check-in per browser session (see lib/visitor.ts, which shares these keys).
+const SESSION = 'mw.visit.s', SESSION_MS = 30 * 60000;
+const num = v => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
+
 export async function initVisitor() {
   let mine = null;
-  try { const v = Number(localStorage.getItem(KEY)); if (Number.isInteger(v) && v > 0) mine = v; } catch (e) {}
+  try { mine = num(localStorage.getItem(KEY)); } catch (e) {}
+  if (!mine) try { mine = num(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (mine) { try { const c = JSON.parse(sessionStorage.getItem(SESSION) || 'null'); if (c && Date.now() - c.at < SESSION_MS) return; } catch (e) {} }
   let r;
   try {
     const res = await fetch('/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(mine ? { n: mine } : {}) });
     r = await res.json();
   } catch (e) { return; }
+  try { sessionStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), total: r.total, coffee: r.coffee })); } catch (e) {}
   if (!r.n || r.n === mine) return; // a returning visitor, or no number given (bots)
   try { localStorage.setItem(KEY, String(r.n)); } catch (e) {}
+  try { sessionStorage.setItem(KEY, String(r.n)); } catch (e) {}
   setTimeout(() => welcome(r.n), 1200);
 }
 
