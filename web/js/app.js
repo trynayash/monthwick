@@ -7,6 +7,7 @@ import {
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
 import { initVisitor } from './visitor.js';
+import { arrival, currentSource } from './source.js';
 import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick, burnInfo } from './motion.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -64,7 +65,7 @@ function render(nav) {
     $('#app').hidden = false; document.body.classList.add('app-mode');
     renderApp();
     if (nav) enter($('#page'));
-    if (route.view === 'tool' && (prev.view !== 'tool' || prev.id !== route.id)) track('tool_open', route.id);
+    if (route.view === 'tool' && (prev.view !== 'tool' || prev.id !== route.id)) { track('tool_open', route.id); track('tool_open_by', currentSource()); }
     if (nav) scrollTop();
     if (route.pass) showPassportView(route.pass);
   } else {
@@ -627,7 +628,7 @@ async function publishPassport(btn) {
   btn.disabled = true;
   try {
     if (pub?.slug) { await api(`/api/passports/${pub.slug}`, { method: 'PUT', body: { editKey: pub.editKey, data: d } }); toast('Live passport updated'); }
-    else { const r = await api('/api/passports', { body: { data: d } }); LS.set('pass', { slug: r.slug, editKey: r.editKey }); track('passport_publish'); toast('Published. Your short link is ready.'); }
+    else { const r = await api('/api/passports', { body: { data: d } }); LS.set('pass', { slug: r.slug, editKey: r.editKey }); track('passport_publish'); track('publish_by', currentSource()); toast('Published. Your short link is ready.'); }
     refreshTool();
   } catch (e) { btn.disabled = false; toast(e.message === 'offline' ? 'Publishing needs the live site' : e.message); }
 }
@@ -745,6 +746,7 @@ function init() {
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (route.view === 'app') drawChart(); if (route.view === 'landing') renderRuler(); }, 120); });
   $('#letterForm')?.addEventListener('submit', e => { e.preventDefault(); submitLetter(e.target); });
   document.addEventListener('submit', e => { if (e.target.id === 'fSponsor') { e.preventDefault(); submitLead(e.target, 'sponsor'); } if (e.target.id === 'fWork') { e.preventDefault(); submitLead(e.target, 'client'); } });
+  if (SERVER) arrival(track); // before the first render, so the first tool open is credited to the right channel
   render(false);
   initMotion();
   if (SERVER) initVisitor();

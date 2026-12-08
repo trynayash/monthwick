@@ -61,6 +61,10 @@ browser's very first visit a small welcome says "You're our 1,598th visitor." Ea
 number on its first visit and keeps it. Only the running total is stored: no cookies, no IP addresses.
 The total is a public number (visitors_all_time in get_platform_stats); quote it only when it helps.
 
+Where visits come from: the site counts the channel a visit arrived from (for example "search engine",
+"AI assistant", or an ad's ref tag such as g-runway) as daily totals, plus tool opens per channel.
+No full referrer URLs, no cookies, no identifiers, no tracking pixels. It is how we judge ads without an ad tag.
+
 Buy Me a Coffee: Monthwick is free, and visitors can tip the team through a coffee link (shown only
 once the team has set it up). Mention it lightly, never as a condition of using anything.
 

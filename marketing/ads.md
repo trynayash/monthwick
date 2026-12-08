@@ -21,6 +21,8 @@ A small, strict test. It is not a growth engine yet. The free product has no rev
 
 ## 1. Google Search
 
+> **Import-ready version:** `marketing/google-ads/` holds the same ad groups plus brand, India, raise-timing, round-size and burn-multiple groups as Google Ads Editor files (all paused), with tests on every character limit. Edit `marketing/google-ads/plan.js`; the copy below is kept for reference.
+
 People typing these searches already want the tool. This is the highest-intent traffic available.
 
 **Campaign:** Search only (turn off Display and Search Partners) · Maximise clicks with a $1.50 bid cap · Locations: India, United States, United Kingdom, Canada, Singapore, UAE, Australia · Language: English
