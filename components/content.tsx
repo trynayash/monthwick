@@ -85,18 +85,37 @@ export function Cta({ title, text, href = '/app', button = 'Open the workbench' 
 
 export const link = 'text-ink underline decoration-rule underline-offset-4 hover:decoration-ink';
 
-/** A numeric table: first column is a row header, the rest are right-aligned cells. */
-export function Table({ caption, head, rows, min = 520 }: { caption: string; head: string[]; rows: [string, ...string[]][]; min?: number }) {
+/** A numeric table: first column is a row header, the rest are right-aligned cells. `mark` highlights the
+ * cell the text works through ([row, column] among the data cells); the first column stays put when it scrolls. */
+export function Table({ caption, head, rows, min = 520, mark, note }: { caption: string; head: string[]; rows: [string, ...string[]][]; min?: number; mark?: [number, number]; note?: string }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[15px] tabular-nums" style={{ minWidth: min }}>
-        <caption className="mb-3 text-left text-[14px] text-mute">{caption}</caption>
-        <thead><tr className="border-b border-ink">{head.map((h, i) => <th key={h} scope="col" className={`py-2.5 pr-4 font-medium${i ? ' text-right' : ''}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map(([r, ...cells]) => (
-          <tr key={r} className="border-b border-line"><th scope="row" className="py-2.5 pr-4 font-medium text-ink">{r}</th>{cells.map((c, i) => <td key={i} className="py-2.5 pr-4 text-right text-coal">{c}</td>)}</tr>
-        ))}</tbody>
-      </table>
-    </div>
+    <>
+      <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
+        <table className="w-full border-collapse text-left text-[15px] tabular-nums" style={{ minWidth: min }}>
+          <caption className="mb-3 text-left text-[14px] text-mute">{caption}</caption>
+          <thead><tr className="border-b border-ink">{head.map((h, i) => <th key={h} scope="col" className={`py-2.5 pr-4 font-medium${i ? ' pl-2 text-right' : ' sticky left-0 z-[1] bg-paper'}`}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([r, ...cells], ri) => (
+            <tr key={r} className="border-b border-line transition-colors hover:bg-mist/60"><th scope="row" className="sticky left-0 z-[1] bg-paper py-2.5 pr-4 font-medium text-ink">{r}</th>{cells.map((c, i) => {
+              const on = mark && mark[0] === ri && mark[1] === i;
+              return <td key={i} className={`py-2.5 pl-2 pr-4 text-right text-coal${on ? ' mark-cell rounded-[4px]' : ''}`}>{c}</td>;
+            })}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+      {(mark || min > 400) && <p className="mt-2.5 flex flex-wrap gap-x-4 text-[13px] text-mute">{mark && <span className="flex items-center gap-2"><i className="mark-cell inline-block size-3 rounded-[3px]" aria-hidden="true" />{note ?? 'The worked example'}</span>}{min > 400 && <span className="sm:hidden">Swipe the table sideways for more columns.</span>}</p>}
+    </>
+  );
+}
+
+/** "On this page" links for long guides. */
+export function Toc({ items }: { items: [string, string][] }) {
+  return (
+    <nav aria-label="On this page" className="border-t border-line py-6">
+      <div className="wrap flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-6">
+        <p className="shrink-0 font-mono text-[11.5px] uppercase tracking-[0.06em] text-soft">On this page</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[14.5px]">{items.map(([id, label]) => <li key={id}><a href={`#${id}`} className="inline-block py-1.5 text-coal underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">{label}</a></li>)}</ul>
+      </div>
+    </nav>
   );
 }
 
