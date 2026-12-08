@@ -6,3 +6,10 @@ data/.secret
 .env
 static/
 .vercel
+.next/
+next-env.d.ts
+public/css/
+public/js/
+public/fonts/
+public/admin/
+*.tsbuildinfo

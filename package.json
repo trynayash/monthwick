@@ -1,6 +1,6 @@
 {
   "name": "monthwick",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Monthwick: the free founder workbench (web app, API and marketing agent)",
   "type": "module",
@@ -8,10 +8,16 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "node --watch server/index.js",
-    "start": "node server/index.js",
+    "predev": "node scripts/sync-public.js",
+    "dev": "next dev -p 8787",
+    "prebuild": "node scripts/sync-public.js",
+    "build": "next build",
+    "start": "next start -p 8787",
+    "typecheck": "tsc --noEmit",
+    "server": "node server/index.js",
     "agent:setup": "node agent/setup.js",
     "agent": "node agent/cli.js",
+    "marketing": "node scripts/marketing.js",
     "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
@@ -19,7 +25,22 @@
     "@hono/node-server": "^2.1.11",
     "@libsql/client": "^0.18.0",
     "@resvg/resvg-js": "^2.6.2",
+    "clsx": "^2.1.1",
+    "geist": "^1.9.2",
     "hono": "^4.13.23",
-    "nodemailer": "^10.6.4"
+    "motion": "^15.0.2",
+    "next": "^16.5.1",
+    "nodemailer": "^10.6.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
   }
 }

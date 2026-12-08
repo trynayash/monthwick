@@ -14,7 +14,7 @@ const REMOTE_URL = URL_KEY ? env[URL_KEY] : '';
 const AUTH_TOKEN = URL_KEY ? env[URL_KEY.replace(/DATABASE_URL$|URL$/, 'AUTH_TOKEN')] || env.TURSO_AUTH_TOKEN || env.LIBSQL_AUTH_TOKEN : undefined;
 // On Vercel the disk is read-only and wiped between requests. Without a hosted database the site still runs,
 // but on a throwaway file in /tmp, and the admin shows a warning.
-const FILE = env.VERCEL && !REMOTE_URL ? '/tmp/monthwick.db' : resolve(env.DB_PATH || 'data/monthwick.db');
+const FILE = env.VERCEL && !REMOTE_URL ? '/tmp/monthwick.db' : resolve(/*turbopackIgnore: true*/ env.DB_PATH || 'data/monthwick.db');
 const LOCAL = !REMOTE_URL;
 export const STORAGE = REMOTE_URL ? 'hosted' : env.VERCEL ? 'temporary' : 'file';
 if (STORAGE === 'temporary') console.warn('No TURSO_DATABASE_URL set: data is stored in /tmp and will be lost. Connect a Turso database.');
