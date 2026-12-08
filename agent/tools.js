@@ -7,10 +7,11 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import {
   db, publicStats, adminOverview, activeSponsors, isSuppressed, upsertProspect, listProspects, getProspect,
-  setProspectStatus, addDraft, listDrafts, addCampaign, listCampaigns, updateRun
+  setProspectStatus, addDraft, listDrafts, addCampaign, listCampaigns, updateRun, listRuns
 } from '../server/db.js';
 
 const FACTS_URL = new URL('./facts.md', import.meta.url);
+const GOALS_URL = new URL('./goals.md', import.meta.url);
 export const BASE_URL = (process.env.BASE_URL || 'http://localhost:8787').replace(/\/$/, '');
 export const MAX_DRAFTS_PER_RUN = Number(process.env.AGENT_MAX_DRAFTS || 30);
 export const MAX_DAILY_AD_CENTS = Number(process.env.AGENT_MAX_DAILY_AD_CENTS || 10000); // $100/day ceiling for any plan
@@ -18,7 +19,7 @@ export const MAX_DAILY_AD_CENTS = Number(process.env.AGENT_MAX_DAILY_AD_CENTS ||
 export const TOOL_IDS = ['runway', 'alive', 'unit', 'burnmult', 'breakeven', 'pricing', 'hire', 'raiseamt', 'dilution', 'safe',
   'timeline', 'update', 'deck', 'passport', 'channel', 'plan30', 'goal', 'funnel', 'coldemail', 'crm', 'oneliner', 'launch', 'pulse', 'weekly'];
 const CATEGORIES = { money: 7, raise: 7, grow: 8, you: 2 };
-export const DRAFT_CHANNELS = ['x', 'linkedin', 'reddit', 'email', 'newsletter', 'blog', 'ad'];
+export const DRAFT_CHANNELS = ['x', 'linkedin', 'threads', 'reddit', 'email', 'newsletter', 'blog', 'video', 'ad'];
 export const AD_CHANNELS = ['google', 'meta', 'linkedin', 'reddit'];
 const PROSPECT_KINDS = ['sponsor', 'partner', 'community', 'press', 'founder'];
 const PROSPECT_STATUSES = ['new', 'drafted', 'contacted', 'replied', 'won', 'lost', 'do_not_contact'];
@@ -34,13 +35,18 @@ const int = (description, extra = {}) => ({ type: 'integer', description, ...ext
 export const TOOL_DEFS = [
   {
     type: 'custom', name: 'get_platform_facts',
-    description: 'Returns the approved facts about Monthwick (what it is, the 24 tools, sponsor pricing, done-for-you services, privacy), the site address, today\'s date, the sender name, and which sponsor slots are open. Call it first in every run. These facts are the only product claims you may make.',
+    description: 'Returns the approved facts about Monthwick (what it is, the 24 tools, sponsor pricing, done-for-you services, privacy), the growth goals and stages the team is working towards, the site address, today\'s date, the sender name, and which sponsor slots are open. Call it first in every run. These facts are the only product claims you may make; the goals are targets, never results.',
     input_schema: { type: 'object', properties: {} }
   },
   {
     type: 'custom', name: 'get_platform_stats',
     description: 'Returns real usage numbers from the Monthwick database. "public" numbers may be quoted in marketing; "internal" numbers are for planning only and must never be published. Never cite any number that is not in this result.',
     input_schema: { type: 'object', properties: { days: int('Window for event totals, 1-90. Default 30.') } }
+  },
+  {
+    type: 'custom', name: 'list_past_runs',
+    description: 'Your memory: the reports you wrote at the end of recent runs (task, date, status, report). Read it at the start of a growth run so you build on yesterday\'s experiment instead of starting over. Pair it with list_drafts (status approved, rejected, sent) to see which of your drafts the team liked.',
+    input_schema: { type: 'object', properties: { limit: int('How many recent runs, 1-20. Default 7.'), task: str('Only runs of this task, e.g. growth.') } }
   },
   {
     type: 'custom', name: 'list_prospects',
@@ -105,7 +111,7 @@ export const TOOL_DEFS = [
   },
   {
     type: 'custom', name: 'create_draft',
-    description: 'Saves one piece of content to the review queue for a person to approve. Nothing is posted or sent. Limits: x 280 characters (links count as 23); linkedin 3,000; reddit needs a title (300) and community; email needs prospect_id and subject and stays under 1,200 characters; blog needs a title. Write the final text, with no placeholders like [Name].',
+    description: 'Saves one piece of content to the review queue for a person to approve. Nothing is posted or sent. Limits: x 280 characters (links count as 23); threads 500; linkedin 3,000; video is a short-video script (title = the hook on screen, body = shot-by-shot script with the voiceover, under 2,200 characters); reddit needs a title (300) and community; email needs prospect_id and subject and stays under 1,200 characters; blog needs a title. Write the final text, with no placeholders like [Name].',
     input_schema: {
       type: 'object', properties: {
         channel: str('Where it will be used.', { enum: DRAFT_CHANNELS }),
@@ -115,7 +121,7 @@ export const TOOL_DEFS = [
         prospect_id: int('Recipient prospect id (required for email).'),
         campaign_id: int('Ad campaign this belongs to, if any.'),
         kind: str('What it is, e.g. launch-post, tool-tip, sponsor-pitch, partner-pitch, newsletter-issue, follow-up.'),
-        community: str('Reddit: the subreddit, e.g. r/startups. Other community posts: where it goes.'),
+        community: str('Reddit: the subreddit, e.g. r/startups. Other community posts: where it goes. Video: the platforms, e.g. Reels, Shorts, TikTok.'),
         scheduled_for: str('Suggested posting date, YYYY-MM-DD.'),
         notes: str('Anything the reviewer should know: why this angle, which stat it uses, community rules checked.')
       },
@@ -313,8 +319,11 @@ const handlers = {
     const taken = (await activeSponsors()).map(x => x.placement);
     const toolTaken = TOOL_IDS.filter(id => taken.includes('tool:' + id));
     const catTaken = Object.keys(CATEGORIES).filter(c => taken.includes('cat:' + c));
+    let goals = '';
+    try { goals = readFileSync(GOALS_URL, 'utf8').trim(); } catch { /* goals are optional */ }
     return [
       facts.trim(), '',
+      ...(goals ? [goals, ''] : []),
       '## Live details',
       `Site: ${BASE_URL}`,
       `Today: ${new Date().toISOString().slice(0, 10)}`,
@@ -330,9 +339,13 @@ const handlers = {
     const d = clampInt(days, 1, 90, 30);
     const [o, pub] = await Promise.all([adminOverview(), publicStats()]);
     const totals = d === 30 ? o.events30d : Object.fromEntries((await db.prepare(`SELECT name, SUM(count) AS n FROM events_daily WHERE day >= date('now', ?) GROUP BY name`).all(`-${d} days`)).map(r => [r.name, r.n]));
+    const week = Object.fromEntries((await db.prepare(`SELECT name, SUM(count) AS n FROM events_daily WHERE day >= date('now', '-7 days') GROUP BY name`).all()).map(r => [r.name, r.n]));
+    const ratio = (a, b) => b ? Math.round((a || 0) / b * 1000) / 10 : null; // percent, one decimal
+    const shares = totals.share || 0, opens = totals.tool_open || 0, newVisitors = totals.visitor_new || 0;
     return JSON.stringify({
       note: 'Only "public" numbers may appear in marketing. Quote them exactly or not at all. "internal" is for planning only.',
       public: {
+        visitors_all_time: pub.visitors,
         startup_passports_published: pub.passports,
         passports_published_last_7_days: pub.passportsWeek,
         passport_page_views: pub.passportViews,
@@ -343,11 +356,30 @@ const handlers = {
         window_days: d,
         event_totals: totals,
         most_opened_tools_30d: o.topTools,
+        funnel: {
+          new_visitors: newVisitors, return_visits: totals.visit_return || 0, new_visitors_last_7_days: week.visitor_new || 0,
+          tool_opens: opens, shares, wick_card_views: totals.wick_view || 0, passports_published: totals.passport_publish || 0,
+          subscribes: totals.subscribe || 0, coffee_clicks: totals.coffee || 0, coffee_clicks_by_place: o.coffeeByPlace,
+          activation_pct_tool_opens_per_new_visitor: ratio(opens, newVisitors),
+          spread_pct_shares_and_passports_per_tool_open: ratio(shares + (totals.passport_publish || 0), opens),
+          views_per_share: shares ? Math.round((totals.wick_view || 0) / shares * 10) / 10 : null,
+          subscribe_pct_per_new_visitor: ratio(totals.subscribe, newVisitors)
+        },
         new_leads_waiting: o.leadsNew, leads_total: o.leadsTotal,
         drafts_waiting_for_review: o.draftsPending, outreach_emails_sent_today: o.emailsSentToday,
         prospects: o.prospects, active_sponsors: o.sponsorsActive
       }
     }, null, 1);
+  },
+
+  async list_past_runs({ limit, task } = {}, ctx = {}) {
+    const n = clampInt(limit, 1, 20, 7);
+    const rows = (await listRuns(60)).filter(r => r.id !== ctx.runId && (!task || r.task === s(task))).slice(0, n);
+    if (!rows.length) return 'No earlier runs yet. This is the first one: set a baseline from get_platform_stats and say so in finish_run.';
+    return JSON.stringify(rows.map(r => ({
+      run: r.id, task: r.task, date: String(r.started_at).slice(0, 10), status: r.status,
+      report: r.summary ? String(r.summary).slice(0, 2500) : null
+    })), null, 1);
   },
 
   async list_prospects({ status, kind, limit } = {}) {
@@ -438,6 +470,11 @@ const handlers = {
     switch (channel) {
       case 'x': { const n = xLength(body); if (n > 280) fail(`X posts must be 280 characters or fewer (links count as 23). This one is ${n}. Shorten it, or split it into a thread of separate drafts.`); break; }
       case 'linkedin': if (chars(body) > 3000) fail(`LinkedIn posts must be 3,000 characters or fewer. This one is ${chars(body)}.`); break;
+      case 'threads': if (chars(body) > 500) fail(`Threads posts must be 500 characters or fewer. This one is ${chars(body)}.`); break;
+      case 'video':
+        if (!title) fail('Video scripts need a title: the hook shown on screen in the first second.');
+        if (chars(body) > 2200) fail(`Keep video scripts under 2,200 characters (about 45 seconds). This one is ${chars(body)}.`);
+        break;
       case 'reddit':
         if (!title) fail('Reddit posts need a title.');
         if (chars(title) > 300) fail('Reddit titles must be 300 characters or fewer.');

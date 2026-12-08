@@ -10,7 +10,7 @@ The project has three parts:
 | **Server** | Database, API, short passport links, preview images, email, admin | `server/` (Node 22, Hono, SQLite via libSQL; Turso when hosted) |
 | **Marketing agent** | Drafts posts, outreach emails and ad plans for Monthwick only, into an approval queue | `agent/` (Claude Managed Agents) |
 
-The marketing plan, in plain language: **[docs/MARKETING.md](docs/MARKETING.md)**.
+The marketing plan, in plain language: **[docs/MARKETING.md](docs/MARKETING.md)**. How we grow after launch, and the agent that runs every day: **[marketing/GROWTH-PLAYBOOK.md](marketing/GROWTH-PLAYBOOK.md)**.
 
 ## Run it on your computer
 
@@ -93,6 +93,7 @@ All settings live in `.env`; `.env.example` explains each one. The main ones:
 | `BASE_URL` | Your public address. Used in passport links, preview images and emails. |
 | `ADMIN_TOKEN` | Password for `/admin`. Admin is off until it is set (16+ characters). |
 | `CONTACT_EMAIL` | Shown for sponsor enquiries. |
+| `COFFEE_URL` | Your Buy Me a Coffee page. The coffee button stays hidden until it is set. |
 | `SMTP_URL`, `MAIL_FROM` | Turns on email: letter confirmations, lead alerts, approved outreach. |
 | `MAIL_POSTAL_ADDRESS` | Required before any outreach email can be sent. |
 | `OUTREACH_DAILY_LIMIT` | Most outreach emails per day (default 25). |
@@ -105,7 +106,7 @@ Sponsor prices and slot counts are at the top of `web/js/core.js` (`CONFIG.tiers
 
 | Page | What it does |
 |---|---|
-| **Overview** | Passports, tool opens, letter readers, leads, and a setup checklist |
+| **Overview** | Visitors (new and returning), passports, tool opens, shares, coffee clicks, letter readers, leads, and a setup checklist |
 | **Approval queue** | Every draft the agent writes. Edit, approve or reject. Approved emails are sent from here; approved social posts open ready to publish in X, LinkedIn or Reddit. |
 | **Marketing agent** | Start a task, add notes, see past runs and their cost |
 | **Prospects** | Companies to contact. Add one, import a spreadsheet, or block an address forever. |
@@ -137,6 +138,8 @@ npm run agent -- run content --notes "focus on Indian founders this week"
 ```bash
 npm run agent -- help
 ```
+
+**Every day, by itself.** `.github/workflows/marketing-agent.yml` runs the agent on GitHub Actions: the `growth` loop every morning, plus `content` on Mondays, `outreach` on Wednesdays, `hottakes` on Thursdays and `report` on the 1st. Add the secrets listed at the top of that file (`ANTHROPIC_API_KEY`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `AGENT_ID`, `AGENT_ENVIRONMENT_ID`) and it starts. Until they exist, scheduled runs stop quietly at the first step. The goals it measures itself against are in `agent/goals.md`.
 
 Each run is capped by `AGENT_BUDGET_CENTS` (default $3) and `AGENT_MAX_MINUTES`. What the agent may claim about Monthwick is in `agent/facts.md`; edit that file to change it. Its instructions are in `agent/prompts/system.md`; after editing those, run `npm run agent:setup -- --update`.
 

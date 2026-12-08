@@ -27,6 +27,8 @@ Run a task (the agent drafts, you approve)
   npm run agent -- run outreach            personalised first emails to new prospects
   npm run agent -- run ads                 small Google / Meta / LinkedIn test plans
   npm run agent -- run report              last 30 days and what to do next
+  npm run agent -- run growth              daily loop: funnel scoreboard, one experiment, today's posts
+  npm run agent -- run hottakes            a week of sharp, true, debate-starting posts
   add --notes "..." to steer a run, e.g. --notes "focus on Indian founders"
 
 Review queue
@@ -55,6 +57,7 @@ History
 function intentLink(d) {
   const text = d.body;
   if (d.channel === 'x') return `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+  if (d.channel === 'threads') return `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`;
   if (d.channel === 'linkedin') return `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
   if (d.channel === 'reddit') {
     const sub = String(d.meta?.community || '').replace(/^\/?r\//i, '').trim();
