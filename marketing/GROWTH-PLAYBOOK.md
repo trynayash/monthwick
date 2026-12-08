@@ -7,7 +7,7 @@
 1. **Launch like jellykit, not like a SaaS.** One short post that names a group and gives them a reason to bookmark. No feature list. Then Product Hunt and Show HN while the post is still moving.
 2. **Make the result the advert.** Every founder who checks their runway can post a wick card. The card is Wordle's grid for founders: the verdict travels, the private numbers stay home.
 3. **Be the account founders argue with.** About one post in five is a hot take: true, backed by the maths in one of our tools, aimed at a habit and never at a person.
-4. **Count everyone, out loud.** The visitor badge ("You're the 1,284th visitor") makes the site feel alive. Round numbers become screenshots.
+4. **Count everyone, out loud.** A split-flap board in the footer shows the running visitor count, like a station departures board. On their very first visit, people get one quiet welcome: "You're our 1,598th visitor." Round numbers become screenshots.
 5. **Money from three places:** sponsor slots inside the tools (the real business), done-for-you work (big tickets, few of them), and Buy Me a Coffee (goodwill, covers hosting).
 6. **The agent never stops.** Every morning it reads the numbers, finds the weakest step, judges yesterday's experiment, starts today's, and drafts today's posts. A person approves everything.
 
@@ -31,7 +31,7 @@ We looked at small sites that took off overnight and at how big brands market. S
 
 **On donations.** Be realistic. One free tool, Docear, made $434 from 33 donors out of about 300k visitors over two years: about 4 cents per user, average gift $13 ([Docear](https://docear.org/tag/statistics/)). Coffee will pay for hosting and feel good. Sponsors pay the bills.
 
-**On the visitor counter.** We found no study showing that "You are visitor #N" widgets lift conversion. We use one because it is a little bit of personality on a calm site, it greets people who come back, and milestone numbers are a reason to post a screenshot. The real proof for founders is the calculator, not the counter. If the badge ever annoys people, the admin numbers will show it: it can be removed in one line.
+**On the visitor counter.** We found no study showing that "You are visitor #N" widgets lift conversion. We use one because it is personality on a calm site, and milestone numbers are a reason to post a screenshot. So it stays out of the way: the count lives in the footer, and the welcome toast appears once per browser, on the first visit only, and leaves by itself after seven seconds. The real proof for founders is the calculator, not the counter.
 
 ## The idea, in one line
 
@@ -103,8 +103,8 @@ Watch the replies. If a take draws more anger than argument, don't post its cous
 |---|---|---|
 | **Share my wick** (`/w/9.8-alive`, card image) | Live | Identity plus verdict, private numbers hidden: the Wordle grid for founders. |
 | **Startup Passport** | Live | Founders send it to investors, and every view shows "Made free with Monthwick". |
-| **Visitor badge** ("You're the 1,284th visitor") | **New in this change** | Feels alive, greets returning visitors, and milestone numbers (1st, every 100 up to 1,000, then every 1,000) ask for a screenshot: *"tag @monthwick"*. |
-| **Coffee link** after the result | **New in this change** | Asked only after value is delivered: in the share dialog, the badge and the footer. Never blocks a result. |
+| **Split-flap visitor board** in the footer, and a **first-visit welcome toast** ("You're our 1,598th visitor.") | **New in this change** | Feels alive and is fun to watch flip. The toast shows once per browser, never again. Milestone numbers (1st, every 100 up to 1,000, then every 1,000) say "A round number. Worth a screenshot." |
+| **Coffee link** after the result | **New in this change** | Asked only after value is delivered: in the share dialog and the footer (beside the visitor board). Never in the welcome toast, never blocking a result. |
 | Runway Wrapped wording | Copy only, Part 1 | Rides the Wrapped wave in December and January. |
 | "Roast my runway" (opt-in, your own numbers only) | Idea, build in January | Self-roasts get shared (Wordware). The roast must be honest and kind underneath. |
 | Monthly "State of Runway" chart | Idea, needs opt-in data first | The Carta move: one chart a month that press and LinkedIn pick up. We collect no numbers today, so this needs an explicit opt-in and must never expose a single founder. |
@@ -134,7 +134,7 @@ Watch the replies. If a take draws more anger than argument, don't post its cous
 |---|---|---|---|
 | **Sponsor slots** | $149 tool, $299 category, $599 headline. The agent writes the outreach; you send it. | Week 2 onwards | 3 paying sponsors by day 45 (about $450–900 a month) |
 | **Done-for-you work** | Investor deck sprint, model and data room, first 100 customers. Leads arrive with the founder's numbers. | From launch (`/work`) | 1 project a month |
-| **Buy Me a Coffee** | The link in the badge, the footer and the share dialog. | As soon as `COFFEE_URL` is set | Covers hosting. Don't plan the business on it. |
+| **Buy Me a Coffee** | The link in the footer, beside the visitor board, and in the share dialog. | As soon as `COFFEE_URL` is set | Covers hosting. Don't plan the business on it. |
 
 **Turn on the coffee button:** claim a page on buymeacoffee.com (ideally `buymeacoffee.com/monthwick`), then add `COFFEE_URL=https://buymeacoffee.com/<your-page>` in Vercel → Settings → Environment Variables and redeploy. The button stays hidden until then, so tips can never go to a page you don't own. Add a UPI option on the page for Indian supporters.
 
@@ -149,7 +149,7 @@ Everything is in **Admin → Overview**, with no cookies and no personal data:
 | **Tool opens, top tools** | As before |
 | **Shares, wick card views** | How far the card is travelling |
 | **Passports, subscribers, leads** | As before |
-| **Coffee clicks**, by place (badge, footer, share, workbench) | Which coffee ask works |
+| **Coffee clicks**, by place (counter, footer-brand, share) | Which coffee ask works |
 
 The agent sees the same numbers, plus funnel ratios, every morning.
 

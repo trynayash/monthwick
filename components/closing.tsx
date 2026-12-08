@@ -5,7 +5,7 @@ import { ApiError, EMAIL_RE, subscribe, track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { FAQ } from '@/lib/faq';
 import { Arrow, Button, EASE, Eyebrow, Mark, Reveal } from './ui';
-import { CoffeeLink, VisitorLine } from './visitor';
+import { CoffeeLink, VisitorCounter } from './visitor';
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
@@ -118,6 +118,8 @@ export function Footer() {
           ))}
         </div>
 
+        <VisitorCounter />
+
         <div aria-hidden="true" className="mt-16 select-none whitespace-nowrap text-center text-[clamp(60px,17.4vw,232px)] font-semibold leading-[0.82] tracking-[-0.06em] text-ink">
           Monthw
           <span className="relative inline-block">
@@ -135,7 +137,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-line py-8 text-xs leading-relaxed text-soft md:flex-row md:justify-between">
           <p className="max-w-[90ch]">Sources: Paul Graham, &ldquo;Default Alive or Default Dead?&rdquo; (2015). David Sacks, &ldquo;The Burn Multiple&rdquo; (2020). Christoph Janz, &ldquo;Five ways to build a $100 million business&rdquo; (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta&apos;s 142-day median seed round. The Lonely Entrepreneur founder survey (2026). Monthwick is a planning tool, not financial, legal or tax advice.</p>
-          <span className="flex shrink-0 flex-col gap-1 md:items-end"><VisitorLine /><span>© {new Date().getFullYear()} Monthwick</span></span>
+          <span className="shrink-0">© {new Date().getFullYear()} Monthwick</span>
         </div>
       </div>
     </footer>

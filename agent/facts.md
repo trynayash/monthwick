@@ -56,7 +56,8 @@ You
 Share your wick: a button under the home instrument makes a link like /w/9.8-alive with its own card
 image. It carries two things only, months of runway and the verdict. No name, cash or revenue.
 
-Visitor number: every visitor sees a small badge, "You're the 1,284th visitor". Each browser gets one
+Visitor number: a split-flap board in the site footer shows the running visitor count, and on a
+browser's very first visit a small welcome says "You're our 1,598th visitor." Each browser gets one
 number on its first visit and keeps it. Only the running total is stored: no cookies, no IP addresses.
 The total is a public number (visitors_all_time in get_platform_stats); quote it only when it helps.
 

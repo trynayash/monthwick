@@ -9,7 +9,7 @@ import { ShareDialog } from '@/components/share-dialog';
 import { Sponsors } from '@/components/sponsors';
 import { ToolIndex } from '@/components/tool-index';
 import { SectionHead, Toaster } from '@/components/ui';
-import { VisitorBadge } from '@/components/visitor';
+import { WelcomeToast } from '@/components/visitor';
 import { Work } from '@/components/work';
 import { FAQ } from '@/lib/faq';
 
@@ -56,7 +56,7 @@ export default function Home() {
       </main>
       <Footer />
       <ShareDialog />
-      <VisitorBadge />
+      <WelcomeToast />
       <Toaster />
     </>
   );
