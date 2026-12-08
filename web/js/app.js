@@ -85,7 +85,7 @@ function renderInstrument(withInputs) {
   const P = store.P, m = store.m, v = verdict(P, m);
   $$('[data-sym]').forEach(el => el.textContent = SYM[P.cur] || '$');
   if (withInputs) $$('#inst [data-p]').forEach(el => { if (el !== document.activeElement) el.value = fmtIn(P[el.dataset.p], F[el.dataset.p].t); });
-  $('#instWho').textContent = store.sample ? 'Sample: Counterly, pre-seed. Type your numbers.' : `${or(P.name, 'Your numbers')} · saved in this browser`;
+  $('#instWho').textContent = store.sample ? 'Sample: Counterly, a made-up startup. Type to start your own.' : `${or(P.name, 'Your numbers')} · saved in this browser`;
   const set = (id, b, s, cls) => { const el = $(id), bel = el.querySelector('b'); if (bel.innerHTML !== b) { bel.innerHTML = b; if (instReady) bump(bel); } el.querySelector('span').textContent = s; if (cls !== undefined) el.className = cls; };
   set('#oVerdict', esc(v.t), m.empty ? 'Add cash, spend and revenue' : `Health ${m.health}/100 · ${healthLabel(m.health)}`, 'verdict ' + v.c);
   set('#oRunway', m.net <= 0 ? 'Not burning' : moS(m.flat), m.net <= 0 ? `revenue covers spend` : `net burn ${money(m.net, true)}/mo`);
@@ -401,7 +401,8 @@ function drawChart() {
 /* Tool page */
 function sField(t, l) {
   const kind = l.t === 'text' || l.t === 'area' || l.t === 'sel' ? 'text' : 'num';
-  return `<label class="f${l.w ? ' w' : ''}" for="s-${t.id}-${l.k}"><span>${l.l}</span>${inputHTML('s-' + t.id + '-' + l.k, `data-s="${l.k}" data-t="${t.id}" data-kind="${kind}"`, l, sVal(t, l))}</label>`;
+  const f = l.ex ? { ...l, ph: 'e.g. ' + l.ex } : l;
+  return `<label class="f${l.w ? ' w' : ''}" for="s-${t.id}-${l.k}"><span>${l.l}</span>${inputHTML('s-' + t.id + '-' + l.k, `data-s="${l.k}" data-t="${t.id}" data-kind="${kind}"`, f, sVal(t, l))}</label>`;
 }
 const seenSponsors = new Set();
 function sponsorLine(s) { if (!seenSponsors.has(s.id)) { seenSponsors.add(s.id); track('sponsor_view', String(s.id)); } return `<div class="sponsorline"><span class="tag acc">Sponsor</span><span><a class="s" href="${sponsorHref(s)}" target="_blank" rel="sponsored noopener">${esc(s.name)}</a> · ${esc(s.line)}</span></div>`; }
@@ -460,24 +461,43 @@ function refresh(full) {
 let saveT;
 function changed(full) { clearTimeout(saveT); saveT = setTimeout(() => store.save(), 250); refresh(full); }
 
+// First edit while the sample is showing: drop the sample text from the field
+// and keep only what the person typed, so no sample content becomes their data.
+function dropSample(e) {
+  const el = e.target;
+  if (!store.sample || el.tagName === 'SELECT' || el.type === 'range' || el.type === 'checkbox') return;
+  const typed = String(e.inputType || '').startsWith('insert') ? (e.data ?? e.dataTransfer?.getData('text') ?? '') : '';
+  el.value = typed;
+}
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.dataset.p || el.dataset.s) dropSample(e);
   if (el.dataset.p) {
-    const k = el.dataset.p; store.P[k] = readField(el);
-    if (store.sample) { store.sample = false; }
-    changed(k === 'cur');
+    const k = el.dataset.p, v = readField(el), fresh = store.own();
+    store.P[k] = v;
+    if (fresh) { toast('Sample cleared. These are your own numbers now.'); keepFocus(el, () => changed(true)); if (route.view === 'landing') renderInstrument(true); }
+    else changed(k === 'cur');
     if (k === 'cur' && $('#sheet')) openSheet();
     if (k === 'cur') renderInstrument(true);
   } else if (el.dataset.s) {
     const id = el.dataset.t || route.id; if (!id) return;
+    const fresh = store.own();
     const st = store.S[id] = store.S[id] || {};
     st[el.dataset.s] = el.type === 'range' ? num(el.value) : readField(el);
     if (el.type === 'range') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = el.value; }
-    changed(false);
+    if (fresh) { toast('Sample cleared. These are your own numbers now.'); keepFocus(el, () => changed(true)); }
+    else changed(false);
   }
 });
 document.addEventListener('change', e => { if (e.target.dataset.p && F[e.target.dataset.p].t !== 'sel') syncInputsSoon(); });
 document.addEventListener('focusout', e => { if (e.target.dataset?.p) setTimeout(syncInputs, 0); });
+/** Re-render, then put the caret back in the field the person was typing in (same id after the re-render). */
+function keepFocus(el, fn) {
+  const id = el.id, pos = el.selectionStart;
+  fn();
+  const n = id && document.getElementById(id);
+  if (n && n !== el) { n.focus({ preventScroll: true }); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) { /* number and range inputs have no caret */ } }
+}
 function syncInputsSoon() { setTimeout(syncInputs, 0); }
 
 /* ---------- Clicks ---------- */
@@ -504,16 +524,16 @@ async function onAct(act, el, e) {
     case 'inst-clear': store.clear(); renderInstrument(true); refresh(); $('#inst [data-p="cash"]').focus(); break;
     case 'copy': copyText($('#' + el.dataset.id).textContent); break;
     case 'copytext': copyText(el.dataset.text); if (route.id === 'passport' || el.closest('.shortlink')) track('passport_copy'); break;
-    case 'tick': { const t = el.dataset.t, st = store.S[t] = store.S[t] || {}; st.done = st.done || {}; st.done[el.dataset.k] = el.checked; changed(false); break; }
+    case 'tick': { store.own(); const t = el.dataset.t, st = store.S[t] = store.S[t] || {}; st.done = st.done || {}; st.done[el.dataset.k] = el.checked; changed(false); break; }
     case 'crm-add': {
       const n = $('#crmN').value.trim(); if (!n) { $('#crmN').focus(); return; }
-      store.S.crm = store.S.crm || { deals: [] }; store.S.crm.deals = store.S.crm.deals || [];
+      store.own(); store.S.crm = store.S.crm || { deals: [] }; store.S.crm.deals = store.S.crm.deals || [];
       store.S.crm.deals.push({ n, v: num($('#crmV').value), st: 0, x: $('#crmX').value.trim() }); changed(false); toast('Deal added'); break;
     }
     case 'crm-mv': { const d = store.S.crm.deals[+el.dataset.i]; d.st = clamp(d.st + +el.dataset.d, 0, 4); changed(false); break; }
     case 'crm-del': store.S.crm.deals.splice(+el.dataset.i, 1); changed(false); break;
-    case 'use-one': P.oneLiner = el.dataset.text; store.sample = false; changed(false); toast('One-liner saved to your profile'); break;
-    case 'pulse-save': { const q = store.S.pulse = store.S.pulse || {}; q.hist = q.hist || []; const { pulseScore } = await import('./core.js'); const d = new Date().toISOString().slice(0, 10); q.hist = q.hist.filter(x => x.d !== d); q.hist.push({ d, v: pulseScore(q) }); changed(false); toast('Check-in saved'); break; }
+    case 'use-one': { const t = el.dataset.text; store.own(); store.P.oneLiner = t; changed(true); } toast('One-liner saved to your profile'); break;
+    case 'pulse-save': { store.own(); const q = store.S.pulse = store.S.pulse || {}; q.hist = q.hist || []; const { pulseScore } = await import('./core.js'); const d = new Date().toISOString().slice(0, 10); q.hist = q.hist.filter(x => x.d !== d); q.hist.push({ d, v: pulseScore(q) }); changed(false); toast('Check-in saved'); break; }
     case 'preview': showPassportView(null, passData(P, m)); break;
     case 'card': { const url = await drawCard(passData(P, m)); const pub = LS.get('pass', null); $('#cardOut').innerHTML = `<img src="${url}" alt="Passport card image" style="width:100%;border:1px solid var(--line);border-radius:8px"><p class="mut small" style="margin-top:8px">${SERVER ? `<a class="link" href="${url}" download="${esc(slugish(P.name) || 'passport')}-passport.png">Download PNG</a> · ` : ''}Right-click or long-press the image to save it.${pub?.slug ? ' Your published link already shows this card when shared.' : ''}</p>`; break; }
     case 'publish': await publishPassport(el); break;

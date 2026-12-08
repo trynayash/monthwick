@@ -200,12 +200,16 @@ T({ id: 'timeline', cat: 'raise', name: 'When to start raising', short: 'Raise t
   } });
 
 T({ id: 'update', cat: 'raise', name: 'Investor update writer', short: 'Investor update', desc: 'A monthly update drafted from your live numbers. Add wins and asks, then copy.', k: 'investor update email monthly', f: ['name', 'mrr', 'growth', 'customers', 'cash', 'burn', 'founder'],
-  l: [{ k: 'wins', l: 'Wins this month (one per line)', t: 'area', w: 1, d: 'Signed 31 new stores, best month yet\nLaunched offline billing for stores with bad internet' }, { k: 'lows', l: 'Challenges', t: 'area', w: 1, d: 'Two large distributors stalled in procurement' }, { k: 'asks', l: 'Asks', t: 'area', w: 1, d: 'Intros to owners of hardware chains with 5+ stores\nA fractional CFO for 4 hours a month' }],
+  l: [{ k: 'wins', l: 'Wins this month (one per line)', t: 'area', w: 1, ex: 'Signed 31 new stores, best month yet\nLaunched offline billing for stores with bad internet' }, { k: 'lows', l: 'Challenges', t: 'area', w: 1, ex: 'Two large distributors stalled in procurement' }, { k: 'asks', l: 'Asks', t: 'area', w: 1, ex: 'Intros to owners of hardware chains with 5+ stores\nA fractional CFO for 4 hours a month' }],
   mini: () => ['Draft ready', "from this month's numbers"],
   text(p, o) {
-    const st = S().update || {}, lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => '• ' + x).join('\n') || '• –';
-    const get = k => st[k] ?? this.l.find(l => l.k === k).d, v = verdict(p, o), mon = today().toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
-    return `Subject: ${or(p.name, 'Our')} update, ${mon}\n\nHi all,\n\nIn short: ${money(p.mrr)} monthly revenue (${p.growth >= 0 ? '+' : ''}${pct(p.growth)} month on month), ${int(p.customers)} paying customers, ${isFinite(o.flat) ? mo(o.flat) + ' of runway at flat revenue' : 'cash-flow positive'}.\n\nNumbers\n• Monthly revenue: ${money(p.mrr)} (${pct(p.growth)} growth)\n• Paying customers: ${int(p.customers)} (${pct(p.churn)} monthly churn)\n• Net burn: ${money(Math.max(0, o.net))} a month\n• Cash: ${money(p.cash)}\n• ${v.t}${o.s.profit > 0 && o.alive ? `: profitable by ${fMon(calMon(o.s.profit))} at current growth` : ''}\n\nWins\n${lines(get('wins'))}\n\nChallenges\n${lines(get('lows'))}\n\nAsks\n${lines(get('asks'))}\n\nOur one-page snapshot: ${passportUrl(passData(p, o))}\n\nThanks,\n${or(p.founder, '')}`;
+    const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => '• ' + x).join('\n');
+    const get = k => sVal(this, this.l.find(l => l.k === k)), v = verdict(p, o), mon = today().toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
+    const section = (title, k, hint) => `${title}\n${lines(get(k)) || `• [${hint}]`}`;
+    const custs = p.customers > 0 ? `${int(p.customers)} paying customers` : '';
+    const short = [`${money(p.mrr)} monthly revenue (${p.growth >= 0 ? '+' : ''}${pct(p.growth)} month on month)`, custs, isFinite(o.flat) ? mo(o.flat) + ' of runway at flat revenue' : 'cash-flow positive'].filter(Boolean).join(', ');
+    const nums = [`• Monthly revenue: ${money(p.mrr)} (${pct(p.growth)} growth)`, p.customers > 0 ? `• Paying customers: ${int(p.customers)}${p.churn > 0 ? ` (${pct(p.churn)} monthly churn)` : ''}` : '', `• Net burn: ${money(Math.max(0, o.net))} a month`, `• Cash: ${money(p.cash)}`, `• ${v.t}${o.s.profit > 0 && o.alive ? `: profitable by ${fMon(calMon(o.s.profit))} at current growth` : ''}`].filter(Boolean).join('\n');
+    return `Subject: ${or(p.name, 'Our')} update, ${mon}\n\nHi all,\n\nIn short: ${short}.\n\nNumbers\n${nums}\n\n${section('Wins', 'wins', 'add your wins this month')}\n\n${section('Challenges', 'lows', 'add what is hard right now')}\n\n${section('Asks', 'asks', 'add one or two specific asks')}\n\nOur one-page snapshot: ${passportUrl(passData(p, o))}\n\nThanks,\n${or(p.founder, '')}`;
   },
   out(p, o) { return blk('', copyBox(this.text(p, o), 'Copy update', 'Email')) + note('Founders say the worst part of raising is starting from zero with every investor. Monthly updates mean they already know you when you start.'); } });
 
@@ -279,10 +283,10 @@ T({ id: 'funnel', cat: 'grow', name: 'Funnel maths', short: 'Funnel', desc: 'Vis
   } });
 
 T({ id: 'coldemail', cat: 'grow', name: 'Cold outreach writer', short: 'Cold outreach', desc: "Short email, LinkedIn note and follow-up, written in your customer's words.", k: 'cold email dm outbound linkedin sales', f: ['founder', 'name', 'icp', 'problem', 'benefit'],
-  l: [{ k: 'who', l: 'Prospect first name', t: 'text', d: 'Ravi' }, { k: 'co', l: 'Their company', t: 'text', d: 'Sharma Hardware' }],
+  l: [{ k: 'who', l: 'Prospect first name', t: 'text', ex: 'Ravi' }, { k: 'co', l: 'Their company', t: 'text', ex: 'Sharma Hardware' }],
   mini: () => ['3 scripts', 'written for your customer'],
   out(p) {
-    const st = S().coldemail || {}, who = or(st.who ?? 'Ravi', 'there'), co = or(st.co ?? 'Sharma Hardware', 'your team'), nm = or(p.name, 'our product'), icp = or(p.icp, 'teams like yours'), pr = or(p.problem, 'struggle with this'), bn = or(p.benefit, 'fix it fast'), me = or(p.founder, '');
+    const val = k => sVal(this, this.l.find(l => l.k === k)), who = or(val('who'), 'there'), co = or(val('co'), 'your team'), nm = or(p.name, 'our product'), icp = or(p.icp, 'teams like yours'), pr = or(p.problem, 'struggle with this'), bn = or(p.benefit, 'fix it fast'), me = or(p.founder, '');
     const email = `Subject: ${co} and ${pr.split(' ').slice(0, 4).join(' ')}?\n\nHi ${who},\n\nMost ${icp} I speak to ${pr}. ${nm} helps them ${bn}.\n${p.customers > 0 ? `${int(p.customers)} businesses already use it every day.\n` : ''}\nWorth 15 minutes next week to see if it fits ${co}?\n\n${me}\n${nm}`;
     const li = `Hi ${who}, I'm building ${nm} for ${icp}. Curious how ${co} handles this: many ${pr}. Would value your take.`;
     const fu = `Hi ${who}, bumping this in case it got buried. If it isn't a priority right now, just say so and I won't follow up again.\n\n${me}`;
@@ -296,16 +300,16 @@ T({ id: 'crm', cat: 'grow', name: 'Pocket CRM', short: 'Pocket CRM', desc: 'A fi
     const L = ['Lead', 'Talking', 'Trial', 'Won', 'Lost'], W = [0.1, 0.25, 0.5, 1, 0], d = S().crm?.deals || [];
     const open = d.filter(x => x.st < 3), won = d.filter(x => x.st === 3);
     return blk('', kvs([kv('Open deals', int(open.length)), kv('Open pipeline', money(open.reduce((a, x) => a + num(x.v), 0)) + '/mo'), kv('Weighted', money(open.reduce((a, x) => a + num(x.v) * W[x.st], 0)) + '/mo', '10 / 25 / 50% by stage'), kv('Won', money(won.reduce((a, x) => a + num(x.v), 0)) + '/mo')]).replace('class="kvs"', 'class="kvs" style="margin-top:0;border-top:0"')) +
-      blk('Add a deal', `<div class="g3"><label class="f"><span>Company</span><input class="in" id="crmN" placeholder="Metro Fasteners"></label><label class="f"><span>Monthly value</span><input class="in" id="crmV" inputmode="decimal" placeholder="120"></label><label class="f"><span>Next step</span><input class="in" id="crmX" placeholder="Demo Thursday"></label></div><button class="btn sm" type="button" data-act="crm-add">Add to Lead</button>`) +
+      blk('Add a deal', `<div class="g3"><label class="f"><span>Company</span><input class="in" id="crmN" placeholder="e.g. Metro Fasteners"></label><label class="f"><span>Monthly value</span><input class="in" id="crmV" inputmode="decimal" placeholder="120"></label><label class="f"><span>Next step</span><input class="in" id="crmX" placeholder="Demo Thursday"></label></div><button class="btn sm" type="button" data-act="crm-add">Add to Lead</button>`) +
       blk('Pipeline', `<div class="lanes">${L.map((l, s) => { const ds = d.map((x, i) => ({ ...x, i })).filter(x => x.st === s); return `<div class="lane"><h5><span>${l}</span><span>${ds.length}</span></h5>${ds.map(x => `<div class="deal"><b>${esc(x.n)}</b><span class="num">${money(num(x.v))}/mo</span><span class="mut">${esc(x.x || '')}</span><div class="row">${s > 0 ? `<button type="button" data-act="crm-mv" data-i="${x.i}" data-d="-1" aria-label="Move back">←</button>` : ''}${s < 4 ? `<button type="button" data-act="crm-mv" data-i="${x.i}" data-d="1" aria-label="Move forward">→</button>` : ''}<button type="button" data-act="crm-del" data-i="${x.i}" aria-label="Delete deal">×</button></div></div>`).join('')}</div>`; }).join('')}</div>`) +
       (store.sample ? note('Sample deals shown. Delete them and add your own; everything stays in this browser.') : note('Deals are saved in this browser only.'));
   } });
 
 T({ id: 'oneliner', cat: 'grow', name: 'Positioning and headlines', short: 'Positioning', desc: 'A positioning statement, five headlines, a bio and a 30-second pitch.', k: 'one-liner tagline copy messaging', f: ['name', 'icp', 'problem', 'alt', 'category', 'benefit'],
-  l: [{ k: 'diff', l: 'What makes you different', t: 'text', w: 1, d: "works at the counter, offline, in the store's own language" }],
+  l: [{ k: 'diff', l: 'What makes you different', t: 'text', w: 1, ex: "works at the counter, offline, in the store's own language" }],
   mini: () => ['5 headlines', 'from your positioning'],
   out(p) {
-    const nm = or(p.name, 'Your startup'), icp = or(p.icp, 'your customers'), pr = or(p.problem, 'have a costly problem'), alt = or(p.alt, 'the old way'), cat = or(p.category, 'tool'), bn = or(p.benefit, 'get results'), df = or(S().oneliner?.diff ?? this.l[0].d, 'is built for them');
+    const nm = or(p.name, 'Your startup'), icp = or(p.icp, 'your customers'), pr = or(p.problem, 'have a costly problem'), alt = or(p.alt, 'the old way'), cat = or(p.category, 'tool'), bn = or(p.benefit, 'get results'), df = or(sVal(this, this.l[0]), 'is built for them');
     const pos = `For ${icp} who ${pr}, ${nm} is a ${cat} that helps them ${bn}. Unlike ${alt}, ${nm} ${df}.`;
     const heads = [cap1(bn) + '.', `The ${cat} built for ${icp}.`, `${cap1(icp)} ${pr}. Not anymore.`, `${nm}: ${bn}, without ${alt}.`, p.customers > 0 ? `Why ${int(p.customers)} ${icp} switched from ${alt}.` : `Built with ${icp}, for ${icp}.`];
     const one = `${nm} helps ${icp} ${bn}.`;
@@ -331,16 +335,23 @@ T({ id: 'pulse', cat: 'you', name: 'Founder pulse', short: 'Founder pulse', desc
   } });
 
 T({ id: 'weekly', cat: 'you', name: 'CEO weekly review', short: 'Weekly review', desc: 'One metric, three priorities, one thing to stop, plus your next moves.', k: 'priorities planning review okr', f: ['mrr', 'growth'],
-  l: [{ k: 'metric', l: 'The one metric this week', t: 'text', d: 'New stores signed' }, { k: 'p1', l: 'Priority 1', t: 'text', d: 'Close the 3 trial stores' }, { k: 'p2', l: 'Priority 2', t: 'text', d: 'Send December investor update' }, { k: 'p3', l: 'Priority 3', t: 'text', d: 'Book 10 calls with hardware chains' }, { k: 'stop', l: 'Stop doing', t: 'text', w: 1, d: 'Custom features for single stores' }],
+  l: [{ k: 'metric', l: 'The one metric this week', t: 'text', ex: 'New stores signed' }, { k: 'p1', l: 'Priority 1', t: 'text', ex: 'Close the 3 trial stores' }, { k: 'p2', l: 'Priority 2', t: 'text', ex: 'Send December investor update' }, { k: 'p3', l: 'Priority 3', t: 'text', ex: 'Book 10 calls with hardware chains' }, { k: 'stop', l: 'Stop doing', t: 'text', w: 1, ex: 'Custom features for single stores' }],
   mini: () => ['1 page', 'this week on one page'],
   out(p, o) {
-    const st = S().weekly || {}, g = k => st[k] ?? this.l.find(l => l.k === k).d, mv = nextMoves(p, o);
+    const g = k => or(sVal(this, this.l.find(l => l.k === k)), '–'), mv = nextMoves(p, o);
     const t = `CEO review, week of ${fDate(today())}\n\nThe metric: ${g('metric')}\nRevenue: ${money(p.mrr)} a month (${pct(p.growth)} growth) · ${verdict(p, o).t}\n\nPriorities\n1. ${g('p1')}\n2. ${g('p2')}\n3. ${g('p3')}\n\nStop doing: ${g('stop')}\n\nWhat the numbers say\n${mv.map((x, i) => `${i + 1}. ${x.t}: ${x.d}`).join('\n')}`;
     return blk('', copyBox(t, 'Copy review', 'Your week on one page'));
   } });
 
 /* ---------- Settings values for a tool ---------- */
-export function sVal(t, l) { const st = store.S[t.id] || {}; return st[l.k] !== undefined ? st[l.k] : (typeof l.d === 'function' ? l.d(store.P, store.m) : l.d); }
+// A field with an example (ex) is the founder's own words: empty until they type, and the example is only a hint,
+// except while the Counterly sample is showing.
+export function sVal(t, l) {
+  const st = store.S[t.id] || {};
+  if (st[l.k] !== undefined) return st[l.k];
+  if (l.ex !== undefined) return store.sample ? l.ex : '';
+  return typeof l.d === 'function' ? l.d(store.P, store.m) : l.d;
+}
 
 /* ---------- Passport card image (canvas, 1200×630) ---------- */
 export async function drawCard(d) {
