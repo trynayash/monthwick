@@ -2,7 +2,8 @@
 import {
   CONFIG, SERVER, LS, store, $, $$, esc, clamp, num, money, int, pct, moS, mo, fDate, fMon, calMon, addMo, monL, today,
   sim, verdict, summary, nextMoves, healthLabel, bmBand, F, CORE, MORE, fmtIn, inputHTML, pField, readField, passData, passCard,
-  passportUrl, hashPassportUrl, siteBase, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or
+  passportUrl, hashPassportUrl, siteBase, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or,
+  backupData, readBackup, deviceLink, readDeviceLink
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
 import { initVisitor } from './visitor.js';
@@ -356,7 +357,7 @@ function renderOverview() {
       <section class="card"><div class="ch"><h2>Cash, next 24 months</h2><div class="end"><div class="seg" role="tablist"><button type="button" data-act="chart" data-mode="g" class="${chartMode === 'g' ? 'on' : ''}">At your growth</button><button type="button" data-act="chart" data-mode="f" class="${chartMode === 'f' ? 'on' : ''}">Flat revenue</button></div></div></div><div class="cb"><div id="chart" class="chart"></div><div class="legend"><span><i></i>Cash at the start of each month</span><span><i class="d"></i>Zero</span></div></div></section>
       <section class="card"><div class="ch"><h2>Next moves</h2><div class="end"><span class="mono small mut">Ranked from your numbers</span></div></div><div class="cb" id="ovMoves" style="padding-top:6px;padding-bottom:6px"></div><div id="ovSpons"></div></section>
     </div>
-    <section class="card" style="margin-bottom:16px"><div class="ch"><h2>Your numbers</h2><div class="end"><span class="mono small mut">Shared by all 24 tools · saved in this browser</span></div></div><div class="cb"><div class="fgrid four">${CORE.map(k => pField(k, 'ov')).join('')}</div><details class="more"><summary>More: round, team and positioning</summary><div class="fgrid four">${MORE.map(k => pField(k, 'ov')).join('')}</div></details></div></section>
+    <section class="card" style="margin-bottom:16px"><div class="ch"><h2>Your numbers</h2><div class="end"><span class="mono small mut">Shared by all 24 tools · saved in this browser</span></div></div><div class="cb"><div class="fgrid four">${CORE.map(k => pField(k, 'ov')).join('')}</div><details class="more"><summary>More: round, team and positioning</summary><div class="fgrid four">${MORE.map(k => pField(k, 'ov')).join('')}</div></details>${keepHTML()}</div></section>
     <div class="toolgrid" id="ovTools"></div>`;
   refreshOverview();
 }
@@ -522,12 +523,53 @@ async function onAct(act, el, e) {
     case 'sample-load': store.loadSample(); refresh(true); closeLayer(); toast('Sample numbers loaded'); break;
     case 'clear': if (confirmClear()) { store.clear(); refresh(true); openSheet(); } break;
     case 'close': closeLayer(); break;
+    case 'backup': downloadBackup(); break;
+    case 'restore': pickBackup(); break;
+    case 'device-link': copyText(deviceLink(SERVER ? location.origin + '/app' : location.href.split('#')[0])); toast('Link copied. Open it on your other device.'); break;
     case 'side-open': document.body.classList.add('side-open'); break;
     case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => b.classList.toggle('on', b === el)); drawChart(); break;
     case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
     case 'pview-close': closePview(); break;
   }
 }
+/* Keeping the numbers: they live in this browser only, so offer a file and a link to carry them elsewhere. */
+function keepHTML() {
+  return `<div class="keep"><div><b>Saved in this browser only</b><p class="mut small">Clearing browser data deletes them. Keep a copy, or open them on another device. No account needed.</p></div><div class="keep-acts"><button class="btn ghost sm" type="button" data-act="backup">Download a backup</button><button class="btn ghost sm" type="button" data-act="restore">Restore a backup</button><button class="btn ghost sm" type="button" data-act="device-link" title="Anyone with this link can see these numbers. Send it only to yourself.">Copy a link for another device</button></div></div>`;
+}
+function downloadBackup() {
+  const name = (store.P.name || 'startup').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'startup';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(backupData(), null, 2)], { type: 'application/json' }));
+  a.download = `monthwick-${name}-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded');
+}
+function useBackup(b, from) {
+  if (!b) { toast(`That ${from} is not a Monthwick backup`); return false; }
+  let ok = true;
+  try { ok = window.confirm(`Replace the numbers in this browser with ${b.p.name ? `the ones for ${b.p.name}` : `the ones in this ${from}`}?`); } catch (e) {}
+  if (!ok) return false;
+  store.apply(b); refresh(true); toast('Numbers restored');
+  return true;
+}
+function pickBackup() {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = 'application/json,.json';
+  i.addEventListener('change', async () => {
+    const f = i.files?.[0]; if (!f) return;
+    let o = null; try { o = f.size < 2_000_000 ? JSON.parse(await f.text()) : null; } catch (e) {}
+    if (useBackup(readBackup(o), 'file')) closeLayer();
+  });
+  i.click();
+}
+/** A link from "Copy a link for another device": take its numbers once, then drop it from the address bar. */
+function takeDeviceLink() {
+  if (!location.hash.startsWith('#restore=')) return;
+  const b = readDeviceLink(location.hash);
+  history.replaceState(null, '', location.pathname + location.search + (SERVER ? '' : '#app'));
+  setTimeout(() => useBackup(b, 'link'), 300);
+}
+
 const confirmClear = () => { try { return window.confirm('Clear all your numbers, deals and check-ins from this browser?'); } catch (e) { return true; } };
 
 /* Passport publishing (server only) */
@@ -547,7 +589,7 @@ let lastFocus = null;
 function openSheet() {
   lastFocus = document.activeElement; lock(true);
   $('#layer').innerHTML = `<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH"><div class="body"><div class="sh"><h2 id="sheetH">Your numbers</h2><div class="end"><button class="x" type="button" data-act="close" aria-label="Close">${ICON.x}</button></div></div>
-    <div class="sb"><p class="mut small">Every tool reads these. They are saved in this browser and never leave it unless you publish a passport.</p><div class="fgrid">${CORE.map(k => pField(k, 'e')).join('')}</div><details><summary>Round, team and positioning</summary><div class="fgrid">${MORE.map(k => pField(k, 'e')).join('')}</div></details></div>
+    <div class="sb"><p class="mut small">Every tool reads these. They are saved in this browser and never leave it unless you publish a passport.</p><div class="fgrid">${CORE.map(k => pField(k, 'e')).join('')}</div><details><summary>Round, team and positioning</summary><div class="fgrid">${MORE.map(k => pField(k, 'e')).join('')}</div></details>${keepHTML()}</div>
     <div class="sf"><button class="btn" type="button" data-act="close">Done</button><button class="btn ghost" type="button" data-act="sample-load">Load sample</button><button class="btn quiet" type="button" data-act="clear" style="margin-left:auto">Clear all</button></div></div></div>`;
   const s = $('#sheet'); requestAnimationFrame(() => s.classList.add('on'));
   s.addEventListener('click', e => { if (e.target === s) closeLayer(); });
@@ -629,6 +671,16 @@ async function loadBoot() {
 }
 function init() {
   store.recompute();
+  takeDeviceLink();
+  // Another tab saved: take its numbers so this one never writes older ones back over them.
+  addEventListener('storage', e => {
+    if (e.key && !/^mw\.(p|s|sample)$/.test(e.key)) return;
+    clearTimeout(saveT); store.reload();
+    // Redraw everything unless someone is typing in this tab right now; then leave their field alone.
+    const typing = document.hasFocus() && !document.hidden && document.activeElement?.matches?.('input, textarea, select');
+    if (!typing) document.activeElement?.blur?.();
+    refresh(!typing);
+  });
   $$('[data-kbd]').forEach(k => k.textContent = isMac ? '⌘K' : 'Ctrl K');
   $('#yr').textContent = new Date().getFullYear();
   if (SERVER) {

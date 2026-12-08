@@ -960,3 +960,9 @@ body.app-mode { background: var(--bg); }
 .vtoast:hover .vt-life, .vtoast:focus-within .vt-life { animation-play-state: paused; }
 @keyframes vt-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .vtoast { transform: none; transition: opacity .2s; } .vtoast .vt-life { animation: none; } }
+
+/* Keeping the numbers: backup, restore and a link for another device */
+.keep { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.keep b { font-size: 13.5px; font-weight: 500; }
+.keep p { margin-top: 2px; max-width: 46ch; }
+.keep-acts { display: flex; flex-wrap: wrap; gap: 8px; }
