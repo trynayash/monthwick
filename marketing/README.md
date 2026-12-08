@@ -11,7 +11,7 @@ Everything needed to launch Monthwick on every channel in one week: the idea, th
 | 27 images and 2 videos | `marketing/assets/` |
 | The designs behind the images | `marketing/studio/cards.html` |
 
-To change an image, edit `marketing/studio/cards.html` and run `npm run marketing` (add `-- --video` to re-record the videos). The product screenshots inside the images are taken from the live code each time, so they never go stale.
+To change an image, edit `marketing/studio/cards.html` and run `npm run marketing` (add `-- --video` to re-record the videos). The script builds the site if there is no build yet, then serves it on port 8799 with an empty database. The product screenshots inside the images are taken from the live code each time, so they never go stale.
 
 ## The idea
 
@@ -21,13 +21,15 @@ Most finance tools open with a spreadsheet. We open with one question that every
 
 > **How many months are left on your wick?**
 
-The campaign is built so the answer is *shareable*. A founder types four numbers, gets a verdict (default alive or default dead), and can post a dark card with two figures on it: months left and the verdict. Nothing else leaves their browser. Every card that gets posted carries the question to the next founder.
+The campaign is built so the answer is *shareable*. A founder types four numbers, gets a verdict (default alive or default dead), and can post a card with two figures on it, months left and the verdict, with their runway drawn to scale as a candle. Nothing else leaves their browser. Every card that gets posted carries the question to the next founder.
 
 Three lines carry the whole campaign. Use them word for word:
 
-1. **How many months are left on your wick?** (the hook, on dark)
-2. **Default alive?** (the verdict, on white, orange question mark)
-3. **Measure your wick.** (the call to action, on orange)
+1. **How many months are left on your wick?** (the hook)
+2. **Default alive?** (the verdict)
+3. **Measure your wick.** (the call to action)
+
+The images use the same look as the site: paper or ink grounds, thin ruled lines with corner marks, one-colour headlines, and the runway drawn as a candle with a scale and a dimension line. Orange appears only in the flame and the "start raising" mark.
 
 ## Who it is for
 
