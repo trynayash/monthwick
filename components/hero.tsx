@@ -24,7 +24,8 @@ function Wick() {
       w
       <span className="relative inline-block">
         ı
-        <Flame className="absolute bottom-[0.62em] left-1/2 h-[0.28em] w-[0.19em] -translate-x-1/2" />
+        {/* The h1's -0.045em tracking trims the right of this box, so its centre sits left of the stem; +0.0225em puts the flame back on it. */}
+        <Flame className="absolute bottom-[0.62em] left-[calc(50%+0.0225em)] h-[0.28em] w-[0.19em] -translate-x-1/2" />
       </span>
       ck?
     </span>
