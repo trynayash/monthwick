@@ -1,14 +1,16 @@
 'use client';
-// "You're the 1,284th visitor. Thanks for stopping by." A small badge in the corner, the same number in
-// the footer, and the Buy Me a Coffee link wherever it fits. The number belongs to this browser.
+// The visitor count. A split-flap board in the footer shows how many people have visited, and a
+// visitor's very first visit gets one quiet welcome toast with their own number. The number belongs to
+// the browser (lib/visitor.ts); returning visitors are not greeted again.
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { isMilestone, ordinal, useVisitor } from '@/lib/visitor';
-import { EASE } from './ui';
+import { FlapRow } from './flap';
+import { EASE, Eyebrow, useSeen } from './ui';
 
-const HIDE_KEY = 'mw.visitor.hide';
+const fmt = (n: number) => n.toLocaleString('en-US');
 
 function Cup({ className }: { className?: string }) {
   return (
@@ -20,17 +22,8 @@ function Cup({ className }: { className?: string }) {
   );
 }
 
-function Flame({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 30" aria-hidden="true" className={cn('h-4 w-3 shrink-0 animate-flicker overflow-visible', className)}>
-      <path d="M10 0c5 7 9 11 9 18a9 9 0 1 1-18 0C1 12 6 8 10 0Z" fill="#ff4f00" />
-      <path d="M10 12c2.4 3.3 4.2 5.2 4.2 8.2a4.2 4.2 0 1 1-8.4 0c0-2.9 2.2-4.8 4.2-8.2Z" fill="#ffd27a" />
-    </svg>
-  );
-}
-
 /** A link to the Buy Me a Coffee page. Renders nothing until COFFEE_URL is set on the server. */
-export function CoffeeLink({ place, className, children = 'Buy us a coffee' }: { place: string; className?: string; children?: React.ReactNode }) {
+export function CoffeeLink({ place, className, children = 'Buy us a coffee' }: { place: string; className?: string; children?: ReactNode }) {
   const { coffee } = useVisitor();
   if (!coffee) return null;
   return (
@@ -40,68 +33,88 @@ export function CoffeeLink({ place, className, children = 'Buy us a coffee' }: {
   );
 }
 
-/** The floating badge, bottom left. Shows a moment after the page settles; closing it hides it for this visit. */
-export function VisitorBadge() {
-  const { n, returning, coffee, ready } = useVisitor();
+/** First visit only: a small card, bottom right (bottom edge on phones), gone after seven seconds. */
+export function WelcomeToast() {
+  const { n, fresh, ready } = useVisitor();
   const reduce = useReducedMotion();
-  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!ready || !n) return;
-    try { if (sessionStorage.getItem(HIDE_KEY)) return; } catch { /* storage blocked: show it */ }
-    const t = setTimeout(() => setShow(true), 1600);
-    // On a phone the badge sits over the calculator, so it tucks itself away after a few seconds.
-    const away = window.matchMedia('(max-width: 640px)').matches ? setTimeout(() => setShow(false), 11600) : undefined;
-    return () => { clearTimeout(t); clearTimeout(away); };
-  }, [ready, n]);
+    if (!ready || !fresh || !n) return;
+    const t = setTimeout(() => setOpen(true), 1200);
+    return () => clearTimeout(t);
+  }, [ready, fresh, n]);
+  // With reduced motion the life line does not run, so a timer closes the toast instead.
+  useEffect(() => {
+    if (!open || !reduce) return;
+    const t = setTimeout(() => setOpen(false), 7000);
+    return () => clearTimeout(t);
+  }, [open, reduce]);
 
-  const close = () => { setShow(false); try { sessionStorage.setItem(HIDE_KEY, '1'); } catch { /* fine */ } };
-  const big = !!n && isMilestone(n);
-
+  const digits = n ? fmt(n) : '';
   return (
     <AnimatePresence>
-      {show && n && (
-        <motion.aside
-          aria-label="Visitor number"
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+      {open && n && (
+        <motion.div
+          role="status"
+          aria-live="polite"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className={cn(
-            'fixed bottom-4 left-4 z-[70] w-[min(330px,calc(100vw-32px))] rounded-2xl bg-night p-3.5 pr-10 text-white shadow-2xl ring-1 ring-white/10',
-            big && 'ring-2 ring-accent',
-          )}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.25 } }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="group fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[75] overflow-hidden rounded-2xl bg-white text-ink shadow-[0_24px_60px_-24px_rgb(10_10_11/0.45),0_2px_6px_rgb(10_10_11/0.06)] ring-1 ring-line sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]"
         >
-          <button type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white">
+          <div className="flex items-center gap-4 p-4 pr-12">
+            <span className="shrink-0 rounded-[10px] bg-night p-[5px] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]">
+              <FlapRow text={digits} run height={digits.length > 6 ? '20px' : '26px'} label={`Visitor ${digits}`} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[14.5px] font-medium leading-snug tracking-tight">You&apos;re our {ordinal(n)} visitor.</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-mute">
+                {isMilestone(n) ? 'A round number. Worth a screenshot.' : 'Welcome to Monthwick. Thanks for stopping by.'}
+              </p>
+            </div>
+          </div>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full text-soft transition-colors hover:bg-mist hover:text-ink">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" strokeLinecap="round" /></svg>
           </button>
-          <p className="flex items-start gap-2.5 text-[13.5px] leading-snug">
-            <Flame className="mt-0.5" />
-            <span>
-              You&apos;re the <b className="tnum font-semibold text-ember">{ordinal(n)}</b> visitor.{' '}
-              <span className="text-white/65">
-                {big ? (n === 1 ? 'The very first. Screenshot it and tag @monthwick.' : 'A round number. Screenshot it and tag @monthwick.') : returning ? 'Thanks for coming back.' : 'Thanks for stopping by.'}
-              </span>
-            </span>
-          </p>
-          {coffee && (
-            <CoffeeLink place="badge" className="ml-[22px] mt-2 rounded-full bg-white/[0.08] px-2.5 py-1 text-[12.5px] text-white/85 ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.14] hover:text-white">
-              Monthwick is free. Buy us a coffee
-            </CoffeeLink>
-          )}
-        </motion.aside>
+          {!reduce && <span aria-hidden="true" onAnimationEnd={() => setOpen(false)} className="toast-life absolute inset-x-0 bottom-0 h-[2px] bg-ink/70" />}
+        </motion.div>
       )}
     </AnimatePresence>
   );
 }
 
-/** One quiet line for the footer: the visitor number and the coffee link. */
-export function VisitorLine() {
-  const { n } = useVisitor();
+/** The footer board: VISITORS over the running total, flipping into place when it scrolls into view. */
+export function VisitorCounter() {
+  const { n, total, ready } = useVisitor();
+  const [ref, seen] = useSeen<HTMLElement>('0px 0px -10% 0px');
+  if (ready && !total) return null; // no server (static preview) or nothing counted yet
+  const count = ready ? fmt(total) : '';
+  const width = Math.max(8, count.length);
+  const run = seen && ready;
+  const tile = 'clamp(30px, 8.2vw, 50px)';
+
   return (
-    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {n ? <span className="tnum">You&apos;re visitor #{n.toLocaleString('en-US')}. Thanks for visiting.</span> : null}
-      <CoffeeLink place="footer" className="text-mute underline decoration-line underline-offset-4 transition-colors hover:text-ink hover:decoration-ink" />
-    </span>
+    <section ref={ref} aria-label="Visitor count" className="mt-16 grid items-center gap-8 rounded-[28px] border border-line bg-mist p-5 sm:p-8 md:grid-cols-[auto_1fr] md:gap-12 lg:p-10">
+      <div className="isolate justify-self-center rounded-[18px] bg-[#0c0c0e] p-3 shadow-[0_14px_28px_-14px_rgb(10_10_11/0.55),inset_0_1px_0_rgb(255_255_255/0.06)] ring-1 ring-black/5 sm:p-4 md:justify-self-start">
+        <div className="flex flex-col gap-[5px]">
+          <FlapRow text="Visitors" length={width} run={run} height={tile} label="Visitors" />
+          <FlapRow text={count} length={width} run={run} height={tile} label={ready ? `${count} visitors` : 'Visitor count loading'} />
+        </div>
+      </div>
+      <div className="text-center md:text-left">
+        <Eyebrow>Visitor count</Eyebrow>
+        <p className="mt-4 text-[clamp(24px,3vw,34px)] font-semibold leading-[1.08] tracking-[-0.03em] text-balance">
+          Everyone who visits gets a number.
+        </p>
+        <p className="mt-3 text-[16px] leading-relaxed text-mute">
+          {n ? <>Yours is <b className="tnum font-medium text-ink">No. {fmt(n)}</b>. Thanks for visiting.</> : 'Thanks for visiting.'}
+        </p>
+        <CoffeeLink place="counter" className="mt-5 text-[14px] font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink">
+          Monthwick is free. Buy us a coffee
+        </CoffeeLink>
+      </div>
+    </section>
   );
 }
