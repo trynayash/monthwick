@@ -8,7 +8,7 @@ Everything needed to launch Monthwick on every channel in one week: the idea, th
 | **Growth playbook**: research, hot takes, the always-on agent, money | [`marketing/GROWTH-PLAYBOOK.md`](GROWTH-PLAYBOOK.md) |
 | Copy for every channel, ready to paste | [`marketing/posts.md`](posts.md) |
 | Paid ads: keywords, audiences, ad copy, budgets | [`marketing/ads.md`](ads.md) |
-| 27 images and 2 videos | `marketing/assets/` |
+| 29 images and 2 videos (including the Buy Me a Coffee cover and profile photo) | `marketing/assets/` |
 | The designs behind the images | `marketing/studio/cards.html` |
 
 To change an image, edit `marketing/studio/cards.html` and run `npm run marketing` (add `-- --video` to re-record the videos). The script builds the site if there is no build yet, then serves it on port 8799 with an empty database. The product screenshots inside the images are taken from the live code each time, so they never go stale.
@@ -55,7 +55,8 @@ The share step is built into the product: the **Share my wick** button under the
 | Done | Task |
 |---|---|
 | ☐ | Merge this branch to `main` so the live site has the share button and the new sections. |
-| ☐ | Connect a Turso database in Vercel (Storage → Create Database). Without it, passports, subscribers and leads are lost within minutes. |
+| ☑ | Connect a Turso database in Vercel (Storage → Create Database). Without it, passports, subscribers and leads are lost within minutes. |
+| ☑ | Set up buymeacoffee.com/monthwick and set `COFFEE_URL` in Vercel. Profile photo `assets/coffee-avatar-800.png`, cover `assets/coffee-cover-3000x750.png` (source `studio/coffee-cover.html`). |
 | ☐ | Create a mailbox or forwarding address for `hello@monthwick.cv` (shown in the footer and on the sponsor form). |
 | ☐ | Claim **@monthwick** on X, LinkedIn (company page), Instagram, Threads, Bluesky, YouTube and Product Hunt. Use `assets/logo-512.png` as the avatar and `assets/x-02-how-many-months.png` as the header. |
 | ☐ | Schedule the Product Hunt launch for 12:01 am Pacific on launch day + 2, with the five `ph-*.png` images in order. |
