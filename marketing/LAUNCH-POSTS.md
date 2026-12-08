@@ -607,6 +607,154 @@ Next two weeks: [one experiment]
 Live numbers, as always: monthwick.cv/stats
 ```
 
+## Email
+
+Two emails for launch week:
+
+1. **The launch letter**, to everyone who signed up for the weekly letter on monthwick.cv. The signup page promises "real numbers from the platform and one new tool", so the letter gives exactly that.
+2. **A personal note**, sent one at a time to founders and friends you actually know. On launch day this usually matters more than the list.
+
+Every number in these emails was run through Monthwick's own model.
+
+### 1. Launch letter (to subscribers)
+
+**How to send it:** Admin → "Export readers of the weekly letter" downloads the confirmed subscribers as a CSV. Import it into your email service (Resend, Buttondown, Mailchimp, anything) and send from there. Use the service's own unsubscribe link. When someone unsubscribes there, also remove them from Monthwick's list so they aren't imported again next week.
+
+**Subject** (pick one; all short enough to show in full on a phone)
+```
+How many months are left on your wick?
+```
+```
+Your bank balance is not your runway
+```
+```
+Monthwick is live
+```
+
+**Preview text** (the grey line after the subject)
+```
+One sum, ten seconds, and the growth rate that changes the answer.
+```
+
+**Body**
+```
+Hi [first name, or "there"],
+
+Monthwick is live. You're getting this because you signed up for the weekly letter on monthwick.cv, early. Thank you.
+
+The letter promises two things every week: real numbers from the platform and one tool worth your time. Here's the first one.
+
+
+THE SUM TO DO THIS WEEK
+
+Your bank balance is not your runway. Growth decides it.
+
+Take one startup: $200k in the bank, $36k a month going out, $11k a month coming in. Cash ÷ net burn says 8 months. Now let revenue grow:
+
+- At 5% a month, the cash runs out in month 9. Default dead.
+- At 10%, it survives with about $1,750 to spare.
+- At 12%, revenue passes spending in month 11, and the bank never drops below $31k.
+
+Same company, same bank balance, three different futures.
+
+Do yours in 10 seconds. Four numbers, no sign-up, and they stay in your browser:
+https://www.monthwick.cv/tools/alive?ref=email
+
+Then change only the growth rate until the verdict flips. That number is your real target for the quarter.
+
+
+THE TOOL: COST OF A HIRE
+
+Before you post a job, measure the person in months, not dollars.
+
+Same startup, now growing 10% a month and default alive. Add one $6k-a-month hire:
+
+- Runway on flat revenue drops from 8 months to 6.5.
+- The company flips to default dead.
+- To be alive again, growth has to rise from 10% to about 15% a month.
+
+That doesn't mean "don't hire". It means you should know the hire is a bet on 15% growth before you make it.
+
+Run it on your own numbers:
+https://www.monthwick.cv/tools/hire?ref=email
+
+
+THE NUMBERS
+
+Monthwick's traffic is public. No cookies, no third-party analytics.
+
+- Visitors so far: [from monthwick.cv/stats]
+- Tools opened: [from /stats]
+- Startup Passports published: [from /stats]
+
+Live, any time: https://www.monthwick.cv/stats
+
+
+ONE ASK
+
+We launch on Product Hunt on [date]. If Monthwick has saved you a sum, an honest comment there helps more than anything:
+[Product Hunt link]
+
+And hit reply with the tool you wish existed. I read every reply.
+
+[Your name]
+Monthwick
+
+P.S. Next week: why a seed round has to start about 142 days before you need the money, and how to work back from your own date.
+
+---
+Monthwick is a planning tool, not financial, legal or tax advice.
+You're getting this because you signed up at monthwick.cv. [Unsubscribe link]
+[Your postal address]
+```
+
+The postal address is required by US anti-spam law (CAN-SPAM) for anything sent to US readers. A registered business address or a PO box is fine.
+
+### 2. Personal note (one person at a time)
+
+Send from your own email address, in plain text, to people who know you. Change the first line for each person. Never put a list in BCC: one-to-one notes get read, and a group blast gets ignored or marked as spam.
+
+**Subject**
+```
+Built something, would love your honest take
+```
+
+**To a founder friend**
+```
+Hi [name],
+
+I just launched Monthwick, a free tool for founders. You type four numbers (cash, monthly spend, revenue, growth) and it tells you the month your money runs out, whether you're default alive, and when to start raising. 24 tools sit on the same numbers.
+
+Could you try it with your real numbers and tell me one thing that's confusing or wrong? Two minutes. Nothing leaves your browser, and there's no sign-up.
+
+https://www.monthwick.cv?ref=email
+
+If it's useful, forwarding it to one founder you know would mean a lot.
+
+Thanks,
+[Your name]
+```
+
+**To an investor, advisor or accelerator contact**
+```
+Hi [name],
+
+I've launched Monthwick, a free runway and "default alive" workbench for early-stage founders. No sign-up, and founders' numbers stay in their own browser, so it's safe to share with a portfolio.
+
+It might be a useful link for founders who need to check runway before a board meeting or a raise: https://www.monthwick.cv?ref=email
+
+If you think it's useful, would you share it with your founders? And if the maths looks off anywhere, I'd really like to know.
+
+Thanks,
+[Your name]
+```
+
+### Send order for launch week
+
+- **Product Hunt morning:** personal notes to your closest 10–20 people, with the Product Hunt link added.
+- **Same day:** the launch letter to subscribers.
+- **Following week:** the P.S. topic (the 142-day raise) as letter No. 2, built around the "when to start raising" tool: https://www.monthwick.cv/tools/timeline
+
 ## Product Hunt
 
 ### Name
