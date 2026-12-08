@@ -2,7 +2,7 @@
 import {
   store, esc, clamp, num, LOC, TO_USD, money, int, pct, mo, moS, today, addDays, addMo, fDate, fMon, calMon, monL, cap1, or,
   roundNice, sim, needG, maxBurn, verdict, bmBand, nextMoves, pulseScore, passData, passportUrl, passCard, RAISE_DAYS_DEFAULT,
-  CONFIG, SERVER, LS, toolHref, MARK
+  CONFIG, SERVER, LS, toolHref, MARK, siteBase
 } from './core.js';
 
 /* ---------- Output building blocks ---------- */
@@ -13,6 +13,13 @@ const note = t => `<p class="note">${t}</p>`;
 const head = (big, lead, cls = '') => `<div class="big ${cls}">${big}</div>${lead ? `<p class="lead">${lead}</p>` : ''}`;
 let copyN = 0;
 const copyBox = (text, label = 'Copy', title = '') => { const id = 'cp' + (++copyN); return `<div class="cbx"><div class="ch"><span>${esc(title || 'Text')}</span><button class="btn sm ghost" type="button" data-act="copy" data-id="${id}">${esc(label)}</button></div><pre id="${id}">${esc(text)}</pre></div>`; };
+/** The "Default alive" website badge: plain inline-styled HTML (no script, no tracking), offered only when the
+ * founder's own numbers pass the test. The link names the brand rather than a keyword, as badge links should. */
+export function aliveBadge(p, o) {
+  const when = today().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const label = o.s.profit === 0 ? 'Profitable' : 'Default alive';
+  return `<a href="${siteBase()}/tools/alive?ref=badge" title="${esc(label)}, checked with Monthwick's free default alive calculator" style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#0a0a0b;color:#fff;font:500 13.5px system-ui,sans-serif;text-decoration:none"><span style="width:7px;height:7px;border-radius:50%;background:#35c27f"></span>${esc(label)} · ${esc(when)} · Monthwick</a>`;
+}
 const bars = rows => `<div class="bars">${rows.map(r => `<div class="bar"><span>${r.l}</span><div class="t"><i class="${r.c || ''}" style="width:${clamp(r.w || 0, 0, 100).toFixed(1)}%"></i></div><span class="v">${r.v}</span></div>`).join('')}</div>`;
 const ticks = (id, groups) => {
   const done = store.S[id]?.done || {}; let n = 0, d = 0;
@@ -86,7 +93,9 @@ T({ id: 'alive', cat: 'money', name: 'Default alive check', short: 'Default aliv
       return blk('', h) + blk('Three ways out', kvs([kv('Grow faster', g !== null ? pct(g) + '/mo' : 'Not enough alone', `you have ${pct(p.growth)}`), kv('Or cut spend by', money(p.burn - mb) + '/mo', `to ${money(mb)}`), kv('Or raise at least', short !== null ? money(short * 1.25, true) : 'Raise and grow', 'covers the gap plus 25%')])) +
         note('Assumes spend stays flat and revenue keeps growing at your current monthly rate. Based on Paul Graham, "Default Alive or Default Dead?" (2015).');
     }
-    return blk('', h) + note('Assumes spend stays flat and revenue keeps growing at your current monthly rate. Based on Paul Graham, "Default Alive or Default Dead?" (2015).');
+    const badge = aliveBadge(p, o);
+    return blk('', h) + blk('Show it on your website', `<p class="mut small" style="margin:0 0 10px">A badge for your site or investor page. It shows this month's verdict, which you report yourself, so update it if your numbers change.</p><div class="badge-prev">${badge}</div>` + copyBox(badge, 'Copy HTML', 'HTML')) +
+      note('Assumes spend stays flat and revenue keeps growing at your current monthly rate. Based on Paul Graham, "Default Alive or Default Dead?" (2015).');
   } });
 
 T({ id: 'unit', cat: 'money', name: 'Unit economics', short: 'Unit economics', desc: 'Lifetime value, CAC ratio and payback from your price, margin and churn.', k: 'ltv cac payback arpa', f: ['mrr', 'customers', 'churn', 'cac', 'gm'],

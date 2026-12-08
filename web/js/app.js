@@ -21,13 +21,18 @@ const ICON = {
 };
 let boot = { sponsors: [], stats: null, contact: CONFIG.contactEmail };
 let route = { view: 'landing' };
+const HAS_LANDING = !!document.getElementById('site');
 const firstTool = { id: (location.pathname.match(/^\/tools\/([a-z0-9]+)\/?$/) || [])[1], title: document.title };
 let instReady = false;
 
 /* ---------- Routing ---------- */
 function parseRoute() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith('p=')) return { view: 'pass', data: h.slice(2) };
+  if (h.startsWith('p=')) {
+    // Workbench pages from the server carry no landing markup, so a passport link opens over the workbench.
+    if (!HAS_LANDING) { const m = location.pathname.match(/^\/tools\/([a-z0-9]+)\/?$/); return m && tool(m[1]) ? { view: 'tool', id: m[1], pass: h.slice(2) } : { view: 'app', pass: h.slice(2) }; }
+    return { view: 'pass', data: h.slice(2) };
+  }
   if (h === 'app') return { view: 'app' };
   if (h.startsWith('t-') && tool(h.slice(2))) return { view: 'tool', id: h.slice(2) };
   if (SERVER) {
@@ -55,12 +60,15 @@ function render(nav) {
   closeLayer();
   document.body.classList.remove('side-open');
   if (route.view === 'app' || route.view === 'tool') {
-    $('#site').hidden = true; $('#app').hidden = false; document.body.classList.add('app-mode');
+    if (HAS_LANDING) $('#site').hidden = true;
+    $('#app').hidden = false; document.body.classList.add('app-mode');
     renderApp();
     if (nav) enter($('#page'));
     if (route.view === 'tool' && (prev.view !== 'tool' || prev.id !== route.id)) track('tool_open', route.id);
     if (nav) scrollTop();
+    if (route.pass) showPassportView(route.pass);
   } else {
+    if (!HAS_LANDING) { location.replace('/' + location.search + location.hash); return; } // the landing page lives at /
     $('#app').hidden = true; $('#site').hidden = false; document.body.classList.remove('app-mode');
     document.title = 'Monthwick · The free founder workbench';
     renderLanding();
@@ -531,7 +539,7 @@ document.addEventListener('click', async e => {
   if (a && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && a.origin === location.origin) {
     const href = a.getAttribute('href') || '';
     if (SERVER && href.startsWith('/') && !href.startsWith('/go/') && !href.startsWith('/p/') && !href.startsWith('/admin')) { e.preventDefault(); go(href); }
-    if ($('#nav').classList.contains('open')) $('#nav').classList.remove('open');
+    $('#nav')?.classList.remove('open');
   }
   if (document.body.classList.contains('side-open') && !e.target.closest('.side') && !e.target.closest('[data-act="side-open"]')) document.body.classList.remove('side-open');
 });
@@ -723,7 +731,7 @@ function init() {
     refresh(!typing);
   });
   $$('[data-kbd]').forEach(k => k.textContent = isMac ? '⌘K' : 'Ctrl K');
-  $('#yr').textContent = new Date().getFullYear();
+  if ($('#yr')) $('#yr').textContent = new Date().getFullYear();
   if (SERVER) {
     $$('[data-server-only]').forEach(el => { el.hidden = false; });
     $$('a[data-app]').forEach(a => a.setAttribute('href', appHref));
@@ -731,20 +739,21 @@ function init() {
     $$('a[data-home]').forEach(a => a.setAttribute('href', homeHref));
   }
   const nav = $('#nav');
-  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  if (nav) addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
   addEventListener('hashchange', navigate);
   addEventListener('popstate', navigate);
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (route.view === 'app') drawChart(); if (route.view === 'landing') renderRuler(); }, 120); });
-  $('#letterForm').addEventListener('submit', e => { e.preventDefault(); submitLetter(e.target); });
+  $('#letterForm')?.addEventListener('submit', e => { e.preventDefault(); submitLetter(e.target); });
   document.addEventListener('submit', e => { if (e.target.id === 'fSponsor') { e.preventDefault(); submitLead(e.target, 'sponsor'); } if (e.target.id === 'fWork') { e.preventDefault(); submitLead(e.target, 'client'); } });
   render(false);
   initMotion();
   if (SERVER) initVisitor();
+  const footMail = () => { const f = $('#footMail'); if (f) f.innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`; };
   loadBoot().then(() => {
-    $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
+    footMail();
     if (route.view === 'landing' || route.view === 'pass') { renderTiers(); renderStats(); } else renderApp();
     const svc = $('#work .svc'); if (svc && boot.booking && !$('#work .bookline')) svc.insertAdjacentHTML('afterend', bookLine('work'));
   });
-  $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
+  footMail();
 }
 init();

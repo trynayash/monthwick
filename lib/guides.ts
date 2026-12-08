@@ -7,7 +7,7 @@ export interface Guide {
   kw: string; title: string; h1: string; desc: string; lead: string;
   formula?: [string, string][]; steps?: [string, string][];
   example?: { setup: string; lines: string[]; takeaway: string };
-  read?: [string, string][]; faq: [string, string][]; sources: [string, string][]; related: string[];
+  read?: [string, string][]; faq: [string, string][]; sources: [string, string][]; related: string[]; reading?: [string, string][];
 }
 export const GUIDES = G.GUIDES as unknown as Record<string, Guide>;
 export const guideFor = (id: string): Guide | undefined => GUIDES[id];
