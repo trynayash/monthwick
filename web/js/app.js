@@ -2,10 +2,10 @@
 import {
   CONFIG, SERVER, LS, store, $, $$, esc, clamp, num, money, int, pct, moS, mo, fDate, fMon, calMon, addMo, monL, today,
   sim, verdict, summary, nextMoves, healthLabel, bmBand, F, CORE, MORE, fmtIn, inputHTML, pField, readField, passData, passCard,
-  passportUrl, hashPassportUrl, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or
+  passportUrl, hashPassportUrl, siteBase, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
-import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick } from './motion.js';
+import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick, burnInfo } from './motion.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const ICON = {
@@ -35,7 +35,8 @@ function parseRoute() {
   return { view: 'landing', anchor: h && h !== 'home' ? h : null };
 }
 function go(href) {
-  if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
+  if (SERVER && (href === '/' || href.startsWith('/#') || href.startsWith('/?'))) location.href = href; // the landing page is a separate (Next.js) page
+  else if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
   else if (href.startsWith('#')) { if (location.hash === href) render(true); else location.hash = href.slice(1); }
   else location.href = href;
 }
@@ -69,6 +70,8 @@ function render(nav) {
 /* ---------- Landing ---------- */
 function renderLanding() {
   renderInstrument(true);
+  renderBurn();
+  renderBento();
   renderIndex();
   renderWindow();
   renderPassDemo();
@@ -129,6 +132,69 @@ function renderRuler() {
     return `<div class="pin ${p.c} ${row} ${edge}" style="left:${left}%;--k:${k}"><span>${beyond ? '→ ' : ''}${esc(p.t)}</span></div>`;
   }).join('');
 }
+/* The burn row: one candle per month of flat-revenue runway. motion.js puts them out as the page scrolls. */
+function renderBurn() {
+  const P = store.P, m = store.m, box = $('#months');
+  if (!box) return;
+  const burning = !m.empty && m.net > 0 && isFinite(m.flat);
+  const n = burning ? clamp(Math.ceil(m.flat), 1, 24) : 12;
+  const raiseAt = burning && m.startBy ? clamp(Math.floor(Math.max(0, m.days) / 30.4375), 0, n - 1) : -1;
+  const sig = [n, raiseAt, burning, m.empty].join();
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="mo${i === raiseAt ? ' raise' : ''}"><i class="fl"></i><i class="wx"></i>${i === raiseAt ? '<small>Start raising</small>' : i === 0 ? '<small>Today</small>' : i === n - 1 && burning ? '<small>Zero cash</small>' : ''}</div>`).join('');
+  }
+  box.classList.toggle('still', !burning);
+  burnInfo({ n, raiseAt, burning, empty: m.empty, alive: m.alive, more: burning && m.flat > 24,
+    zero: m.zeroFlat ? fMon(m.zeroFlat) : '', start: m.startBy ? (m.days > 0 ? fDate(m.startBy) : 'today') : '', growth: pct(P.growth), profit: m.s.profit ? fMon(calMon(m.s.profit)) : '' });
+}
+
+/* Bento: four tools drawn from the live numbers. */
+function renderBento() {
+  const box = $('#bento'); if (!box) return;
+  const P = store.P, m = store.m, v = verdict(P, m), pts = m.s.pts.slice(0, 25);
+  const W = 520, H = 132, line = (vals, lo, hi) => vals.map((y, i) => `${i ? 'L' : 'M'}${(i / (vals.length - 1) * W).toFixed(1)} ${(H - 6 - (clamp(y, lo, hi) - lo) / Math.max(1e-9, hi - lo) * (H - 16)).toFixed(1)}`).join(' ');
+  const cash = pts.map(p => Math.max(0, p.c)), cmax = Math.max(...cash, 1);
+  const cashD = line(cash, 0, cmax);
+  const rev = pts.map(p => p.r), top = Math.max(P.burn, ...rev, 1) * 1.08, revD = line(rev, 0, top), burnY = (H - 6 - P.burn / top * (H - 16)).toFixed(1);
+  const cross = m.s.profit != null && m.s.profit <= 24 ? m.s.profit : null;
+  const post = P.pre + P.raise, inv = post > 0 ? P.raise / post * 100 : 0, pool = clamp(P.esop, 0, 60), fnd = Math.max(0, clamp(P.own, 0, 100) * (1 - inv / 100));
+  const rest = Math.max(0, 100 - inv - pool - fnd);
+  const bmPos = m.net <= 0 ? 2 : isFinite(m.bm) ? clamp(m.bm / 4 * 100, 2, 98) : 98;
+  const card = (id, span, eyebrow, big, cls, sub, art) => `<a class="bc s${span}" href="${toolHref(id)}"><span class="eyebrow">${eyebrow}</span><b class="${cls}">${esc(big)}</b><p>${sub}</p><div class="art">${art}</div><span class="open">Open tool <span class="ar">→</span></span></a>`;
+  box.innerHTML =
+    card('runway', 7, '01 · Runway', m.empty ? '–' : m.net <= 0 ? 'Not burning' : mo(m.flat), '', m.empty ? 'Cash in the bank over the next 24 months.' : m.net <= 0 ? 'Revenue covers spend. The bank only grows.' : `Cash over the next 24 months at ${pct(P.growth)} growth. Net burn is ${money(m.net, true)} a month.`,
+      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${cashD} L${W} ${H} L0 ${H} Z"/><path class="ln" pathLength="1" d="${cashD}"/><path class="base" d="M0 ${H - 6} H${W}"/></svg>`) +
+    card('alive', 5, '02 · Default alive', v.t, v.c, m.empty ? 'Does revenue pass spend before the cash runs out?' : cross != null ? `Revenue meets spend in ${fMon(calMon(cross))}.` : 'Revenue does not reach spend inside 24 months.',
+      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="base dash" d="M0 ${burnY} H${W}"/><path class="ln ${v.c}" pathLength="1" d="${revD}"/>${cross != null ? `<circle class="dotc ${v.c}" cx="${(cross / 24 * W).toFixed(1)}" cy="${burnY}" r="5"/>` : ''}</svg><span class="lg"><i></i>Revenue<i class="d"></i>Spend</span>`) +
+    card('dilution', 5, '09 · Round planner', post > 0 ? pct(fnd) : '–', '', post > 0 ? `What founders own after raising ${money(P.raise, true)} at ${money(P.pre, true)} pre-money.` : 'Add a round to see who owns what afterwards.',
+      `<div class="ownbar"><i style="flex:${fnd.toFixed(1)}" class="f"><span>Founders</span></i><i style="flex:${inv.toFixed(1)}" class="i"><span>New</span></i><i style="flex:${pool.toFixed(1)}" class="p"><span>Pool</span></i>${rest > 0.5 ? `<i style="flex:${rest.toFixed(1)}" class="r"></i>` : ''}</div>`) +
+    card('burnmult', 7, '04 · Burn multiple', m.empty ? '–' : m.net <= 0 ? '0×' : isFinite(m.bm) ? m.bm.toFixed(1) + '×' : '∞', isFinite(m.bm) && m.bm >= 3 ? 'dead' : '', m.empty ? 'Cash burned for each unit of new yearly revenue.' : `${bmBand(m.bm)}. Cash burned for each unit of new yearly revenue. Under 2× is the bar.`,
+      `<div class="bmscale"><i>Amazing</i><i>Great</i><i>Good</i><i>Suspect</i><i>Bad</i><b style="left:${bmPos.toFixed(1)}%"></b></div>`);
+}
+
+function wickCode() {
+  const m = store.m; if (m.empty) return null;
+  return (m.net <= 0 ? 'inf' : clamp(m.flat, 0, 99.9).toFixed(1)) + '-' + (m.net <= 0 || m.alive ? 'alive' : 'dead');
+}
+function openShare() {
+  const code = wickCode();
+  if (store.sample || !code) { toast('Type your own numbers first, then share'); const el = $('#inst [data-p="cash"]'); if (el) { scrollToEl($('#inst')); setTimeout(() => { el.focus({ preventScroll: true }); el.select(); }, 500); } return; }
+  const [mth, st] = code.split('-'), url = `${siteBase()}/w/${code}`;
+  const text = mth === 'inf' ? 'We are not burning cash: revenue covers spend. How many months of wick does your startup have?' : st === 'alive' ? `My startup has ${mth} months of wick left, and we are default alive. How many months are on yours?` : `My startup has ${mth} months of wick left. Default dead, for now. Working on it. How many months are on yours?`;
+  const q = encodeURIComponent, out = 'target="_blank" rel="noopener"';
+  lastFocus = document.activeElement; lock(true);
+  $('#layer').innerHTML = `<div class="scrim" id="share" role="dialog" aria-modal="true" aria-labelledby="shareH"><div class="pal share"><div class="sh"><h2 id="shareH">Share your wick</h2><button class="x" type="button" data-act="close" aria-label="Close">${ICON.x}</button></div>
+    <img src="/og/w/${code}.png" alt="Card: ${esc(mth === 'inf' ? 'not burning cash' : mth + ' months of wick left')}, ${st === 'alive' ? 'default alive' : 'default dead'}" width="1200" height="630">
+    <p class="mut small">The link carries two things: months of runway and the verdict. No cash, revenue or name.</p>
+    <div class="cbx"><div class="ch">Post<button class="btn sm quiet" type="button" data-act="copytext" data-text="${esc(text + ' ' + url)}">Copy</button></div><pre>${esc(text)}
+${esc(url)}</pre></div>
+    <div class="share-row"><a class="btn" ${out} href="https://twitter.com/intent/tweet?text=${q(text)}&url=${q(url)}" data-track="share" data-key="x">Post on X</a><a class="btn ghost" ${out} href="https://www.linkedin.com/sharing/share-offsite/?url=${q(url)}" data-track="share" data-key="linkedin">LinkedIn</a><a class="btn ghost" ${out} href="https://wa.me/?text=${q(text + ' ' + url)}" data-track="share" data-key="whatsapp">WhatsApp</a><a class="btn ghost" href="/og/w/${code}.png" download="my-wick.png" target="_blank" data-track="share" data-key="image">Save image</a></div></div></div>`;
+  const s = $('#share'); requestAnimationFrame(() => s.classList.add('on'));
+  s.addEventListener('click', e => { if (e.target === s) closeLayer(); });
+  track('share', 'open');
+}
+
 function renderIndex() {
   const P = store.P, m = store.m, box = $('#index');
   const before = new Map($$('a', box).map(a => [a.getAttribute('href'), a.querySelector('.v')?.textContent]));
@@ -165,7 +231,7 @@ function renderPassDemo() {
   const d = passData(store.P, store.m);
   $('#passDemo').innerHTML = passCard(d);
   const pub = LS.get('pass', null);
-  $('#passLink').innerHTML = pub?.slug ? `<span>${esc(location.host)}/p/</span>${esc(pub.slug)}` : `<span>monthwick.app/p/</span>${esc(slugish(store.P.name) || 'your-startup')}`;
+  $('#passLink').innerHTML = pub?.slug ? `<span>${esc(location.host)}/p/</span>${esc(pub.slug)}` : `<span>monthwick.cv/p/</span>${esc(slugish(store.P.name) || 'your-startup')}`;
   $('#spDemoBig').textContent = store.m.net <= 0 ? 'Not burning' : moS(store.m.flat);
   $('#spDemoDate').textContent = fDate(store.m.zeroFlat);
 }
@@ -385,7 +451,7 @@ function refresh(full) {
     if (route.view === 'app') refreshOverview(); else refreshTool();
     syncInputs();
   } else {
-    renderInstrument(false); renderIndex(); renderWindow(); renderPassDemo();
+    renderInstrument(false); renderBurn(); renderBento(); renderIndex(); renderWindow(); renderPassDemo();
   }
   if ($('#sheet')) syncInputs();
 }
@@ -430,6 +496,7 @@ async function onAct(act, el, e) {
   const P = store.P, m = store.m;
   switch (act) {
     case 'palette': openPalette(); break;
+    case 'share-wick': openShare(); break;
     case 'menu': { const n = $('#nav'); n.classList.toggle('open'); el.setAttribute('aria-expanded', n.classList.contains('open')); break; }
     case 'inst-sample': store.loadSample(); track('sample'); renderInstrument(true); refresh(); toast('Sample numbers loaded'); break;
     case 'inst-clear': store.clear(); renderInstrument(true); refresh(); $('#inst [data-p="cash"]').focus(); break;
@@ -564,6 +631,7 @@ function init() {
   $$('[data-kbd]').forEach(k => k.textContent = isMac ? '⌘K' : 'Ctrl K');
   $('#yr').textContent = new Date().getFullYear();
   if (SERVER) {
+    $$('[data-server-only]').forEach(el => { el.hidden = false; });
     $$('a[data-app]').forEach(a => a.setAttribute('href', appHref));
     $$('a[data-tool]').forEach(a => a.setAttribute('href', toolHref(a.dataset.tool)));
     $$('a[data-home]').forEach(a => a.setAttribute('href', homeHref));

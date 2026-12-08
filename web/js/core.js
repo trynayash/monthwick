@@ -2,7 +2,7 @@
 export const CONFIG = {
   brand: 'Monthwick',
   siteUrl: '',                                    // set to 'https://yourdomain.com' so offline passport links point at the live site
-  contactEmail: 'partners@monthwick.example',    // shown when the site runs without the server (no API to post forms to)
+  contactEmail: 'hello@monthwick.cv',              // shown when the site runs without the server (no API to post forms to)
   tiers: [
     { id: 'tool', n: 'Tool slot', p: 149, slots: 24, per: 'one per tool', items: ['Your name, one line and a link inside one tool', 'Pick the tool your buyer already uses', 'Shown every time that tool opens'] },
     { id: 'cat', n: 'Category slot', p: 299, slots: 4, per: 'one per category', items: ['Shown on every tool in one category', 'Money, Fundraising, Customers or You', 'Listed in the sidebar of the workbench'] },
@@ -245,7 +245,7 @@ export function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.
 export function siteBase() {
   if (CONFIG.siteUrl) return CONFIG.siteUrl.replace(/\/$/, '');
   if (/^https?:$/.test(location.protocol) && SERVER) return location.origin;
-  return 'https://monthwick.example';
+  return 'https://www.monthwick.cv';
 }
 export function hashPassportUrl(d) {
   const base = CONFIG.siteUrl ? CONFIG.siteUrl.replace(/\/$/, '') + '/' : (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://monthwick.example/');

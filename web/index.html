@@ -11,7 +11,10 @@
 <meta property="og:title" content="Monthwick · The free founder workbench">
 <meta property="og:description" content="Runway, default alive, round planning and a shareable Startup Passport. 24 tools, one set of numbers, no sign-up.">
 <meta property="og:image" content="/og/default.png">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M12 11.6v6.9M7.5 18.5h9' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Crect x='10.1' y='5.1' width='3.8' height='3.8' fill='%23ff4f00' transform='rotate(45 12 7)'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
@@ -22,7 +25,7 @@
 
 <div id="site">
   <div class="progress" aria-hidden="true"></div>
-  <div class="announce"><a href="#moves">New: the workbench now ranks your next three moves <span>→</span></a></div>
+  <div class="announce"><a href="#why">New: share your wick, one card with your runway and your verdict <span>→</span></a></div>
   <header class="nav" id="nav">
     <div class="wrap">
       <a class="brand" href="#home" data-home aria-label="Monthwick home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>Monthwick</a>
@@ -81,7 +84,7 @@
             </div>
             <div class="inst-foot">
               <p id="oSay">–</p>
-              <a class="btn" href="#app" data-app data-track="cta" data-key="instrument">See all 24 tools <span class="ar">→</span></a>
+              <span class="inst-acts"><button class="btn ghost" type="button" data-act="share-wick" data-server-only hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 10V2M5 4.5 8 1.5l3 3M3 8.5v5h10v-5"/></svg>Share my wick</button><a class="btn" href="#app" data-app data-track="cta" data-key="instrument">See all 24 tools <span class="ar">→</span></a></span>
             </div>
           </div>
         </div>
@@ -101,6 +104,24 @@
       </div>
     </section>
 
+    <section class="burn" id="why" aria-labelledby="whyH">
+      <div class="wrap">
+        <div class="burn-h" data-rv>
+          <span class="eyebrow"><span class="dot"></span>Why it is called Monthwick</span>
+          <h2 id="whyH">Every startup is a candle. <span class="g">Every month is a little less wick.</span></h2>
+          <p>These are the months in the instrument above, one candle each. Scroll, and watch them go.</p>
+        </div>
+        <div class="months" id="months" aria-hidden="true"></div>
+        <div class="burn-read" id="burnRead"><b>–</b><span>–</span></div>
+        <div class="burn-facts" data-rv>
+          <div><b>142 days</b><p>The median seed round, start to close. Carta's figure, as cited by Seedforge.</p></div>
+          <div><b>+ 3 months</b><p>The cushion to keep on top, so you never negotiate with an empty bank.</p></div>
+          <div><b>1 question</b><p>Paul Graham's test: at this growth, does revenue pass spend before the cash runs out?</p></div>
+          <div class="go"><p>Monthwick does this sum for you, and names the date.</p><button class="btn acc" type="button" data-act="share-wick" data-server-only hidden>Share my wick <span class="ar">→</span></button><a class="btn ghost-d" href="#t-timeline" data-tool="timeline">When do I start raising?</a></div>
+        </div>
+      </div>
+    </section>
+
     <div class="rails">
       <section class="sec" id="tools">
         <div class="wrap">
@@ -108,6 +129,7 @@
             <div><span class="eyebrow">01 · The workbench</span><h2>One set of numbers. <span class="g">Twenty-four tools that read it.</span></h2></div>
             <p>Type your cash, spend and revenue once. Every tool recalculates from the same profile, so your runway, your round plan and your investor update never disagree.</p>
           </div>
+          <div class="bento" id="bento" data-rv></div>
           <div class="index-hint" data-r><span class="live"><i></i>Live</span>Change a number in the instrument above and every tool below updates.</div>
           <div class="index" id="index" data-rv></div>
         </div>
@@ -137,11 +159,11 @@
           <div class="pstage" id="pstage" data-r data-px>
             <div class="chip chip-x" aria-hidden="true"><div class="chip-in">
               <div class="cx-h"><span class="av">A</span><div><b>Asha</b><small>Founder, Counterly</small></div><span class="t">now</span></div>
-              <div class="cx-card"><div class="og"><span>Counterly</span><i>Default alive</i></div><small>monthwick.app/p/counterly</small></div>
+              <div class="cx-card"><div class="og"><span>Counterly</span><i>Default alive</i></div><small>monthwick.cv/p/counterly</small></div>
             </div></div>
             <div class="chip chip-wa" aria-hidden="true"><div class="chip-in">
               <div class="bub">Can you send your latest numbers?</div>
-              <div class="bub me">monthwick.app/p/counterly<small>10:42</small></div>
+              <div class="bub me">monthwick.cv/p/counterly<small>10:42</small></div>
             </div></div>
             <div class="chip chip-ok" aria-hidden="true"><div class="chip-in"><i></i>Link copied</div></div>
             <div class="tilt" id="ptilt"><div id="passDemo"></div><i class="sheen" aria-hidden="true"></i></div>
@@ -150,7 +172,7 @@
             <span class="eyebrow">03 · Startup Passport</span>
             <h2 style="margin-top:22px">One link instead of <span class="g">thirty retellings.</span></h2>
             <p>Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows only the numbers you choose.</p>
-            <div class="shortlink"><code id="passLink"><span>monthwick.app/p/</span>your-startup</code><button type="button" data-tool="passport">Make mine</button></div>
+            <div class="shortlink"><code id="passLink"><span>monthwick.cv/p/</span>your-startup</code><button type="button" data-tool="passport">Make mine</button></div>
             <div class="steps">
               <div><span class="n">01</span><div><b>Preview card on X, LinkedIn and WhatsApp</b><p>Your name, your verdict and your numbers, drawn as an image when the link is shared.</p></div></div>
               <div><span class="n">02</span><div><b>You choose what shows</b><p>Hide revenue, show runway. Every number is a switch.</p></div></div>

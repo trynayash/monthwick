@@ -1,7 +1,7 @@
 // Monthwick web server: the site, the public API, short passport links, preview images and the admin API.
 // Run: npm start   (reads .env if present; see .env.example)
 import { existsSync, readFileSync } from 'node:fs';
-if (existsSync('.env')) { for (const line of readFileSync('.env', 'utf8').split('\n')) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2'); } }
+if (existsSync(/*turbopackIgnore: true*/ '.env')) { for (const line of readFileSync(/*turbopackIgnore: true*/ '.env', 'utf8').split('\n')) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2'); } }
 
 const { Hono } = await import('hono');
 const { serve } = await import('@hono/node-server');
@@ -11,6 +11,7 @@ const { secureHeaders } = await import('hono/secure-headers');
 const { compress } = await import('hono/compress');
 const { bodyLimit } = await import('hono/body-limit');
 const { timingSafeEqual, createHash } = await import('node:crypto');
+const { resolve } = await import('node:path');
 const db = await import('./db.js');
 const mail = await import('./mail.js');
 const og = await import('./og.js');
@@ -34,7 +35,7 @@ app.use('*', secureHeaders({
   referrerPolicy: 'strict-origin-when-cross-origin',
   crossOriginEmbedderPolicy: false
 }));
-if (!env.VERCEL) app.use('*', compress()); // Vercel compresses at its edge
+if (!env.VERCEL && !env.MW_EMBEDDED) app.use('*', compress()); // Vercel and Next.js compress responses themselves
 app.use('/api/*', bodyLimit({ maxSize: 64 * 1024, onError: c => c.json({ error: 'That request is too large.' }, 413) }));
 app.use('/admin/api/*', bodyLimit({ maxSize: 2 * 1024 * 1024, onError: c => c.json({ error: 'That file is too large (2 MB max).' }, 413) }));
 app.onError((e, c) => {
@@ -75,6 +76,16 @@ app.get('/p/:slug', async c => {
   c.header('Cache-Control', 'no-store');
   return c.html(R.passportPage(p));
 });
+// A shared wick: /w/9.8-alive. Stateless, so it works with no database.
+app.get('/w/:code', async c => {
+  const w = R.parseWick(c.req.param('code'));
+  if (!w) return c.html(R.noticePage('That link is not a wick', 'It may have been cut short when it was pasted.', { status: 'err', cta: ['/', 'Measure your own'] }), 404);
+  await db.track('wick_view');
+  return c.html(R.wickPage(w), 200, { 'Cache-Control': 'public, max-age=3600' });
+});
+// Short, sayable addresses used in posts, emails and ads.
+for (const [from, to] of [['/sponsor', '/#sponsor'], ['/sponsors', '/#sponsor'], ['/work', '/#work'], ['/letter', '/#letter'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
+app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
 app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 app.get('/robots.txt', c => c.text(R.robots()));
 
@@ -88,6 +99,9 @@ function cachedPng(key, make) {
 }
 const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${maxAge}` });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
+app.get('/icon.png', c => pngRes(c, cachedPng('icon', () => og.iconPng(512)), 604800));
+app.get('/favicon.ico', c => c.redirect('/icon.png', 302));
+app.get('/og/w/:file', c => { const w = R.parseWick(c.req.param('file').replace(/\.png$/, '')); if (!w) return c.notFound(); return pngRes(c, cachedPng('w:' + w.code, () => og.wickPng(w.months, w.state)), 604800); });
 app.get('/og/tool/:file', c => { const t = tool(c.req.param('file').replace(/\.png$/, '')); if (!t) return c.notFound(); return pngRes(c, cachedPng('tool:' + t.id, () => og.toolPng(t, CATS[t.cat]))); });
 app.get('/og/p/:file', async c => {
   const p = await db.getPassport(c.req.param('file').replace(/\.png$/, ''));
@@ -198,13 +212,13 @@ app.use('/admin/api/*', async (c, next) => {
   c.header('Cache-Control', 'no-store');
   await next();
 });
-const ADMIN_HTML = new URL('../web/admin/index.html', import.meta.url);
+const ADMIN_HTML = resolve(/*turbopackIgnore: true*/ 'web/admin/index.html');
 app.get('/admin', c => c.html(readFileSync(ADMIN_HTML, 'utf8')));
 app.use('/admin/*', serveStatic({ root: './web' }));
 
 const A = new Hono();
 const HOSTED = !!env.VERCEL; // serverless: agent runs are started from a computer, not from the admin
-A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail.mailConfigured(), agent: existsSync(env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, storage: db.STORAGE }));
+A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail.mailConfigured(), agent: existsSync(/*turbopackIgnore: true*/ env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, storage: db.STORAGE }));
 A.get('/leads', async c => c.json(await db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
 A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); await db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
 A.get('/passports', async c => c.json(await db.listPassports(100)));
@@ -284,7 +298,7 @@ A.delete('/sponsors/:id', async c => c.json({ ok: await db.deleteSponsor(Number(
 
 A.get('/agent/tasks', async c => {
   const { TASKS } = await import('../agent/run.js');
-  return c.json({ ready: !HOSTED && existsSync(env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, tasks: Object.entries(TASKS).map(([id, t]) => ({ id, title: t.title, description: t.description })) });
+  return c.json({ ready: !HOSTED && existsSync(/*turbopackIgnore: true*/ env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, tasks: Object.entries(TASKS).map(([id, t]) => ({ id, title: t.title, description: t.description })) });
 });
 A.post('/agent/run', async c => {
   if (HOSTED) throw new Bad('On Vercel, start agent runs from your computer: npm run agent -- run content. A run can take up to 30 minutes, longer than Vercel keeps a request open. Drafts still land in this queue.');
@@ -303,8 +317,7 @@ app.notFound(c => c.req.path.startsWith('/api/') ? c.json({ error: 'Not found' }
 
 export default app;
 const { fileURLToPath } = await import('node:url');
-const { resolve } = await import('node:path');
-if (!env.VERCEL && process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (!env.VERCEL && !env.MW_EMBEDDED && process.argv[1] && fileURLToPath(import.meta.url) === resolve(/*turbopackIgnore: true*/ process.argv[1])) {
   serve({ fetch: app.fetch, port: PORT }, info => {
     console.log(`Monthwick running at http://localhost:${info.port}`);
     if (!ADMIN_TOKEN) console.log('Admin is off. Set ADMIN_TOKEN in .env to use /admin.');
