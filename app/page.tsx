@@ -8,6 +8,8 @@ import { Story } from '@/components/story';
 import { Rule, Toaster } from '@/components/ui';
 import { WelcomeToast } from '@/components/visitor';
 import { FAQ } from '@/lib/faq';
+import { ORG } from '@/lib/guides';
+import { TOOLS } from '@/lib/tools';
 
 // The page is static; rebuilt hourly so the dates in the sample are never stale.
 export const revalidate = 3600;
@@ -19,9 +21,9 @@ const DESCRIPTION = 'A free workbench for founders: 24 tools on one set of numbe
 const STRUCTURED = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Monthwick', url: SITE, logo: `${SITE}/icon.png`, email: 'hello@monthwick.cv' },
-    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Monthwick', description: DESCRIPTION, publisher: { '@id': `${SITE}/#org` } },
-    { '@type': 'WebApplication', name: 'Monthwick', url: SITE, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', description: DESCRIPTION, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': `${SITE}/#org` } },
+    ORG,
+    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name: 'Monthwick', alternateName: 'monthwick.cv', description: DESCRIPTION, inLanguage: 'en', publisher: { '@id': `${SITE}/#org` } },
+    { '@type': 'WebApplication', '@id': `${SITE}/#app`, name: 'Monthwick', url: `${SITE}/`, applicationCategory: 'BusinessApplication', applicationSubCategory: 'Startup finance and fundraising calculators', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, description: DESCRIPTION, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, featureList: TOOLS.map(t => t.name), publisher: { '@id': `${SITE}/#org` } },
     { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ],
 };

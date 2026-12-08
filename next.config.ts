@@ -23,7 +23,8 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/', headers: security },
-      { source: '/(sponsors|work)', headers: security },
+      { source: '/(sponsors|work|tools|methodology|about)', headers: security },
+      { source: '/compare/:path*', headers: security },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/(css|js|admin)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
     ];
