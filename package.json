@@ -12,6 +12,7 @@
     "start": "node server/index.js",
     "agent:setup": "node agent/setup.js",
     "agent": "node agent/cli.js",
+    "marketing": "node scripts/marketing.js",
     "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
