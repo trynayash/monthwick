@@ -74,7 +74,7 @@ export function Closing() {
   }
 
   return (
-    <motion.section ref={ref} id="letter" style={reduce ? undefined : ({ '--inset': inset, '--radius': radius } as unknown as React.CSSProperties)} className="relative overflow-hidden bg-ink text-paper sm:mx-[calc(var(--inset,0)*1px)] sm:rounded-[calc(var(--radius,0)*1px)]">
+    <motion.section ref={ref} id="letter" style={reduce ? undefined : ({ '--inset': inset, '--radius': radius } as unknown as React.CSSProperties)} className="relative overflow-hidden bg-night text-[#fbfaf7] sm:mx-[calc(var(--inset,0)*1px)] sm:rounded-[calc(var(--radius,0)*1px)]">
       <div className="wrap py-24 sm:py-36">
         <div className="flex items-end gap-3">
           <Flame className="h-9 w-6" />
@@ -89,7 +89,7 @@ export function Closing() {
         <Reveal delay={0.15} className="mt-20 grid gap-6 border-t border-white/15 pt-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h3 className="text-[20px] font-medium tracking-[-0.015em]">The weekly letter</h3>
-            <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-paper' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>
+            <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-[#fbfaf7]' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>
           </div>
           <form onSubmit={onSubmit} noValidate className="flex items-center gap-2 border-b border-white/30 pb-2 transition-colors focus-within:border-white">
             <label htmlFor="letter-email" className="sr-only">Email address</label>
