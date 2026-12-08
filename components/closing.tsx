@@ -10,7 +10,7 @@ import { VisitorCounter } from './visitor';
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="py-24 sm:py-32">
+    <section id="faq" className="py-16 sm:py-32">
       <div className="wrap grid items-start gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
         <div className="lg:sticky lg:top-28">
           <Reveal><Label>Questions</Label></Reveal>

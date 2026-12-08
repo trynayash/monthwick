@@ -17,7 +17,7 @@ export function Try() {
   const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
   const y = useTransform(scrollYProgress, [0, 1], [60, 0]);
   return (
-    <section id="try" className="py-24 sm:py-32">
+    <section id="try" className="py-16 sm:py-32">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div>
@@ -104,7 +104,7 @@ export function How() {
     { fig: <FigMoves />, title: 'Three moves, ranked', body: first ? `Today’s first move: ${first.title.toLowerCase()}. Each move opens the tool that fixes it.` : 'Each move opens the tool that fixes it, with your numbers filled in.' },
   ];
   return (
-    <section id="how" className="py-24 sm:py-32">
+    <section id="how" className="py-16 sm:py-32">
       <div className="wrap">
         <Reveal><Label>How it works</Label></Reveal>
         <Heading className="mt-5 max-w-[16ch]">Numbers are not a plan. Moves are.</Heading>
@@ -131,7 +131,7 @@ export function Tools() {
   const m = useMemo(() => metrics(profile, side), [profile, side]);
   const reduce = useReducedMotion();
   return (
-    <section id="tools" className="py-24 sm:py-32">
+    <section id="tools" className="py-16 sm:py-32">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div>
@@ -162,7 +162,7 @@ export function Tools() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true, margin: '0px 0px -8% 0px' }}
                         transition={{ duration: 0.6, delay: ci * 0.06 + i * 0.045, ease: EASE }}
-                        className="border-b border-line"
+                        className={cn('border-b border-line', i >= 3 && 'max-sm:hidden')}
                       >
                         <a href={toolHref(t.id)} title={t.desc} className="group/row flex items-center gap-3 py-3 text-[14.5px] transition-colors hover:text-ink">
                           <span className="w-5 font-mono text-[10.5px] text-soft">{t.n}</span>
@@ -181,6 +181,8 @@ export function Tools() {
           })}
         </div>
 
+        <a href="/tools" className="mt-6 inline-flex items-center gap-2 py-2 text-[15px] font-medium text-ink underline decoration-rule underline-offset-4 sm:hidden">See all 24 tools <Arrow /></a>
+
         <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button href="/app" onClick={() => track('cta', 'tools')}>Open the workbench <Arrow /></Button>
           <span className="text-[14px] text-soft">Built on published work: Paul Graham, David Sacks, Christoph Janz, Y Combinator’s post-money SAFE.</span>
@@ -198,7 +200,7 @@ const OFFERS = [
 
 export function Companies() {
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-16 sm:py-32">
       <div className="wrap">
         <Reveal><Label>For companies</Label></Reveal>
         <ul className="mt-10 border-t border-ink">
