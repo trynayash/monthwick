@@ -109,6 +109,15 @@ const COLUMNS: [string, [string, string][]][] = [
   ['Contact', [['hello@monthwick.cv', 'mailto:hello@monthwick.cv']]],
 ];
 
+// Launch-directory badges, all shown at one height (h-9) so the row reads as one set.
+const BADGES: [href: string, src: string, alt: string, rel: string][] = [
+  ['https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light', 'https://statics.startupbase.io/site/badges/launched-on-sb.svg', 'Launched on StartupBase', 'noopener noreferrer'],
+  ['https://greateststartups.com/products/monthwick', 'https://greateststartups.com/api/badge/monthwick', 'Launched on GreatestStartups', 'noopener'],
+  ['https://startupfa.me/s/monthwick?utm_source=www.monthwick.cv', 'https://startupfa.me/badge?t=classic&theme=default', 'Monthwick - Featured on Startup Fame', 'noopener'],
+  ['https://another.directory/tools/monthwick', 'https://another.directory/badges/listed-light.svg', 'Listed on Another Directory', 'noopener'],
+  ['https://neeed.directory/products/monthwick?utm_source=monthwick', 'https://neeed.directory/badges/neeed-badge-light.svg', 'Featured on neeed.directory', 'noopener'],
+];
+
 export function Footer() {
   return (
     <footer className="pt-20">
@@ -117,22 +126,12 @@ export function Footer() {
           <div>
             <a href="/" className="flex w-fit items-center gap-2 text-[15px] font-medium tracking-tight"><Mark />Monthwick</a>
             <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-mute">The free workbench for founders, built around the decisions that keep a company alive.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer">
-                <img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height={55} className="h-[55px] w-auto" />
-              </a>
-              <a href="https://greateststartups.com/products/monthwick" target="_blank" rel="noopener">
-                <img src="https://greateststartups.com/api/badge/monthwick" alt="Launched on GreatestStartups" height={48} className="h-12 w-auto" />
-              </a>
-              <a href="https://startupfa.me/s/monthwick?utm_source=www.monthwick.cv" target="_blank" rel="noopener">
-                <img src="https://startupfa.me/badge?t=classic&theme=default" alt="Monthwick - Featured on Startup Fame" width={171} height={54} />
-              </a>
-              <a href="https://another.directory/tools/monthwick" target="_blank" rel="noopener" title="Listed on Another Directory">
-                <img src="https://another.directory/badges/listed-light.svg" alt="Listed on Another Directory" width={214} height={48} className="h-12 w-auto" />
-              </a>
-              <a href="https://neeed.directory/products/monthwick?utm_source=monthwick" target="_blank" rel="noopener">
-                <img src="https://neeed.directory/badges/neeed-badge-light.svg" alt="Featured on neeed.directory" width={139} height={20} />
-              </a>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              {BADGES.map(([href, src, alt, rel]) => (
+                <a key={alt} href={href} target="_blank" rel={rel} title={alt} className="rounded-md opacity-90 transition-opacity hover:opacity-100">
+                  <img src={src} alt={alt} className="block h-9 w-auto" />
+                </a>
+              ))}
             </div>
           </div>
           {COLUMNS.map(([title, links]) => (
