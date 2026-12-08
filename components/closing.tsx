@@ -126,13 +126,6 @@ export function Footer() {
           <div>
             <a href="/" className="flex w-fit items-center gap-2 text-[15px] font-medium tracking-tight"><Mark />Monthwick</a>
             <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-mute">The free workbench for founders, built around the decisions that keep a company alive.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              {BADGES.map(([href, src, alt, rel]) => (
-                <a key={alt} href={href} target="_blank" rel={rel} title={alt} className="rounded-md opacity-90 transition-opacity hover:opacity-100">
-                  <img src={src} alt={alt} className="block h-9 w-auto" />
-                </a>
-              ))}
-            </div>
           </div>
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>
@@ -142,6 +135,19 @@ export function Footer() {
               </ul>
             </nav>
           ))}
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:gap-8">
+          <h4 className="shrink-0 text-[13px] text-soft">Featured on</h4>
+          <ul className="flex flex-wrap items-center gap-2.5">
+            {BADGES.map(([href, src, alt, rel]) => (
+              <li key={alt}>
+                <a href={href} target="_blank" rel={rel} title={alt} className="block rounded-md opacity-90 transition-opacity hover:opacity-100">
+                  <img src={src} alt={alt} className="block h-9 w-auto" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <VisitorCounter />
