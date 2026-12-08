@@ -27,7 +27,7 @@ function Field({ field, profile }: { field: (typeof FIELDS)[number]; profile: Pr
   const max = field.max * scale;
   const fill = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div className="flex flex-1 flex-col justify-center border-b border-line px-5 py-4 last:border-b-0 sm:px-6">
+    <div className="flex flex-1 flex-col justify-center border-b border-line px-5 py-4 transition-[background-color,box-shadow] duration-200 last:border-b-0 focus-within:bg-paper focus-within:shadow-[inset_2px_0_0_var(--color-ink)] sm:px-6">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="whitespace-nowrap text-[13px] font-medium text-ink">{field.label}</label>
         <span id={`${id}-hint`} className="hidden whitespace-nowrap text-xs text-soft sm:block">{field.hint}</span>
