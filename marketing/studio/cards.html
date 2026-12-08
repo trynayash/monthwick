@@ -4,344 +4,446 @@
 <meta charset="utf-8">
 <title>Monthwick launch creatives</title>
 <!-- Every launch image is one <section class="cv"> below. `npm run marketing` screenshots each one at its exact pixel size.
-     Open this file in a browser to preview them all. Sizes inside a card are in cqw, so a layout scales with its card. -->
+     Open this file in a browser to preview them all. Sizes inside a card are in cqw, so a layout scales with its card.
+     Same look as the site: paper or ink ground, hairline rails with registration marks, one-colour headlines, and the
+     runway drawn as a candle the way an engineer draws a part. Orange is kept for the flame and "start raising". -->
 <style>
 @font-face { font-family: 'Geist'; src: url('../../web/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
 @font-face { font-family: 'Geist Mono'; src: url('../../web/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; }
-:root { --ink: #0a0a0b; --mut: #66686f; --mut2: #9a9ca3; --line: #e7e7ea; --alu: #f7f7f8; --night: #141517; --acc: #ff4f00; --alive: #0b7a4b; --dead: #d42e1c; }
+:root { --paper: #fbfaf7; --card: #fff; --ink: #121212; --line: #e4e0d8; --rule: #d6d1c6; --mute: #5f5d58; --soft: #8f8c85; --acc: #ff4f00; --alive: #0b7a4b; --dead: #c8301e; }
 * { box-sizing: border-box; margin: 0; }
-body { background: #2a2b30; padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; font-family: 'Geist', sans-serif; -webkit-font-smoothing: antialiased; }
-.cv { position: relative; flex: none; overflow: hidden; container-type: size; width: var(--w); height: var(--h); background: #fff; color: var(--ink); }
-.cv.l { --w: 1600px; --h: 900px; } .cv.p { --w: 1080px; --h: 1350px; } .cv.s { --w: 1080px; --h: 1920px; } .cv.q { --w: 1080px; --h: 1080px; } .cv.ph { --w: 1270px; --h: 760px; }
-.cv > .in { position: absolute; inset: 0; padding: 6cqw; display: flex; flex-direction: column; }
-.light { background: #fff radial-gradient(circle, #dfe0e4 .09cqw, transparent .11cqw) 0 0 / 1.5cqw 1.5cqw; }
-.dark { background: var(--night) radial-gradient(circle, #2a2b30 .09cqw, transparent .11cqw) 0 0 / 1.5cqw 1.5cqw; color: #fff; }
-.dark::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60cqw 46cqw at var(--gx, 70%) var(--gy, 55%), rgba(255,79,0,.2), transparent 70%); }
-.orange { background: var(--acc); color: #fff; }
+body { background: #3a3a38; padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; font-family: 'Geist', sans-serif; -webkit-font-smoothing: antialiased; }
 
-.brand { display: flex; align-items: center; gap: 1cqw; font-weight: 600; font-size: 2.3cqw; letter-spacing: -.03em; }
-.brand svg { width: 2.9cqw; height: 2.9cqw; }
-.brand .url { margin-left: auto; font: 500 1.45cqw 'Geist Mono'; letter-spacing: .04em; color: var(--mut); }
-.dark .brand .url { color: #8c8e95; } .orange .brand .url { color: rgba(255,255,255,.8); }
-.p .brand, .s .brand, .q .brand { font-size: 3.6cqw; gap: 1.5cqw; } .p .brand svg, .s .brand svg, .q .brand svg { width: 4.6cqw; height: 4.6cqw; } .p .brand .url, .s .brand .url, .q .brand .url { font-size: 2.2cqw; }
-.eb { display: flex; align-items: center; gap: .9cqw; font: 500 1.35cqw 'Geist Mono'; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); }
-.eb::before { content: ''; width: .75cqw; height: .75cqw; background: var(--acc); }
-.dark .eb { color: #8c8e95; } .orange .eb { color: rgba(255,255,255,.85); } .orange .eb::before { background: #fff; }
-.p .eb, .s .eb, .q .eb { font-size: 2.2cqw; gap: 1.4cqw; } .p .eb::before, .s .eb::before, .q .eb::before { width: 1.2cqw; height: 1.2cqw; }
-h1 { font-weight: 600; letter-spacing: -.06em; line-height: .9; font-size: 11cqw; }
-h1 em, h2 em { font-style: normal; color: var(--acc); } .orange h1 em { color: var(--ink); }
-h2 { font-weight: 550; letter-spacing: -.05em; line-height: .98; font-size: 6.4cqw; }
-.g { color: var(--mut2); } .dark .g { color: #6f717a; } .orange .g { color: rgba(255,255,255,.62); }
-.sub { font-size: 2.2cqw; line-height: 1.3; letter-spacing: -.02em; color: var(--mut); max-width: 30em; }
-.dark .sub { color: #a4a6ad; } .orange .sub { color: rgba(255,255,255,.88); }
-.p .sub, .s .sub, .q .sub { font-size: 3.7cqw; }
-.mono { font-family: 'Geist Mono'; }
-.pill { display: inline-flex; align-items: center; gap: .9cqw; padding: .9cqw 1.6cqw; border-radius: 99cqw; font: 500 1.5cqw 'Geist Mono'; letter-spacing: .05em; text-transform: uppercase; }
-.pill::before { content: ''; width: .8cqw; height: .8cqw; border-radius: 50%; background: currentColor; }
-.pill.alive { color: var(--alive); background: #e8f5ee; box-shadow: inset 0 0 0 .12cqw #c7e6d5; } .pill.dead { color: var(--dead); background: #fdeeec; box-shadow: inset 0 0 0 .12cqw #f5cbc5; }
-.dark .pill.alive { color: #6ee7a8; background: none; box-shadow: inset 0 0 0 .14cqw rgba(110,231,168,.45); } .dark .pill.dead { color: #ff8a7a; background: none; box-shadow: inset 0 0 0 .14cqw rgba(255,138,122,.45); }
-.p .pill, .s .pill, .q .pill { font-size: 2.5cqw; padding: 1.5cqw 2.6cqw; gap: 1.4cqw; } .p .pill::before, .s .pill::before, .q .pill::before { width: 1.3cqw; height: 1.3cqw; }
-.btn { display: inline-flex; align-items: center; gap: 1cqw; padding: 1.5cqw 2.4cqw; border-radius: 1.1cqw; background: var(--ink); color: #fff; font-weight: 500; font-size: 2cqw; letter-spacing: -.01em; }
-.dark .btn { background: var(--acc); } .orange .btn { background: #fff; color: var(--ink); }
-.p .btn, .s .btn, .q .btn { font-size: 3.4cqw; padding: 2.6cqw 4cqw; border-radius: 1.8cqw; }
-.foot { margin-top: auto; display: flex; align-items: center; gap: 2cqw; }
-.foot .tags { margin-left: auto; font: 500 1.35cqw 'Geist Mono'; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
-.dark .foot .tags { color: #8c8e95; } .orange .foot .tags { color: rgba(255,255,255,.85); }
-.p .foot .tags, .s .foot .tags, .q .foot .tags { font-size: 2.1cqw; }
-.pg { position: absolute; right: 6cqw; top: 6.6cqw; font: 500 2.2cqw 'Geist Mono'; color: var(--mut2); letter-spacing: .05em; }
-.dark .pg { color: #6f717a; }
-.swipe { margin-left: auto; font: 500 2.3cqw 'Geist Mono'; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
-.dark .swipe { color: #8c8e95; }
+/* ---------- Card and frame ---------- */
+.cv { position: relative; flex: none; overflow: hidden; container-type: size; width: var(--w); height: var(--h); background: var(--paper); color: var(--ink); --fg: var(--ink); --cf: #fff; --hair: max(1px, .1cqw); }
+.cv.l { --w: 1600px; --h: 900px; --m: 3.5cqw; --g: 3cqw; --hh: 6.6cqw; --fh: 7cqw; --t: 1.45cqw; }
+.cv.ph { --w: 1270px; --h: 760px; --m: 3.6cqw; --g: 3.2cqw; --hh: 7.4cqw; --fh: 7.8cqw; --t: 1.65cqw; }
+.cv.p, .cv.q { --m: 4.6cqw; --g: 4.6cqw; --hh: 10.5cqw; --fh: 11cqw; --t: 2.45cqw; }
+.cv.p { --w: 1080px; --h: 1350px; } .cv.q { --w: 1080px; --h: 1080px; }
+.cv.s { --w: 1080px; --h: 1920px; --m: 4.6cqw; --g: 5cqw; --hh: 23cqw; --fh: 31cqw; --t: 2.6cqw; }
+.night { background: var(--ink); color: var(--paper); --fg: var(--paper); --cf: var(--ink); --line: #2c2c2a; --rule: #43423f; --mute: #b3b0a8; --soft: #807d76; }
+.cv::before { content: ''; position: absolute; inset: 0 var(--m); border-inline: var(--hair) solid var(--line); pointer-events: none; }
+.in { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.hd, .ft { position: relative; flex: none; display: flex; align-items: center; gap: 1.4cqw; padding: 0 calc(var(--m) + var(--g)); font-size: var(--t); }
+.hd { height: var(--hh); border-bottom: var(--hair) solid var(--line); }
+.ft { height: var(--fh); border-top: var(--hair) solid var(--line); }
+.s .hd { align-items: flex-end; padding-bottom: 4cqw; } .s .ft { align-items: flex-start; padding-top: 5cqw; }
+.hd::before, .hd::after, .ft::before, .ft::after { content: ''; position: absolute; width: calc(var(--t) * 1.1); aspect-ratio: 1; opacity: .6;
+  background: linear-gradient(var(--fg), var(--fg)) center / 100% var(--hair) no-repeat, linear-gradient(var(--fg), var(--fg)) center / var(--hair) 100% no-repeat; }
+.hd::before { left: var(--m); bottom: 0; translate: -50% 50%; } .hd::after { right: var(--m); bottom: 0; translate: 50% 50%; }
+.ft::before { left: var(--m); top: 0; translate: -50% -50%; } .ft::after { right: var(--m); top: 0; translate: 50% -50%; }
+.bd { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: var(--g) calc(var(--m) + var(--g)); }
+.bd.bleed { padding-bottom: 0; }
 
-/* Dot candle */
-.candle { --m: 12; --u: 1.25cqw; --cw: 10cqw; position: absolute; display: flex; flex-direction: column; align-items: center; }
-.candle .fl { width: calc(var(--cw) * .3); height: calc(var(--cw) * .5); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 72%, #ffe9d8 0 15%, #ff9a52 40%, #ff4f00 72%); box-shadow: 0 0 calc(var(--cw) * .5) calc(var(--cw) * .1) rgba(255,79,0,.4), 0 0 calc(var(--cw) * 1.6) calc(var(--cw) * .5) rgba(255,79,0,.16); }
-.candle .wk { width: calc(var(--cw) * .025); min-width: 2px; height: calc(var(--cw) * .09); background: #55575e; }
-.candle .wx { width: var(--cw); height: calc(var(--m) * var(--u)); background: radial-gradient(circle, var(--ink) calc(var(--cw) * .022), transparent calc(var(--cw) * .026)) 0 0 / calc(var(--cw) * .074) calc(var(--cw) * .074); border-radius: calc(var(--cw) * .04) calc(var(--cw) * .04) 0 0; }
-.dark .candle .wx, .orange .candle .wx { background-image: radial-gradient(circle, #f3f3f5 calc(var(--cw) * .022), transparent calc(var(--cw) * .026)); }
-.orange .candle .fl { background: radial-gradient(circle at 50% 72%, #fff 0 20%, #ffe2cc 50%, #fff 72%); box-shadow: 0 0 calc(var(--cw) * .6) calc(var(--cw) * .1) rgba(255,255,255,.5); }
-.candle.out .fl { visibility: hidden; }
-.rule { position: absolute; display: flex; flex-direction: column-reverse; justify-content: space-between; font: 500 1.15cqw 'Geist Mono'; color: var(--mut2); text-align: right; }
-.rule span { display: flex; align-items: center; gap: .7cqw; justify-content: flex-end; height: 0; }
-.rule span::after { content: ''; width: 1.1cqw; height: .12cqw; background: currentColor; }
+/* ---------- Type ---------- */
+.lb { display: flex; align-items: center; gap: 1.1em; font-weight: 500; letter-spacing: -.01em; }
+.lb::before { content: ''; width: 1.6em; height: var(--hair); background: currentColor; }
+.end { margin-left: auto; font: 500 .9em 'Geist Mono'; letter-spacing: .02em; color: var(--soft); }
+h1 { font-weight: 500; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+h2 { font-weight: 500; letter-spacing: -.036em; line-height: 1.04; text-wrap: balance; }
+.sub { color: var(--mute); line-height: 1.38; letter-spacing: -.012em; text-wrap: pretty; }
+.sub b { color: var(--fg); font-weight: 500; }
+.mono { font-family: 'Geist Mono'; font-weight: 500; }
+.soft { color: var(--soft); } .mute { color: var(--mute); }
+.fig { font-weight: 500; letter-spacing: -.06em; line-height: .82; font-variant-numeric: tabular-nums; }
+.src { font: 500 .82em 'Geist Mono'; letter-spacing: .01em; color: var(--soft); }
+.cap { display: flex; gap: 1.2em; align-items: baseline; border-top: var(--hair) solid var(--line); padding-top: .9em; color: var(--mute); font-size: .85em; line-height: 1.4; }
+.cap span:first-child { flex: none; font: 500 .82em 'Geist Mono'; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
 
-/* Month row */
-.row { display: flex; align-items: flex-end; gap: 1cqw; }
-.row i { flex: 1; display: flex; flex-direction: column; align-items: center; }
-.row i::before { content: ''; width: 34%; aspect-ratio: 2 / 3; margin-bottom: .7cqw; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 72%, #ffe9d8 0 15%, #ff9a52 40%, #ff4f00 72%); box-shadow: 0 0 1.4cqw .3cqw rgba(255,79,0,.5); }
-.row i::after { content: ''; width: 100%; height: 9cqw; background: radial-gradient(circle, #f3f3f5 .2cqw, transparent .24cqw) 0 0 / .72cqw .72cqw; border-radius: .3cqw .3cqw 0 0; }
-.light .row i::after { background-image: radial-gradient(circle, var(--ink) .2cqw, transparent .24cqw); }
-.row i.o::before { visibility: hidden; } .row i.o::after { height: 1.3cqw; opacity: .3; }
-.row i.r::after { background-image: radial-gradient(circle, #ff8c40 .2cqw, transparent .24cqw); }
-.axis { display: flex; justify-content: space-between; margin-top: 1.6cqw; padding-top: 1.4cqw; border-top: .12cqw dashed #3a3b40; font: 500 1.3cqw 'Geist Mono'; letter-spacing: .06em; text-transform: uppercase; color: #6f717a; }
-.light .axis { border-color: #c9cace; color: var(--mut); }
-.p .axis, .s .axis, .q .axis { font-size: 2.1cqw; }
-.axis b { color: var(--acc); font-weight: 500; }
-
-/* Product screenshots */
-.shot { border-radius: 1.2cqw; border: .1cqw solid var(--line); box-shadow: 0 3cqw 6cqw -2.4cqw rgba(10,10,11,.35), 0 0 0 .7cqw rgba(247,247,248,.9); overflow: hidden; background: #fff; }
-.dark .shot { box-shadow: 0 3cqw 7cqw -2cqw rgba(0,0,0,.7), 0 0 0 .7cqw rgba(255,255,255,.06); border-color: #2e2f34; }
+/* ---------- Pieces ---------- */
+.brand { display: flex; align-items: center; gap: .55em; font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
+.brand svg { width: 1.35em; height: 1.35em; }
+.brand + .mute { font-weight: 400; }
+.btn { display: inline-flex; align-items: center; gap: .6em; padding: .7em 1.1em; border-radius: .45em; background: var(--fg); color: var(--paper); font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
+.night .btn { color: var(--ink); }
+.stamp { white-space: nowrap; display: inline-flex; align-items: center; gap: .7em; padding: .55em .9em; border: max(1.5px, .14cqw) solid currentColor; border-radius: .35em; font: 500 1em 'Geist Mono'; letter-spacing: .1em; text-transform: uppercase; }
+.stamp::before { content: ''; width: .5em; height: .5em; border-radius: 50%; background: currentColor; }
+.alive { color: var(--alive); } .dead { color: var(--dead); }
+.night .alive { color: #5fcf98; } .night .dead { color: #f07a6a; }
+.shot { border: var(--hair) solid var(--rule); border-radius: .7cqw; overflow: hidden; background: #fff; box-shadow: 0 .1cqw .2cqw rgba(0,0,0,.04), 0 3cqw 6cqw -4cqw rgba(0,0,0,.28); }
+.night .shot { border-color: #3a3936; box-shadow: 0 3cqw 7cqw -3cqw rgba(0,0,0,.8); }
 .shot img { display: block; width: 100%; }
-
-/* Big figures */
-.fig { font-weight: 600; letter-spacing: -.07em; line-height: .82; font-size: 30cqw; font-variant-numeric: tabular-nums; }
-.eq { font-weight: 550; letter-spacing: -.05em; font-size: 7.6cqw; line-height: 1.04; }
-.eq small { display: block; font: 500 2.3cqw 'Geist Mono'; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); margin-bottom: 2.4cqw; }
-.dark .eq small { color: #8c8e95; }
-.src { font: 500 2cqw 'Geist Mono'; letter-spacing: .04em; color: var(--mut); }
-.dark .src { color: #8c8e95; }
-.levers { display: grid; gap: 0; border-top: .2cqw solid var(--ink); }
-.levers div { display: grid; grid-template-columns: 9cqw 1fr; align-items: baseline; padding: 3.4cqw 0; border-bottom: .12cqw solid var(--line); }
-.levers span { font: 500 2.3cqw 'Geist Mono'; color: var(--acc); }
-.levers b { font-weight: 550; font-size: 5.4cqw; letter-spacing: -.045em; line-height: 1; }
-.levers p { grid-column: 2; margin-top: 1.2cqw; font-size: 3.1cqw; color: var(--mut); letter-spacing: -.015em; line-height: 1.3; }
-.grid24 { display: grid; grid-template-columns: repeat(4, 1fr); border-top: .14cqw solid var(--ink); }
-.grid24 { align-content: start; }
-.grid24 div { padding: .78cqw 1.2cqw .78cqw 0; border-bottom: .08cqw solid var(--line); font-size: 1.42cqw; letter-spacing: -.01em; display: flex; gap: .8cqw; align-items: baseline; white-space: nowrap; }
-.grid24 div span { font: 500 1cqw 'Geist Mono'; color: var(--mut2); }
-.grid24 h4 { grid-column: span 1; padding: .9cqw 0; font: 500 1.15cqw 'Geist Mono'; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); border-bottom: .08cqw solid var(--line); }
-.cols4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2cqw; }
-.d142 { display: grid; grid-template-columns: repeat(31, 1fr); gap: 1.05cqw; }
-.d142 i { aspect-ratio: 1; border-radius: 50%; background: #f3f3f5; } .d142 i:nth-child(n+53) { background: #ff8c40; }
-.checks { display: grid; gap: 2.4cqw; font-size: 4.3cqw; letter-spacing: -.035em; font-weight: 500; }
-.checks div { display: flex; align-items: center; gap: 2.4cqw; }
-.checks div::before { content: ''; flex: none; width: 2cqw; height: 2cqw; background: var(--acc); rotate: 45deg; border-radius: .3cqw; }
+.bleed .shot { border-bottom: 0; border-radius: .7cqw .7cqw 0 0; }
+.ledger { border-top: max(1.5px, .14cqw) solid var(--fg); }
+.ledger > div { display: grid; grid-template-columns: 4.2em 1fr auto; align-items: baseline; gap: 0 1em; padding: .8em 0; border-bottom: var(--hair) solid var(--line); }
+.ledger .n { font: 500 .7em 'Geist Mono'; color: var(--soft); }
+.ledger p { grid-column: 2 / -1; margin-top: .35em; color: var(--mute); font-size: .62em; line-height: 1.35; letter-spacing: -.01em; }
+.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2.2cqw; }
+.tools > div { border-top: max(1.5px, .14cqw) solid var(--fg); }
+.tools h4 { display: flex; justify-content: space-between; padding: .9cqw 0; font-weight: 500; font-size: 1.35cqw; border-bottom: var(--hair) solid var(--line); }
+.tools h4 span { font: 500 .85em 'Geist Mono'; color: var(--soft); }
+.tools a { display: flex; gap: 1.2cqw; align-items: baseline; padding: .72cqw 0; border-bottom: var(--hair) solid var(--line); font-size: 1.32cqw; color: inherit; text-decoration: none; white-space: nowrap; }
+.tools a span { font: 500 .78em 'Geist Mono'; color: var(--soft); }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); border-top: max(1.5px, .14cqw) solid var(--fg); }
+.tiers > div { padding: 1.4cqw 1.6cqw 1.4cqw 0; border-bottom: var(--hair) solid var(--line); }
+.tiers > div + div { padding-left: 1.6cqw; border-left: var(--hair) solid var(--line); }
+.tiers b { display: block; font-weight: 500; font-size: 3.4cqw; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.tiers span { display: block; margin-top: .5cqw; font-size: 1.15cqw; color: var(--mute); }
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: .5cqw; justify-content: start; }
+.cal i { width: var(--c, 2.6cqw); aspect-ratio: 1; border: var(--hair) solid var(--rule);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--fg) 26%, transparent) 0 var(--hair), transparent var(--hair) .5cqw); }
+svg.cf, svg.tl { display: block; overflow: visible; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
-  <symbol id="mk" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></symbol>
-  <symbol id="mkw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#fff"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#0a0a0b" stroke-width="2.2" fill="none"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></symbol>
+  <symbol id="mk" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#121212"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fbfaf7" stroke-width="2.2" fill="none"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></symbol>
+  <symbol id="mkw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#fbfaf7"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#121212" stroke-width="2.2" fill="none"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></symbol>
 </defs></svg>
 
 <!-- ============ Landscape 1600×900: X, LinkedIn, link previews, blog headers ============ -->
 
-<section class="cv l light" data-id="x-01-default-alive"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <div class="eb" style="margin-top:7cqw">Free founder workbench · No sign-up</div>
-  <h1 style="margin-top:2.6cqw;font-size:14cqw">Default<br>alive<em>?</em></h1>
-  <div class="foot"><p class="sub" style="max-width:21em">Know the month your cash runs out, <b style="color:var(--ink);font-weight:500">and the three moves that change it.</b></p></div>
-  <div class="rule" style="right:34cqw;bottom:11cqw;height:30cqw"><span>Today</span><span>6 mo</span><span>12 mo</span><span>18 mo</span><span>24 mo</span></div>
-  <div class="candle" style="--m:9.8;--cw:11cqw;right:19cqw;bottom:11cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div style="position:absolute;right:6cqw;bottom:22cqw;width:11cqw"><b style="font-size:3.4cqw;letter-spacing:-.05em">9.8</b><div class="mono" style="font-size:1.05cqw;letter-spacing:.06em;text-transform:uppercase;margin-top:.5cqw">months of wick</div></div>
+<section class="cv l" data-id="x-01-default-alive"><div class="in">
+  <div class="hd"><span class="lb">The question for founders</span><span class="end">monthwick.cv</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 34cqw;gap:3cqw;align-items:end">
+    <div style="padding-bottom:2cqw">
+      <h1 style="font-size:10.5cqw">Default alive?</h1>
+      <p class="sub" style="margin-top:2.6cqw;font-size:1.9cqw;max-width:23em">Will revenue pass spending before the cash runs out? Type four numbers and <b>find out in ten seconds.</b></p>
+    </div>
+    <svg class="cf" data-m="9.8" data-raise="1" style="width:100%"></svg>
+  </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv l dark" data-id="x-02-how-many-months" style="--gx:50%;--gy:62%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <h2 style="margin-top:5.5cqw;font-size:7.6cqw;max-width:11em">How many months are left <span class="g">on your wick?</span></h2>
-  <div style="margin-top:auto">
-    <div class="row"><i class="o"></i><i class="o"></i><i class="o r"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="axis"><span>Today</span><b>Start raising here</b><span>Zero cash</span></div>
+<section class="cv l night" data-id="x-02-how-many-months"><div class="in">
+  <div class="hd"><span class="lb">Fig. 2 · Ten months of runway, drawn to scale</span><span class="end">monthwick.cv</span></div>
+  <div class="bd">
+    <h1 style="font-size:7.4cqw;max-width:11em">How many months are left on your wick?</h1>
+    <svg class="tl" data-m="10" style="width:100%;margin-top:auto"></svg>
+  </div>
+  <div class="ft"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
+</div></section>
+
+<section class="cv l" data-id="x-03-four-numbers"><div class="in">
+  <div class="hd"><span class="lb">Four numbers in, a verdict out</span><span class="end">monthwick.cv</span></div>
+  <div class="bd bleed">
+    <div style="display:flex;align-items:flex-end;gap:5cqw"><h2 style="font-size:5.4cqw;flex:none">Four numbers.<br>Ten seconds.</h2><p class="sub" style="font-size:1.75cqw;padding-bottom:.6cqw;max-width:26em">Cash, spend, revenue and growth. Monthwick answers with your runway, your verdict and <b>the date you have to start raising.</b></p></div>
+    <div class="shot" style="margin-top:3.4cqw"><img src="shots/instrument.png" alt=""></div>
   </div>
 </div></section>
 
-<section class="cv l light" data-id="x-03-four-numbers"><div class="in" style="padding-bottom:0">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <div style="display:flex;align-items:flex-end;gap:4cqw;margin-top:4cqw"><h2 style="font-size:6cqw">Four numbers.<br><span class="g">Ten seconds.</span></h2><p class="sub" style="font-size:1.9cqw;padding-bottom:.6cqw;max-width:24em">Cash, spend, revenue, growth. Monthwick answers with your runway, your verdict and the date you have to start raising.</p></div>
-  <div class="shot" style="margin-top:4cqw;border-radius:1.2cqw 1.2cqw 0 0"><img src="shots/instrument.png" alt=""></div>
-</div></section>
-
-<section class="cv l light" data-id="x-04-24-tools"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <h2 style="margin-top:3.4cqw;font-size:5cqw">One set of numbers. <span class="g">Twenty-four tools that read it.</span></h2>
-  <div class="cols4" style="margin-top:2.8cqw">
-    <div class="grid24" style="grid-template-columns:1fr"><h4>Money</h4><div><span>01</span>Runway</div><div><span>02</span>Default alive</div><div><span>03</span>Unit economics</div><div><span>04</span>Burn multiple</div><div><span>05</span>Break-even</div><div><span>06</span>Price test</div><div><span>07</span>Cost of a hire</div></div>
-    <div class="grid24" style="grid-template-columns:1fr"><h4>Fundraising</h4><div><span>08</span>Round size</div><div><span>09</span>Round planner</div><div><span>10</span>SAFE converter</div><div><span>11</span>Raise timeline</div><div><span>12</span>Investor update</div><div><span>13</span>Deck outline</div><div><span>14</span>Startup Passport</div></div>
-    <div class="grid24" style="grid-template-columns:1fr"><h4>Customers</h4><div><span>15</span>Channel finder</div><div><span>16</span>30-day sprint</div><div><span>17</span>Revenue goal</div><div><span>18</span>Funnel</div><div><span>19</span>Cold outreach</div><div><span>20</span>Pocket CRM</div><div><span>21</span>Positioning</div><div><span>22</span>Launch kit</div></div>
-    <div class="grid24" style="grid-template-columns:1fr"><h4>You</h4><div><span>23</span>Founder pulse</div><div><span>24</span>Weekly review</div><div style="border:0;margin-top:3cqw;white-space:normal;display:block;color:var(--mut);font-size:1.5cqw;line-height:1.35">Free. No account.<br>Your numbers stay<br>in your browser.</div></div>
+<section class="cv l" data-id="x-04-24-tools"><div class="in">
+  <div class="hd"><span class="lb">The workbench</span><span class="end">monthwick.cv/app</span></div>
+  <div class="bd">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw"><h2 style="font-size:5cqw">24 tools. One set of numbers.</h2><p class="sub" style="font-size:1.5cqw;max-width:20em;padding-bottom:.5cqw">Change cash once and every tool that reads it changes with it.</p></div>
+    <div class="tools" style="margin-top:3cqw">
+      <div><h4>Money <span>07</span></h4><a><span>01</span>Runway</a><a><span>02</span>Default alive</a><a><span>03</span>Unit economics</a><a><span>04</span>Burn multiple</a><a><span>05</span>Break-even</a><a><span>06</span>Price rise test</a><a><span>07</span>Cost of a hire</a></div>
+      <div><h4>Raise <span>07</span></h4><a><span>08</span>How much to raise</a><a><span>09</span>Round planner</a><a><span>10</span>SAFE converter</a><a><span>11</span>When to start raising</a><a><span>12</span>Investor update</a><a><span>13</span>Deck outline</a><a><span>14</span>Startup Passport</a></div>
+      <div><h4>Customers <span>08</span></h4><a><span>15</span>Channel finder</a><a><span>16</span>30-day sprint</a><a><span>17</span>Revenue goal</a><a><span>18</span>Funnel</a><a><span>19</span>Cold outreach</a><a><span>20</span>Pocket CRM</a><a><span>21</span>Positioning</a><a><span>22</span>Launch kit</a></div>
+      <div><h4>You <span>02</span></h4><a><span>23</span>Founder pulse</a><a><span>24</span>Weekly review</a><p class="sub" style="font-size:1.32cqw;margin-top:2.4cqw">Free. No account.<br>Your numbers stay<br>in your browser.</p></div>
+    </div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv l light" data-id="x-05-passport"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:5cqw;align-items:center;flex:1">
-    <div><div class="eb">Startup Passport</div><h2 style="margin-top:2.4cqw;font-size:5.8cqw">One link instead of <span class="g">thirty retellings.</span></h2><p class="sub" style="margin-top:2.6cqw;font-size:1.9cqw">Investors, customers and new hires ask the same five questions. Answer them once, and show only the numbers you choose.</p></div>
-    <div class="shot" style="rotate:2deg"><img src="shots/passport.png" alt=""></div>
+<section class="cv l" data-id="x-05-passport"><div class="in">
+  <div class="hd"><span class="lb">Startup Passport</span><span class="end">monthwick.cv/p/your-startup</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 30cqw;gap:6cqw;align-items:center">
+    <div><h2 style="font-size:5.4cqw">One link instead of thirty retellings.</h2><p class="sub" style="margin-top:2.4cqw;font-size:1.75cqw;max-width:24em">Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows <b>only the numbers you choose.</b></p></div>
+    <div class="shot" style="rotate:-1.5deg"><img src="shots/passport.png" alt=""></div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv l dark" data-id="x-06-next-moves" style="--gx:78%;--gy:50%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <div style="display:grid;grid-template-columns:.9fr 1.1fr;gap:5cqw;align-items:center;flex:1">
-    <div><div class="eb">Next moves</div><h2 style="margin-top:2.4cqw;font-size:5.8cqw">Numbers are not a plan. <span class="g">Next moves are.</span></h2><p class="sub" style="margin-top:2.6cqw;font-size:1.9cqw">Monthwick ranks what to do this week. Fix default dead first, then the raise date, then efficiency.</p></div>
+<section class="cv l night" data-id="x-06-next-moves"><div class="in">
+  <div class="hd"><span class="lb">Next moves</span><span class="end">monthwick.cv</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:.85fr 1.15fr;gap:5cqw;align-items:center">
+    <div><h2 style="font-size:5.2cqw">Numbers are not a plan. Moves are.</h2><p class="sub" style="margin-top:2.4cqw;font-size:1.7cqw">Monthwick ranks what to do this week: fix default dead first, then the raise date, then efficiency.</p></div>
     <div class="shot"><img src="shots/moves.png" alt=""></div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv l orange" data-id="x-07-launch"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv</span></div>
-  <div class="eb" style="margin-top:8cqw">Now live</div>
-  <h1 style="margin-top:2.6cqw;font-size:11.5cqw;max-width:5.4em">Measure your wick.</h1>
-  <div class="foot"><span class="btn">Open the workbench →</span><span class="tags" style="margin-left:0">24 tools · Free · No sign-up</span></div>
-  <div class="candle" style="--m:16;--cw:15cqw;--u:1.5cqw;right:10cqw;bottom:0"><i class="fl"></i><i class="wk" style="background:#fff"></i><i class="wx"></i></div>
+<section class="cv l night" data-id="x-07-launch"><div class="in">
+  <div class="hd"><span class="lb">Now live</span><span class="end">monthwick.cv</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 30cqw;gap:4cqw;align-items:end">
+    <div style="padding-bottom:2cqw"><h1 style="font-size:10cqw">Measure your wick.</h1><p class="sub" style="margin-top:2.4cqw;font-size:1.9cqw">24 founder tools on one set of numbers. Free, with no sign-up.</p></div>
+    <svg class="cf" data-m="16" data-dim="0" style="height:34cqw;width:auto;justify-self:center"></svg>
+  </div>
+  <div class="ft"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="btn" style="margin-left:auto;font-size:1.3cqw">Open the workbench →</span></div>
 </div></section>
 
-<section class="cv l light" data-id="x-08-sponsors"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">monthwick.cv/sponsor</span></div>
-  <div class="eb" style="margin-top:6cqw">For sponsors</div>
-  <h2 style="margin-top:2.4cqw;font-size:6.6cqw;max-width:11em">Reach founders <span class="g">at the moment they decide.</span></h2>
-  <div class="foot" style="align-items:flex-end"><p class="sub" style="font-size:1.9cqw;max-width:25em">A bank on the runway tool. A law firm on the SAFE converter. One sponsor per slot, clearly labelled, no tracking pixels.</p>
-    <div style="margin-left:auto;display:flex;gap:3cqw;text-align:left"><div><b style="font-size:3.6cqw;letter-spacing:-.05em">$149</b><div class="mono" style="font-size:1.1cqw;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-top:.4cqw">Tool slot / mo</div></div><div><b style="font-size:3.6cqw;letter-spacing:-.05em">$299</b><div class="mono" style="font-size:1.1cqw;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-top:.4cqw">Category / mo</div></div><div><b style="font-size:3.6cqw;letter-spacing:-.05em">$599</b><div class="mono" style="font-size:1.1cqw;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-top:.4cqw">Headline / mo</div></div></div></div>
+<section class="cv l" data-id="x-08-sponsors"><div class="in">
+  <div class="hd"><span class="lb">For sponsors</span><span class="end">monthwick.cv/sponsors</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 1fr;gap:6cqw;align-items:center">
+    <div><h2 style="font-size:5.4cqw">Reach founders at the moment they decide.</h2><p class="sub" style="margin-top:2.4cqw;font-size:1.6cqw">A bank on the runway tool. A law firm on the SAFE converter. One sponsor per slot, clearly labelled, no tracking pixels.</p></div>
+    <div class="tiers"><div><b>$149</b><span>Tool slot, a month</span></div><div><b>$299</b><span>Category, a month</span></div><div><b>$599</b><span>Headline, a month</span></div></div>
+  </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
 <!-- ============ Portrait 1080×1350: Instagram and LinkedIn carousel ============ -->
 
-<section class="cv p dark" data-id="carousel-01" style="--gx:50%;--gy:66%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick</div><span class="pg">01 / 08</span>
-  <h1 style="margin-top:10cqw;font-size:14.5cqw">Your startup is a candle.</h1>
-  <p class="sub" style="margin-top:4cqw">Here is how to measure the wick.</p>
-  <div class="candle" style="--m:11;--cw:26cqw;--u:3.2cqw;left:37cqw;bottom:13cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div class="foot"><span class="swipe">Swipe →</span></div>
-</div></section>
-
-<section class="cv p light" data-id="carousel-02"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div><span class="pg">02 / 08</span>
-  <div class="eq" style="margin-top:14cqw"><small>The wick</small>Runway =<br>cash in bank<br><span class="g">÷ (spend − revenue)</span></div>
-  <p class="sub" style="margin-top:6cqw">$200K in the bank, spending $36K, earning $11K a month: <b style="color:var(--ink);font-weight:500">8 months.</b></p>
-  <div class="candle" style="--m:8;--cw:20cqw;--u:3.2cqw;right:10cqw;bottom:16cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div style="position:absolute;left:6cqw;bottom:22cqw"><b style="font-size:17cqw;font-weight:600;letter-spacing:-.07em;line-height:.8">8.0</b><div class="mono" style="font-size:2.2cqw;letter-spacing:.06em;text-transform:uppercase;margin-top:2.4cqw;color:var(--mut)">months of wick</div></div>
-  <div class="foot"><span class="src">That is with revenue held flat.</span><span class="swipe">→</span></div>
-</div></section>
-
-<section class="cv p light" data-id="carousel-03"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div><span class="pg">03 / 08</span>
-  <div class="eb" style="margin-top:14cqw">The question that matters more</div>
-  <h2 style="margin-top:4cqw;font-size:12cqw">Default alive, <span class="g">or default dead?</span></h2>
-  <p class="sub" style="margin-top:6cqw">At your current growth, does revenue pass spending <b style="color:var(--ink);font-weight:500">before</b> the cash runs out?</p>
-  <div style="margin-top:9cqw;display:grid;gap:3cqw;justify-items:start"><span class="pill alive" style="font-size:4.4cqw;padding:2.4cqw 4.4cqw">Default alive</span><span class="pill dead" style="font-size:4.4cqw;padding:2.4cqw 4.4cqw">Default dead</span></div>
-  <div class="foot"><span class="src">Paul Graham, “Default Alive or Default Dead?” (2015)</span><span class="swipe">→</span></div>
-</div></section>
-
-<section class="cv p dark" data-id="carousel-04" style="--gx:30%;--gy:40%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick</div><span class="pg">04 / 08</span>
-  <div class="eb" style="margin-top:14cqw">The number founders forget</div>
-  <div class="fig" style="margin-top:5cqw;font-size:36cqw">142</div>
-  <h2 style="margin-top:3cqw;font-size:8cqw">days. <span class="g">The median seed round, start to close.</span></h2>
-  <div class="d142" style="margin-top:7cqw"></div>
-  <div class="foot"><span class="src">Carta, as cited by Seedforge (2026) · one dot per day</span><span class="swipe">→</span></div>
-</div></section>
-
-<section class="cv p dark" data-id="carousel-05" style="--gx:50%;--gy:60%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick</div><span class="pg">05 / 08</span>
-  <h2 style="margin-top:12cqw;font-size:9.4cqw">So the raise starts <em>here</em>, <span class="g">not at the last candle.</span></h2>
-  <div style="margin-top:auto">
-    <div class="row" style="gap:1.6cqw"><i class="o"></i><i class="o"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="axis"><span>Today</span><b style="margin-right:auto;margin-left:18cqw">↑ Start raising</b><span>Zero</span></div>
+<section class="cv p night" data-id="carousel-01"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">01 / 08</span></div>
+  <div class="bd">
+    <h1 style="font-size:13cqw;margin-top:2cqw">Your startup is a candle.</h1>
+    <p class="sub" style="margin-top:3.4cqw;font-size:3.6cqw">Here is how to measure the wick.</p>
+    <svg class="cf" data-m="11" data-dim="0" style="height:50cqw;width:auto;margin:auto auto 0"></svg>
   </div>
-  <p class="sub" style="margin-top:6cqw;font-size:3.4cqw">142 days for the round, plus 3 months of cushion, counted back from zero cash.</p>
-  <div class="foot" style="margin-top:5cqw"><span class="swipe">→</span></div>
+  <div class="ft"><span class="mute">Runway, drawn to scale</span><span class="end">Swipe →</span></div>
 </div></section>
 
-<section class="cv p light" data-id="carousel-06"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div><span class="pg">06 / 08</span>
-  <h2 style="margin-top:11cqw;font-size:9cqw">Three levers make the wick longer.</h2>
-  <div class="levers" style="margin-top:6cqw">
-    <div><span>01</span><b>Spend less</b><p>Every dollar cut is a dollar of burn gone, this month.</p></div>
-    <div><span>02</span><b>Grow faster</b><p>A few points of monthly growth can flip dead to alive.</p></div>
-    <div><span>03</span><b>Raise earlier</b><p>Start while you still have the months to say no.</p></div>
+<section class="cv p" data-id="carousel-02"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">02 / 08</span></div>
+  <div class="bd">
+    <div class="lb" style="font-size:2.6cqw">The wick</div>
+    <h2 style="font-size:8.4cqw;margin-top:3.4cqw">Runway = cash ÷ (spend − revenue)</h2>
+    <div style="display:grid;grid-template-columns:1fr 44cqw;gap:4cqw;align-items:end;margin-top:auto">
+      <p class="sub" style="font-size:3.4cqw;padding-bottom:3cqw">$200K in the bank, spending $36K and earning $11K a month: <b>8 months.</b></p>
+      <svg class="cf" data-m="8" data-tight="1" style="width:100%"></svg>
+    </div>
   </div>
-  <div class="foot"><span class="swipe">→</span></div>
+  <div class="ft"><span class="mute">With revenue held flat.</span><span class="end">→</span></div>
 </div></section>
 
-<section class="cv p light" data-id="carousel-07"><div class="in" style="padding-bottom:0">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div><span class="pg">07 / 08</span>
-  <h2 style="margin-top:9cqw;font-size:8.6cqw">Or type four numbers <span class="g">and let Monthwick do the sum.</span></h2>
-  <div class="shot" style="margin-top:7cqw;border-radius:2cqw 2cqw 0 0;flex:1"><img src="shots/instrument-m.png" alt=""></div>
+<section class="cv p" data-id="carousel-03"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">03 / 08</span></div>
+  <div class="bd">
+    <div class="lb" style="font-size:2.6cqw">The question that matters more</div>
+    <h2 style="font-size:11cqw;margin-top:4cqw">Default alive, or default dead?</h2>
+    <p class="sub" style="margin-top:4.4cqw;font-size:3.6cqw">At your current growth, does revenue pass spending <b>before</b> the cash runs out?</p>
+    <div style="margin-top:auto;display:flex;gap:3cqw;font-size:2.9cqw"><span class="stamp alive">Default alive</span><span class="stamp dead">Default dead</span></div>
+  </div>
+  <div class="ft"><span class="src" style="font-size:2.1cqw">Paul Graham, “Default Alive or Default Dead?” (2015)</span><span class="end">→</span></div>
 </div></section>
 
-<section class="cv p orange" data-id="carousel-08"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div><span class="pg" style="color:rgba(255,255,255,.7)">08 / 08</span>
-  <h1 style="margin-top:12cqw;font-size:15cqw">Measure your wick.</h1>
-  <div class="checks" style="margin-top:8cqw"><div>24 founder tools</div><div>Free, with no sign-up</div><div>Numbers stay in your browser</div></div>
-  <div class="foot"><span class="btn">monthwick.cv →</span></div>
+<section class="cv p night" data-id="carousel-04"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">04 / 08</span></div>
+  <div class="bd">
+    <div class="lb" style="font-size:2.6cqw">The number founders forget</div>
+    <div class="fig" style="font-size:34cqw;margin-top:5cqw">142</div>
+    <h2 style="font-size:6.6cqw;margin-top:3cqw">days: the median seed round, from start to close.</h2>
+    <div style="margin-top:auto"><div class="cal" style="--c:3.25cqw"></div><div class="mono soft" style="display:flex;justify-content:space-between;margin-top:1.8cqw;font-size:1.9cqw"><span>Day 1: first meeting</span><span>Day 142: money in</span></div></div>
+  </div>
+  <div class="ft"><span class="src" style="font-size:2.1cqw">Carta, as cited by Seedforge (2026). One square per day.</span><span class="end">→</span></div>
+</div></section>
+
+<section class="cv p night" data-id="carousel-05"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">05 / 08</span></div>
+  <div class="bd">
+    <h2 style="font-size:9cqw;margin-top:2cqw">So the raise starts here, not in the last month.</h2>
+    <svg class="tl" data-m="10" data-big="1" style="width:100%;margin-top:auto"></svg>
+    <p class="sub" style="margin-top:5cqw;font-size:3.3cqw">142 days for the round, plus 3 months of cushion, counted back from the day the bank hits zero.</p>
+  </div>
+  <div class="ft"><span class="mute">Monthwick works out the date for you.</span><span class="end">→</span></div>
+</div></section>
+
+<section class="cv p" data-id="carousel-06"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">06 / 08</span></div>
+  <div class="bd">
+    <h2 style="font-size:9cqw;margin-top:2cqw;margin-bottom:6cqw">Three levers make the wick longer.</h2>
+    <div class="ledger" style="margin-top:auto;font-size:5cqw">
+      <div><span class="n">01</span><b style="font-weight:500;letter-spacing:-.04em">Spend less</b><p>Every dollar cut is a dollar of burn gone, this month.</p></div>
+      <div><span class="n">02</span><b style="font-weight:500;letter-spacing:-.04em">Grow faster</b><p>A few points of monthly growth can turn dead into alive.</p></div>
+      <div><span class="n">03</span><b style="font-weight:500;letter-spacing:-.04em">Raise earlier</b><p>Start while you still have the months to say no.</p></div>
+    </div>
+  </div>
+  <div class="ft"><span class="mute">Monthwick ranks them for your numbers.</span><span class="end">→</span></div>
+</div></section>
+
+<section class="cv p" data-id="carousel-07"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">07 / 08</span></div>
+  <div class="bd bleed">
+    <h2 style="font-size:8.2cqw;margin-top:1cqw">Or type four numbers and let Monthwick do the sum.</h2>
+    <div class="shot" style="margin-top:6cqw;flex:1"><img src="shots/instrument-m.png" alt=""></div>
+  </div>
+</div></section>
+
+<section class="cv p night" data-id="carousel-08"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">08 / 08</span></div>
+  <div class="bd">
+    <h1 style="font-size:14cqw;margin-top:2cqw">Measure your wick.</h1>
+    <div class="ledger" style="margin-top:auto;font-size:4.6cqw">
+      <div><span class="n">01</span><span>24 founder tools</span></div>
+      <div><span class="n">02</span><span>Free, with no sign-up</span></div>
+      <div><span class="n">03</span><span>Numbers stay in your browser</span></div>
+    </div>
+  </div>
+  <div class="ft"><span class="mute">The free founder workbench</span><span class="btn" style="margin-left:auto;font-size:2.8cqw">monthwick.cv →</span></div>
 </div></section>
 
 <!-- ============ Square 1080×1080: paid social and feed posts ============ -->
 
-<section class="cv q dark" data-id="ad-01-question" style="--gx:72%;--gy:64%"><div class="in">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick</div>
-  <h1 style="margin-top:9cqw;font-size:13.6cqw">How many months are left on your wick?</h1>
-  <div class="candle" style="--m:7;--cw:17cqw;--u:3cqw;right:9cqw;bottom:6cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div class="foot"><span class="btn">Free runway check →</span></div>
-</div></section>
-
-<section class="cv q light" data-id="ad-02-verdict"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div>
-  <div class="eb" style="margin-top:9cqw">Type four numbers. Get a verdict.</div>
-  <div style="margin-top:5cqw;display:grid;gap:3cqw">
-    <h1 style="font-size:15cqw;color:var(--dead);opacity:.28;text-decoration:line-through;text-decoration-thickness:.8cqw">Default dead</h1>
-    <h1 style="font-size:15cqw;color:var(--alive)">Default alive</h1>
+<section class="cv q night" data-id="ad-01-question"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">monthwick.cv</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:2cqw;align-items:end">
+    <h1 style="font-size:10.6cqw;align-self:start;margin-top:1cqw;grid-column:1 / -1">How many months are left on your wick?</h1>
+    <p class="sub" style="font-size:3.4cqw;padding-bottom:2cqw">Four numbers. Your runway, your verdict and the day to start raising.</p>
+    <svg class="cf" data-m="7" data-dim="0" style="height:32cqw;width:auto"></svg>
   </div>
-  <p class="sub" style="margin-top:6cqw">See which one you are, and the moves that change it.</p>
-  <div class="foot"><span class="btn">Check yours, free →</span><span class="tags">No sign-up</span></div>
+  <div class="ft"><span class="mute">Free · No sign-up</span><span class="btn" style="margin-left:auto;font-size:2.8cqw">Free runway check →</span></div>
 </div></section>
 
-<section class="cv q light" data-id="ad-03-product"><div class="in" style="padding-bottom:0">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">Free · No sign-up</span></div>
-  <h2 style="margin-top:7cqw;font-size:9.6cqw">Know the month your cash runs out.</h2>
-  <div class="shot" style="margin-top:6cqw;border-radius:2cqw 2cqw 0 0;flex:1"><img src="shots/instrument-m.png" alt=""></div>
+<section class="cv q" data-id="ad-02-verdict"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">monthwick.cv</span></div>
+  <div class="bd">
+    <div class="lb" style="font-size:2.6cqw">Type four numbers. Get a verdict.</div>
+    <div style="margin-top:auto;display:grid;gap:1cqw">
+      <h1 style="font-size:14cqw;color:var(--rule);text-decoration:line-through;text-decoration-thickness:.5cqw">Default dead</h1>
+      <h1 class="alive" style="font-size:14cqw">Default alive</h1>
+    </div>
+    <p class="sub" style="margin-top:4cqw;font-size:3.4cqw">See which one you are, and the moves that change it.</p>
+  </div>
+  <div class="ft"><span class="mute">No sign-up</span><span class="btn" style="margin-left:auto;font-size:2.8cqw">Check yours, free →</span></div>
 </div></section>
 
-<section class="cv q orange" data-id="ad-04-142"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div>
-  <div class="fig" style="margin-top:8cqw;font-size:40cqw">142</div>
-  <h2 style="margin-top:2cqw;font-size:7.4cqw">days to close a seed round. <span class="g">When does yours have to start?</span></h2>
-  <div class="foot"><span class="btn">Get the date, free →</span><span class="tags">Carta median, via Seedforge</span></div>
+<section class="cv q" data-id="ad-03-product"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">Free · No sign-up</span></div>
+  <div class="bd bleed">
+    <h2 style="font-size:8.6cqw;margin-top:1cqw">Know the month your cash runs out.</h2>
+    <div class="shot" style="margin-top:5cqw;flex:1"><img src="shots/instrument-m.png" alt=""></div>
+  </div>
+</div></section>
+
+<section class="cv q" data-id="ad-04-142"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">monthwick.cv</span></div>
+  <div class="bd">
+    <div class="fig" style="font-size:36cqw;margin-top:1cqw">142</div>
+    <h2 style="font-size:6.6cqw;margin-top:3cqw">days to close a seed round. When does yours have to start?</h2>
+  </div>
+  <div class="ft"><span class="src" style="font-size:2.1cqw">Carta median, via Seedforge</span><span class="btn" style="margin-left:auto;font-size:2.8cqw">Get the date, free →</span></div>
 </div></section>
 
 <!-- ============ Story 1080×1920: Instagram, WhatsApp status, Reels and Shorts covers ============ -->
 
-<section class="cv s dark" data-id="story-01" style="--gx:50%;--gy:58%"><div class="in" style="padding-top:16cqw;padding-bottom:20cqw">
-  <div class="brand"><svg><use href="#mkw"/></svg>Monthwick</div>
-  <h1 style="margin-top:12cqw;font-size:16cqw">How many months are left on your wick?</h1>
-  <div class="candle" style="--m:9;--cw:30cqw;--u:4.4cqw;right:9cqw;bottom:22cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div class="foot" style="flex-direction:column;align-items:flex-start;gap:4cqw"><p class="sub" style="max-width:9em">Free runway check. No sign-up.</p><span class="btn">monthwick.cv →</span></div>
+<section class="cv s night" data-id="story-01"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="end">monthwick.cv</span></div>
+  <div class="bd">
+    <h1 style="font-size:13.5cqw;margin-top:2cqw">How many months are left on your wick?</h1>
+    <svg class="cf" data-m="9" data-raise="1" style="height:52cqw;width:auto;margin:auto auto 0"></svg>
+  </div>
+  <div class="ft" style="flex-direction:column;align-items:flex-start;gap:3cqw"><span class="sub" style="font-size:3.6cqw">Free runway check. No sign-up.</span><span class="btn" style="font-size:3.6cqw">monthwick.cv →</span></div>
 </div></section>
 
-<section class="cv s light" data-id="story-02"><div class="in" style="padding-top:16cqw;padding-bottom:20cqw">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick</div>
-  <div class="eb" style="margin-top:12cqw">One question for founders</div>
-  <h1 style="margin-top:5cqw;font-size:20cqw">Default alive<em>?</em></h1>
-  <p class="sub" style="margin-top:7cqw">At today's growth, does revenue pass spending before the cash runs out?</p>
-  <div class="shot" style="margin-top:9cqw;max-height:50cqw"><img src="shots/verdict-m.png" alt=""></div>
-  <div class="foot" style="flex-direction:column;align-items:flex-start;gap:4cqw"><span class="btn">Check yours at monthwick.cv →</span></div>
+<section class="cv s" data-id="story-02"><div class="in">
+  <div class="hd"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="end">monthwick.cv</span></div>
+  <div class="bd">
+    <div class="lb" style="font-size:2.8cqw">One question for founders</div>
+    <h1 style="font-size:17cqw;margin-top:4cqw">Default alive?</h1>
+    <p class="sub" style="margin-top:4cqw;font-size:3.8cqw">At today's growth, does revenue pass spending before the cash runs out?</p>
+    <div class="shot" style="margin-top:auto"><img src="shots/verdict-m.png" alt=""></div>
+  </div>
+  <div class="ft"><span class="btn" style="font-size:3.6cqw">Check yours at monthwick.cv →</span></div>
 </div></section>
 
 <!-- ============ Product Hunt gallery 1270×760 ============ -->
 
-<section class="cv ph light" data-id="ph-01-hero"><div class="in">
-  <div class="brand"><svg><use href="#mk"/></svg>Monthwick<span class="url">Free founder workbench · No sign-up</span></div>
-  <h1 style="margin-top:7cqw;font-size:13.4cqw">Default alive<em>?</em></h1>
-  <p class="sub" style="margin-top:3cqw;font-size:2.5cqw;max-width:19em">Know the month your cash runs out, <b style="color:var(--ink);font-weight:500">and the three moves that change it.</b></p>
-  <div class="candle" style="--m:9.8;--cw:11cqw;right:13cqw;bottom:8cqw"><i class="fl"></i><i class="wk"></i><i class="wx"></i></div>
-  <div class="foot"><span class="tags" style="margin-left:0">24 tools · One set of numbers</span></div>
+<section class="cv ph" data-id="ph-01-hero"><div class="in">
+  <div class="hd"><span class="lb">The free founder workbench</span><span class="end">monthwick.cv</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 36cqw;gap:3cqw;align-items:end">
+    <div style="padding-bottom:3cqw"><h1 style="font-size:6.8cqw">How many months are left on your wick?</h1><p class="sub" style="margin-top:2.4cqw;font-size:1.9cqw;max-width:24em">Your runway, your verdict and the day to start raising, from four numbers.</p></div>
+    <svg class="cf" data-m="14.6" data-raise="1" data-callout="1" style="width:100%"></svg>
+  </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">24 tools · One set of numbers</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv ph light" data-id="ph-02-instrument"><div class="in" style="padding-bottom:0">
-  <h2 style="font-size:5cqw">Type four numbers. <span class="g">Get your runway, verdict and raise date.</span></h2>
-  <div class="shot" style="margin-top:3.6cqw;border-radius:1.2cqw 1.2cqw 0 0"><img src="shots/instrument.png" alt=""></div>
+<section class="cv ph" data-id="ph-02-instrument"><div class="in">
+  <div class="hd"><span class="lb">Four numbers in, a verdict out</span><span class="end">monthwick.cv</span></div>
+  <div class="bd bleed">
+    <h2 style="font-size:4.4cqw">Type four numbers. Get your runway, verdict and raise date.</h2>
+    <div class="shot" style="margin-top:3cqw"><img src="shots/instrument.png" alt=""></div>
+  </div>
 </div></section>
 
-<section class="cv ph dark" data-id="ph-03-moves" style="--gx:76%;--gy:50%"><div class="in">
-  <div style="display:grid;grid-template-columns:.85fr 1.15fr;gap:4cqw;align-items:center;flex:1">
-    <h2 style="font-size:5.4cqw">Then it ranks your next three moves.</h2>
+<section class="cv ph night" data-id="ph-03-moves"><div class="in">
+  <div class="hd"><span class="lb">Next moves</span><span class="end">monthwick.cv/app</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:.8fr 1.2fr;gap:4cqw;align-items:center">
+    <div><h2 style="font-size:4.8cqw">Then it ranks your next moves.</h2><p class="sub" style="margin-top:2cqw;font-size:1.8cqw">Each one links to the tool that does it.</p></div>
     <div class="shot"><img src="shots/moves.png" alt=""></div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mkw"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv ph light" data-id="ph-04-passport"><div class="in">
-  <div style="display:grid;grid-template-columns:.85fr 1.15fr;gap:4cqw;align-items:center;flex:1">
-    <div><h2 style="font-size:5.4cqw">Share it as a Startup Passport.</h2><p class="sub" style="margin-top:2.4cqw;font-size:2.1cqw">One link, a preview card, and only the numbers you switch on.</p></div>
-    <div class="shot" style="rotate:2deg"><img src="shots/passport.png" alt=""></div>
+<section class="cv ph" data-id="ph-04-passport"><div class="in">
+  <div class="hd"><span class="lb">Startup Passport</span><span class="end">monthwick.cv/p/your-startup</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:1fr 36cqw;gap:5cqw;align-items:center">
+    <div><h2 style="font-size:4.8cqw">Share it as a Startup Passport.</h2><p class="sub" style="margin-top:2cqw;font-size:1.9cqw">One link, a preview card, and only the numbers you switch on.</p></div>
+    <div class="shot" style="rotate:-1.5deg"><img src="shots/passport.png" alt=""></div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
 
-<section class="cv ph dark" data-id="ph-05-wick" style="--gx:50%;--gy:50%"><div class="in">
-  <div style="display:grid;grid-template-columns:.8fr 1.2fr;gap:4cqw;align-items:center;flex:1">
-    <div><h2 style="font-size:5.4cqw">Or share just your wick.</h2><p class="sub" style="margin-top:2.4cqw;font-size:2.1cqw">Two figures in one card: months left and the verdict. Nothing else leaves your browser.</p></div>
+<section class="cv ph" data-id="ph-05-wick"><div class="in">
+  <div class="hd"><span class="lb">Share your wick</span><span class="end">monthwick.cv/w/9.8-alive</span></div>
+  <div class="bd" style="display:grid;grid-template-columns:.75fr 1.25fr;gap:4cqw;align-items:center">
+    <div><h2 style="font-size:4.8cqw">Or share just your wick.</h2><p class="sub" style="margin-top:2cqw;font-size:1.8cqw">Two figures on one card: months left and the verdict. Nothing else leaves your browser.</p></div>
     <div class="shot"><img src="shots/wick-card.png" alt=""></div>
   </div>
+  <div class="ft"><span class="brand"><svg><use href="#mk"/></svg>Monthwick</span><span class="mute">The free founder workbench</span><span class="end">Free · No sign-up</span></div>
 </div></section>
-<script>document.querySelectorAll(".d142").forEach(d => { d.innerHTML = "<i></i>".repeat(142); });</script>
+
+<script>
+// The line drawings. Colours come from the card (ink on paper, paper on ink), so one drawing works on both.
+const RAISE = 142 / 30.4375 + 3; // a seed round plus three months of cushion
+let uid = 0;
+const pats = (fg, id) => `<defs>
+  <pattern id="h${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="${fg}" stroke-opacity=".34" stroke-width="1.2"/></pattern>
+  <pattern id="g${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="9" stroke="${fg}" stroke-opacity=".22" stroke-width="1.2"/></pattern></defs>`;
+const FLAME = '<path d="M10 0c5 7 9 11 9 18a9 9 0 1 1-18 0C1 12 6 8 10 0Z" fill="#ff4f00"/><path d="M10 12c2.4 3.3 4.2 5.2 4.2 8.2a4.2 4.2 0 1 1-8.4 0c0-2.9 2.2-4.8 4.2-8.2Z" fill="#ffc46b"/>';
+
+/** Fig. 1: the runway as a candle against a two-year scale, with the hatched raise window and a dimension line. */
+document.querySelectorAll('svg.cf').forEach(svg => {
+  const id = ++uid, fg = getComputedStyle(svg).color, cs = getComputedStyle(svg.closest('.cv'));
+  const rule = cs.getPropertyValue('--rule').trim(), soft = cs.getPropertyValue('--soft').trim();
+  const m = +svg.dataset.m, raise = svg.dataset.raise === '1', dim = svg.dataset.dim !== '0', callout = svg.dataset.callout === '1';
+  const W = dim ? 500 : 340, x0 = dim ? 170 : 130, w = 110, x1 = x0 + w, cx = x0 + w / 2, base = 440, u = 15, span = 24;
+  const top = base - Math.max(.35, Math.min(span, m)) * u;
+  let s = pats(fg, id);
+  s += `<rect x="${x0 - 70}" y="${base}" width="${(dim ? x1 + 210 : x1 + 70) - (x0 - 70)}" height="14" fill="url(#g${id})"/><path d="M${x0 - 70} ${base}H${dim ? x1 + 210 : x1 + 70}" stroke="${fg}" stroke-width="1.5"/>`;
+  s += `<path d="M${x0} ${base}V${base - span * u}H${x1}V${base}" stroke="${rule}" stroke-width="1.25" stroke-dasharray="4 5" fill="none"/>`;
+  for (let i = 0; i <= span; i++) {
+    const y = base - i * u, major = i % 6 === 0;
+    s += `<path d="M${x0 - (major ? 14 : 7)} ${y}H${x0}" stroke="${major ? fg : rule}" stroke-opacity="${major ? .5 : 1}" stroke-width="1.25"/>`;
+    if (major && i > 0) s += `<text x="${x0 - 22}" y="${y + 4.5}" text-anchor="end" font-family="Geist Mono" font-weight="500" font-size="13" fill="${soft}">${i === span ? '24 mo' : i}</text>`;
+  }
+  s += `<rect x="${x0}" y="${top}" width="${w}" height="${base - top}" style="fill:var(--cf)"/>`;
+  if (raise) {
+    const ry = base - Math.min(RAISE, m) * u;
+    s += `<rect x="${x0}" y="${ry}" width="${w}" height="${base - ry}" fill="url(#h${id})"/>`;
+    if (RAISE < m) {
+      s += `<path d="M${x0 - 4} ${ry}H${x1}" stroke="#ff4f00" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${x0 - 4}" cy="${ry}" r="3" fill="#ff4f00"/>`;
+      if (callout) s += `<path d="M${x0 - 8} ${ry - 2}L${x0 - 30} ${ry - 28}H${x0 - 168}" stroke="${fg}" stroke-opacity=".45" fill="none"/><text x="${x0 - 168}" y="${ry - 36}" font-family="Geist Mono" font-weight="500" font-size="12" letter-spacing="1" fill="${soft}">START RAISING</text>`;
+    }
+  }
+  s += `<rect x="${x0}" y="${top}" width="${w}" height="${base - top}" fill="none" stroke="${fg}" stroke-width="2"/>`;
+  s += `<path d="M${cx} ${top}V${top - 15}" stroke="${fg}" stroke-width="2.25" stroke-linecap="round"/><g transform="translate(${cx - 14} ${top - 56}) scale(1.4)">${FLAME}</g>`;
+  if (dim) {
+    const dx = x1 + 44, mid = Math.min((top + base) / 2, base - 38);
+    s += `<path d="M${x1 + 10} ${top}H${x1 + 56}M${x1 + 10} ${base}H${x1 + 56}" stroke="${fg}" stroke-opacity=".45" stroke-width="1.25"/>`;
+    s += `<path d="M${dx} ${top + 1}V${base - 1}M${dx - 5} ${top + 10}L${dx} ${top + 1}L${dx + 5} ${top + 10}M${dx - 5} ${base - 10}L${dx} ${base - 1}L${dx + 5} ${base - 10}" stroke="${fg}" stroke-width="1.5" fill="none"/>`;
+    s += `<text x="${x1 + 66}" y="${mid + 2}" font-family="Geist Mono" font-weight="500" font-size="26" letter-spacing="-.5" fill="${fg}">${m.toFixed(1)} mo</text><text x="${x1 + 66}" y="${mid + 24}" font-family="Geist Mono" font-weight="500" font-size="13" fill="${soft}">to zero cash</text>`;
+  }
+  const y0 = Math.min(top - 64, base - span * u - 8);
+  svg.setAttribute('viewBox', `${callout ? 0 : x0 - 70} ${y0} ${(dim ? W : x1 + 70) - (callout ? 0 : x0 - 70)} ${base + 16 - y0}`);
+  svg.innerHTML = s;
+});
+
+/** Fig. 2: the same runway laid flat, month by month, with the day the raise has to start. */
+document.querySelectorAll('svg.tl').forEach(svg => {
+  const id = ++uid, fg = getComputedStyle(svg).color, cs = getComputedStyle(svg.closest('.cv'));
+  const rule = cs.getPropertyValue('--rule').trim(), soft = cs.getPropertyValue('--soft').trim();
+  const m = +svg.dataset.m, big = svg.dataset.big === '1', k = big ? 1.5 : 1;
+  const W = 1000, L = 24, R = W - 24, y = 70 * k, bh = 40 * k, X = t => L + (t / m) * (R - L), xr = X(m - RAISE);
+  let s = pats(fg, id);
+  s += `<rect x="${L}" y="${y}" width="${R - L}" height="${bh}" style="fill:var(--cf)"/>`;
+  s += `<rect x="${xr}" y="${y}" width="${R - xr}" height="${bh}" fill="url(#h${id})"/>`;
+  s += `<rect x="${L}" y="${y}" width="${R - L}" height="${bh}" fill="none" stroke="${fg}" stroke-width="2"/>`;
+  for (let i = 0; i <= m; i++) {
+    const x = X(i);
+    s += `<path d="M${x} ${y + bh}V${y + bh + (i % 3 === 0 || i === m ? 14 : 8) * k}" stroke="${i % 3 === 0 || i === m ? fg : rule}" stroke-opacity="${i % 3 === 0 || i === m ? .5 : 1}" stroke-width="1.25"/>`;
+    if (i > 0 && i < m && x < R - 110 * k) s += `<text x="${x}" y="${y + bh + 32 * k}" text-anchor="middle" font-family="Geist Mono" font-weight="500" font-size="${13 * k}" fill="${soft}">${i}</text>`;
+  }
+  s += `<text x="${L}" y="${y + bh + 32 * k}" font-family="Geist Mono" font-weight="500" font-size="${13 * k}" fill="${soft}">TODAY</text>`;
+  s += `<text x="${R}" y="${y + bh + 32 * k}" text-anchor="end" font-family="Geist Mono" font-weight="500" font-size="${13 * k}" fill="${soft}">ZERO CASH</text>`;
+  s += `<path d="M${xr} ${y - 30 * k}V${y + bh + 4}" stroke="#ff4f00" stroke-width="1.75" stroke-dasharray="5 4"/><circle cx="${xr}" cy="${y - 30 * k}" r="${3.5 * k}" fill="#ff4f00"/>`;
+  s += `<text x="${xr + 12 * k}" y="${y - 24 * k}" font-family="Geist" font-weight="500" font-size="${20 * k}" fill="${fg}">Start raising here</text>`;
+  s += `<text x="${R}" y="${y - 24 * k}" text-anchor="end" font-family="Geist Mono" font-weight="500" font-size="${13 * k}" fill="${soft}">ROUND + CUSHION · ${Math.round(RAISE * 30.4375)} DAYS</text>`;
+  svg.setAttribute('viewBox', `0 ${y - 50 * k} ${W} ${bh + 92 * k}`);
+  svg.innerHTML = s;
+});
+
+document.querySelectorAll('.cal').forEach(d => { d.innerHTML = '<i></i>'.repeat(142); });
+</script>
 </body>
 </html>
