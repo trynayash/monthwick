@@ -43,8 +43,60 @@ export const store = {
   recompute() { this.m = metrics(this.P); return this.m; },
   loadSample() { this.P = clone(SAMPLE); this.S = clone(SAMPLE_S); this.sample = true; this.save(); this.recompute(); },
   clear() { this.P = clone(BLANK); this.S = {}; this.sample = false; this.save(); this.recompute(); },
-  touch() { if (this.sample) { this.sample = false; } this.save(); }
+  touch() { if (this.sample) { this.sample = false; } this.save(); },
+  /** Take what another tab saved, so this tab never writes older numbers back over it. */
+  reload() { this.P = Object.assign({}, SAMPLE, LS.get('p', {})); this.S = LS.get('s', null) || clone(SAMPLE_S); this.sample = LS.get('sample', true); this.recompute(); },
+  /** Replace everything in this browser with a checked backup (see readBackup). */
+  apply(b) { this.P = Object.assign({}, BLANK, b.p); this.S = b.s; this.sample = false; this.save(); if (b.pass) LS.set('pass', b.pass); this.recompute(); }
 };
+
+/* ---------- Backups: move the numbers to another browser without an account ---------- */
+export function backupData(withPassport = true) {
+  const o = { app: 'monthwick', v: 1, saved: new Date().toISOString(), p: store.P, s: store.S };
+  const pass = LS.get('pass', null);
+  if (withPassport && pass) o.pass = pass;
+  return o;
+}
+// A backup can come from a file or a link someone else made, so only known fields survive, and text loses any
+// characters that could become markup.
+const BAD = /[<>"'`]/g;
+function cleanTree(v, depth = 0) {
+  if (typeof v === 'string') return v.replace(BAD, '').slice(0, 2000);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  if (typeof v === 'boolean' || v === null) return v;
+  if (depth > 6) return null;
+  if (Array.isArray(v)) return v.slice(0, 500).map(x => cleanTree(x, depth + 1));
+  if (typeof v === 'object') {
+    const o = {};
+    for (const [k, x] of Object.entries(v).slice(0, 200)) if (k !== '__proto__' && /^[\w-]{1,40}$/.test(k)) o[k] = cleanTree(x, depth + 1);
+    return o;
+  }
+  return null;
+}
+export function readBackup(o) {
+  if (!o || typeof o !== 'object' || o.app !== 'monthwick' || !o.p || typeof o.p !== 'object') return null;
+  const p = {};
+  for (const k of Object.keys(BLANK)) {
+    if (!(k in o.p)) continue;
+    p[k] = typeof BLANK[k] === 'number' ? (Number.isFinite(+o.p[k]) ? +o.p[k] : 0) : String(o.p[k] ?? '').replace(BAD, '').slice(0, 500);
+  }
+  if (!CURS.includes(p.cur)) p.cur = 'USD';
+  const s = o.s && typeof o.s === 'object' && !Array.isArray(o.s) ? cleanTree(o.s) : {};
+  if (s.crm) s.crm = { deals: (Array.isArray(s.crm.deals) ? s.crm.deals : []).filter(d => d && typeof d === 'object')
+    .map(d => ({ n: String(d.n ?? ''), v: Number(d.v) || 0, st: Math.max(0, Math.min(4, Math.round(Number(d.st) || 0))), x: String(d.x ?? '') })) };
+  const ok = x => typeof x === 'string' && /^[\w-]{1,200}$/.test(x);
+  const pass = o.pass && ok(o.pass.slug) && ok(o.pass.editKey) ? { slug: o.pass.slug, editKey: o.pass.editKey } : null;
+  return { p, s, pass };
+}
+const b64 = { enc: t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  dec: t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))) };
+/** A link that opens these numbers in another browser. They ride after the #, which browsers never send to a server. */
+export const deviceLink = base => `${base}#restore=${b64.enc(JSON.stringify(backupData(false)))}`;
+export function readDeviceLink(hash) {
+  const m = /^#restore=([\w-]+)$/.exec(hash || '');
+  if (!m) return null;
+  try { return readBackup(JSON.parse(b64.dec(m[1]))); } catch (e) { return null; }
+}
 
 /* ---------- Helpers ---------- */
 export const $ = (s, r = document) => r.querySelector(s);
