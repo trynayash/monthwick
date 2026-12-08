@@ -35,7 +35,8 @@ function parseRoute() {
   return { view: 'landing', anchor: h && h !== 'home' ? h : null };
 }
 function go(href) {
-  if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
+  if (SERVER && (href === '/' || href.startsWith('/#') || href.startsWith('/?'))) location.href = href; // the landing page is a separate (Next.js) page
+  else if (SERVER && href.startsWith('/')) { history.pushState(null, '', href); navigate(); }
   else if (href.startsWith('#')) { if (location.hash === href) render(true); else location.hash = href.slice(1); }
   else location.href = href;
 }
