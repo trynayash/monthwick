@@ -9,7 +9,7 @@ import { money, pct, LOC, CURS, RAISE_DAYS_DEFAULT } from '../web/js/core.js';
 const dir = resolve(/*turbopackIgnore: true*/ 'server/fonts') + '/'; // relative to the project root, so it also works when bundled
 const FONTS = ['Geist-Regular.ttf', 'Geist-Medium.ttf', 'Geist-SemiBold.ttf', 'GeistMono-Medium.ttf'].map(f => dir + f);
 const W = 1200, H = 630;
-const C = { paper: '#fbfaf7', card: '#ffffff', ink: '#121212', mute: '#5f5d58', soft: '#8f8c85', line: '#e4e0d8', rule: '#d6d1c6', alive: '#0b7a4b', dead: '#c8301e', flame: '#ff4f00', core: '#ffc46b' };
+const C = { paper: '#fbfaf7', card: '#ffffff', ink: '#121212', mute: '#5f5d58', soft: '#706d66', line: '#e4e0d8', rule: '#d6d1c6', alive: '#0b7a4b', dead: '#c8301e', flame: '#ff4f00', core: '#ffc46b' };
 const L = 56, R = W - 56, TOP = 108, BOT = H - 100; // page rails and the two rules
 const x = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sans = (size, weight = 400, fill = C.ink, ls = 0) => `font-family="Geist" font-weight="${weight}" font-size="${size}" fill="${fill}"${ls ? ` letter-spacing="${ls}"` : ''}`;
