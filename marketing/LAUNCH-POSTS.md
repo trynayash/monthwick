@@ -225,7 +225,7 @@ Monthwick is live on Product Hunt today.
 
 24 free founder tools on one set of numbers. No login, no spreadsheet.
 
-If it's ever saved you a sum, an upvote or a blunt comment would mean a lot:
+If it's ever saved you a sum, a blunt comment there would mean a lot:
 
 [your Product Hunt link]
 ```
@@ -1104,7 +1104,7 @@ What I cared about most:
 → Real formulas, with sources: Paul Graham on default alive, David Sacks on burn multiple, Carta's 142-day median seed round. Every tool names where its maths comes from.
 → Four currencies: $, ₹, € and £. Rupees read in lakh and crore, because a lot of founders think that way.
 
-How it stays free: one clearly labelled sponsor line per tool (no tracking pixels, no visitor data shared), and some founders hire us for hands-on work. Our traffic is public at monthwick.cv/stats, so anyone can check the numbers.
+How it stays free: one clearly labelled sponsor line per tool (no tracking pixels, no visitor data shared), and we offer paid hands-on work for founders who want it. Our traffic is public at monthwick.cv/stats, so anyone can check the numbers.
 
 Two questions I'd love your answers to:
 1. Which tool is missing for the stage you're at?
