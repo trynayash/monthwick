@@ -1,0 +1,267 @@
+# Launch posts: X and Product Hunt
+
+Ready to paste. Every X post fits the 280-character limit for accounts without X Premium (a link counts as 23 characters). Nothing here claims users, reviews or results Monthwick does not have yet.
+
+Before posting, measure your own real wick on monthwick.cv and save the card ("Share your wick" → "Save image"). Several posts below use it.
+
+Images and video are in `marketing/assets/`.
+
+---
+
+## X
+
+### Launch post (day 1)
+
+**Attach:** `launch-16x9.mp4`
+
+```
+Every startup is a candle. Every month, a little less wick.
+
+I built a free tool that tells you how many months you have left, and whether you're default alive.
+
+4 numbers. No sign-up. Nothing leaves your browser.
+
+monthwick.cv
+```
+
+### The thread (post these as replies to the launch post, one by one)
+
+**2/** · attach `x-02-how-many-months.png`
+```
+"Default alive" is Paul Graham's test:
+
+At today's growth, does revenue pass spending before the cash runs out?
+
+Most founders have never done the sum. It takes 10 seconds.
+```
+
+**3/** · attach `x-04-24-tools.png`
+```
+Type cash, spend, revenue and growth once.
+
+24 tools read the same numbers: runway, round planner, SAFE converter, burn multiple, cost of a hire, investor update writer.
+
+Change one number and all 24 update.
+```
+
+**4/** · attach `x-06-next-moves.png`
+```
+It also ranks your next three moves, the way an investor would read your numbers.
+
+Default dead? That comes first. Then when to start raising. Then efficiency.
+
+Each move opens the tool that fixes it.
+```
+
+**5/** · attach `x-05-passport.png`
+```
+Talking to investors? Publish a Startup Passport.
+
+One link. Only the numbers you switch on. A clean preview card on X, LinkedIn and WhatsApp.
+
+monthwick.cv/p/your-startup
+```
+
+**6/**
+```
+Free. No account. No tracking pixels.
+
+Works in $ ₹ € £, with rupees in lakh and crore.
+
+Even our own traffic is public: monthwick.cv/stats
+```
+
+**7/** · attach your own wick card
+```
+One ask: measure your wick, hit "Share your wick" and post the card.
+
+It shows two things only: months left and the verdict.
+
+Here's mine.
+```
+
+### Product Hunt day (day 3)
+
+**Attach:** `ph-01-hero.png`
+```
+Monthwick is live on Product Hunt today.
+
+24 free founder tools on one set of numbers. No login, no spreadsheet.
+
+If it's ever saved you a sum, an upvote or a blunt comment would mean a lot:
+
+[your Product Hunt link]
+```
+
+### Single posts for the days after (each stands alone)
+
+**The question**
+```
+Quick test for founders:
+
+Do you know the exact month your bank account hits zero?
+
+Not roughly. The month.
+
+If not, it's 4 numbers and 10 seconds: monthwick.cv
+```
+
+**The 142 days**
+```
+A seed round takes about 142 days from first meeting to money in the bank (Carta's median).
+
+So "we have 6 months" really means you start raising in 1.
+
+Find your start-raising date: monthwick.cv/tools/timeline
+```
+
+**The hire**
+```
+Before you hire, ask what it costs in months, not dollars.
+
+One more salary can quietly take months off your runway.
+
+Cost of a hire, in your own numbers: monthwick.cv/tools/hire
+```
+
+**India** · attach `x-03-four-numbers.png`
+```
+Built this for founders who think in lakhs and crores too.
+
+Switch to ₹ and every number reads the Indian way: ₹15,00,000, not ₹1,500,000.
+
+Runway, default alive and 22 more tools. Free: monthwick.cv
+```
+
+**Build in public** · attach a screenshot of monthwick.cv/stats
+```
+Monthwick's traffic is public. No dashboards behind a login.
+
+Visitors, tools opened, passports published, counted with no cookies.
+
+Today's numbers: monthwick.cv/stats
+```
+
+---
+
+## Product Hunt
+
+### Name
+```
+Monthwick
+```
+
+### Tagline (60 characters max)
+Pick one. The first is recommended.
+
+```
+How many months are left on your startup's wick?
+```
+```
+Runway, default alive and 22 more founder tools. Free.
+```
+```
+24 founder calculators on one set of numbers. No login.
+```
+
+### Description (260 characters max)
+```
+A free workbench for founders. Type cash, spend, revenue and growth once, and 24 connected tools use them: runway, default alive, round planner, SAFE converter, investor updates and more. No sign-up. Your numbers stay in your browser.
+```
+
+### Topics
+Startups · Fundraising · Finance · Productivity
+
+### Links
+- Website: `https://www.monthwick.cv?ref=ph`
+- Pricing: Free
+
+### Gallery, in this order
+1. `ph-01-hero.png`: the question and the candle
+2. `ph-02-instrument.png`: four numbers in, the verdict out
+3. `ph-03-moves.png`: next moves, ranked
+4. `ph-04-passport.png`: the Startup Passport
+5. `ph-05-wick.png`: the share card
+6. `launch-16x9.mp4`: the 20-second demo
+
+### First comment (post it the moment the launch goes live)
+
+```
+Hi Product Hunt 👋
+
+I'm the maker of Monthwick.
+
+Every startup is a candle, and every month there is a little less wick. I kept watching founders, me included, avoid one simple sum: how many months are left, and is it getting better or worse? The answer usually sat across three spreadsheets and a calculator, so nobody looked at it until it was urgent.
+
+Monthwick is my answer. It's a free workbench for founders, built around the decisions that keep a company alive.
+
+How it works:
+
+🕯️ Four numbers in. Cash, monthly spend, monthly revenue and growth. You get your runway, the month the bank hits zero, the date you need to start raising, and Paul Graham's verdict: default alive or default dead.
+
+🧰 24 tools, one set of numbers. Round planner, SAFE converter, burn multiple, unit economics, cost of a hire, break-even, price-rise test, investor update writer, pocket CRM, a 30-day plan and more. Type your numbers once and every tool reads them. Change one and all 24 update.
+
+🧭 Next moves, ranked. It reads your numbers the way an investor would and puts three moves in order. Default dead comes first, then the raise date, then efficiency. Each move opens the tool that fixes it.
+
+🪪 Startup Passport. One page and one short link for investors, customers or new hires, showing only the numbers you switch on. It draws its own preview card on X, LinkedIn and WhatsApp.
+
+What I cared about most:
+
+→ No sign-up, ever. You're using it within ten seconds.
+→ Your numbers stay in your browser. Nothing is uploaded unless you publish a Passport, and then only what you choose.
+→ Real formulas, with sources: Paul Graham on default alive, David Sacks on burn multiple, Carta's 142-day median seed round. Every tool names where its maths comes from.
+→ Four currencies: $, ₹, € and £. Rupees read in lakh and crore, because a lot of founders think that way.
+
+How it stays free: one clearly labelled sponsor line per tool (no tracking pixels, no visitor data shared), and some founders hire us for hands-on work. Our traffic is public at monthwick.cv/stats, so anyone can check the numbers.
+
+Two questions I'd love your answers to:
+1. Which tool is missing for the stage you're at?
+2. Where are the sums too simple for your business?
+
+Blunt feedback is the most useful kind. I'm here all day and will reply to every comment.
+
+Try it, and share your wick: monthwick.cv
+```
+
+### Replies for the questions that always come up
+
+**"Is my data stored anywhere?"**
+```
+Your numbers are saved in your own browser, on your device. Nothing is sent to us unless you publish a Startup Passport, and then only the numbers you switch on. No account, no cookies, no tracking pixels.
+```
+
+**"How is this free?"**
+```
+Two ways: one clearly labelled sponsor line per tool (a bank on the runway tool, a law firm on the SAFE converter, that kind of fit), and hands-on work for a few founders each month. No paywall is planned for the tools.
+```
+
+**"Why not just use a spreadsheet?"**
+```
+You can, and many do. The difference is the connections: here one change to your burn updates your runway, your raise date, your round plan and your investor update at once, with no formulas to maintain. And it takes ten seconds to start, not an afternoon.
+```
+
+**"How accurate is it?"**
+```
+The formulas are the standard ones, and each tool names its source. It's a planning tool, not financial, legal or tax advice. If any sum looks wrong for your business, tell me which one. That's exactly the feedback I'm after.
+```
+
+**"Does it work for bootstrapped companies?"**
+```
+Yes. Runway, default alive, break-even, the price-rise test and the cost of a hire work for any business with cash, spending and revenue. The fundraising tools are there if you need them and easy to ignore if you don't.
+```
+
+**"Can I sponsor a tool?"** (makers who build for founders will ask)
+```
+Yes. The first five sponsors get a tool slot at $79 a month, locked in for as long as they stay. Details and live traffic are at monthwick.cv/sponsors and monthwick.cv/stats.
+```
+
+---
+
+## Launch-day checklist
+
+- [ ] Your own real wick card saved, for X post 7
+- [ ] Your own Startup Passport published, so you can link it when people ask "what does one look like?"
+- [ ] Launch post pinned on your X profile
+- [ ] Product Hunt goes live at 12:01 AM Pacific (1:31 PM IST). First comment posted within the first minute
+- [ ] X "Product Hunt day" post sent once the PH page is live, with the real link
+- [ ] Reply to every Product Hunt comment the same day
