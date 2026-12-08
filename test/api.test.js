@@ -38,7 +38,8 @@ test('home, workbench and tool pages render in server mode with meta tags', asyn
   assert.equal((t.match(/<h1[\s>]/g) || []).length, 1);
   assert.match(t, /<h1 id="g-title">Startup runway calculator<\/h1>/);
   assert.match(t, /Worked example/);
-  assert.match(t, /<div id="site" hidden>/);
+  assert.doesNotMatch(t, /id="site"|Default<\/span>|id="letterForm"/); // no copy of the old landing page
+  assert.ok(t.length < 16000, `tool page is ${t.length} bytes`);
   assert.match(t, /href="\/tools\/alive"/);
   const app = await (await req('/app')).text();
   assert.match(app, /<meta name="robots" content="noindex, follow">/);
@@ -82,7 +83,7 @@ test('short addresses redirect, and the home page carries structured data and an
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 31); // 7 site pages and 24 tools
+  assert.equal((sm.match(/<url>/g) || []).length, 32); // 8 site pages and 24 tools
   assert.match(sm, /<loc>https:\/\/monthwick\.test\/tools\/safe<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
   assert.doesNotMatch(sm, /\/app</); // the workbench is noindex, so it is not in the sitemap
   const rb = await (await req('/robots.txt')).text();

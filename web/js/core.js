@@ -296,7 +296,7 @@ export const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).r
 export function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
 export function siteBase() {
   if (CONFIG.siteUrl) return CONFIG.siteUrl.replace(/\/$/, '');
-  if (/^https?:$/.test(location.protocol) && SERVER) return location.origin;
+  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && SERVER) return location.origin;
   return 'https://www.monthwick.cv';
 }
 export function hashPassportUrl(d) {

@@ -175,11 +175,11 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | B6 | Confirm at the host that `monthwick.cv` 301s to `https://www.monthwick.cv` | H | L | **Needs you** (could not reach the live site from here) | One hop, 301 |
 | B7 | Claim brand profiles (X, LinkedIn, GitHub, Product Hunt, Crunchbase); set `SAME_AS` | H | L | **Needs you** | Profiles live; `sameAs` in schema |
 | B8 | Launch and listing submissions (§6) | H | M | **Needs you** (external outreach) | 10+ referring domains |
-| B9 | Embeddable "Default alive" badge and shareable calculator embed linking to `/tools/alive` | M | M | Ready | Badge HTML in the passport tool and alive tool |
-| B10 | Original data articles (§5.2), one every two weeks, under `/guides/` | H | M | Ready | Three published, each cited in at least one AI answer check |
+| B9 | Embeddable "Default alive" badge linking to `/tools/alive` | M | M | **Done** (badge). The iframe calculator embed is not done: pages send `X-Frame-Options: DENY`, and loosening it for one route is a separate security decision | Badge HTML shown in the alive tool when the numbers pass; plain link, no script; `?ref=badge` shows up in referrer data |
+| B10 | Original data articles (§5.2), one every two weeks, under `/guides/` | H | M | **1 of 3 done**: `/guides/runway-cost-of-a-hire` (8 Dec 2026). Next: the cost of a month of delay in a raise, and growth needed to stay alive by burn | Three published, each cited in at least one AI answer check |
 | B11 | Competitor alternative pages (§4), after reading each live page | M | M | Ready (needs live-page check) | Pages live with a dated fact check |
 | B12 | India cluster: INR worked examples and "runway calculator India" page variant within the runway guide | M | L | Ready | Impressions for India queries |
-| B13 | Remove the hidden legacy landing markup from tool pages entirely (refactor `web/index.html` into a slim app shell) | M | M | Ready | Raw HTML of tool pages under 40% of today's size; no JS regressions |
+| B13 | Remove the hidden legacy landing markup from tool pages entirely | M | M | **Done**: the server cuts `#site` out of `/tools/:id` and `/app`; the app handles a missing landing (old `#p=` links still open the passport) | Tool pages about 22 KB → about 9.9 KB (45%, slightly above the 40% target because the guide content itself adds about 7 KB); `/app` 21.6 KB → 2.3 KB; Playwright run over 25 routes with no errors |
 | B14 | Core Web Vitals: measure live LCP, CLS and INP on `/` and `/tools/runway` (PageSpeed Insights or Vercel Speed Insights) and fix the worst | M | M | Needs you (live site) | All "good" at p75 |
 | B15 | Brand-protection and high-intent Google Ads (§7) | M | L | **Needs you** (budget) | Under the stop-rule thresholds |
 | B16 | IndexNow key and ping on publish (Bing, Yandex) | L | L | Ready | Bing indexes new pages within days |
@@ -206,3 +206,9 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | `test/api.test.js` | Tests for the new SEO behaviour |
 | `.env.example`, `agent/facts.md`, `marketing/ads.md` | Search settings, new pages for the agent, canonical ad URLs |
 | `docs/SEARCH-RESEARCH-2026-12.md` (new) | Research report with sources |
+| `server/render.js`, `web/js/app.js`, `web/js/core.js` (phase 2) | Tool pages no longer carry the legacy landing; the app works without it |
+| `web/js/tools.js` | "Default alive" badge in the alive tool |
+| `lib/research.ts` (new), `app/guides/runway-cost-of-a-hire/page.tsx` (new) | First original data article, numbers computed from the model |
+| `web/js/guides.js`, `lib/guides.ts` | "Further reading" link from the hire tool to the article |
+| `components/closing.tsx` | Footer link to the article |
+| `test/api.test.js`, `test/guides.test.js` | Slim tool pages, sitemap count 32, badge test, article parity test (69 tests pass) |

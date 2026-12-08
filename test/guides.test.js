@@ -83,3 +83,28 @@ test('growth examples match the model', () => {
   for (const x of ['320 sign-ups', '128 active', '32 paying', '$3,200', '0.4%']) has('funnel', x);
   has('channel', '$1,200');
 });
+
+test('the default alive badge is offered only when the numbers pass, and links by brand name', async () => {
+  const { aliveBadge } = await import('../web/js/tools.js');
+  let o = setup();
+  const out = tool('alive').out(P, o);
+  assert.match(out, /Show it on your website/);
+  const b = aliveBadge(P, o);
+  assert.match(b, /^<a href="https:\/\/www\.monthwick\.cv\/tools\/alive\?ref=badge"/);
+  assert.match(b, />Default alive · [A-Z][a-z]{2} \d{4} · Monthwick<\/a>$/);
+  assert.doesNotMatch(b, /<script|<img|<iframe/);
+  const dead = { ...P, growth: 3 }; core.store.P = dead;
+  assert.doesNotMatch(tool('alive').out(dead, core.metrics(dead, {})), /Show it on your website/);
+});
+
+test('the runway-cost-of-a-hire article uses the same maths as the hire calculator', async () => {
+  const R = await import('../lib/research.ts');
+  for (const [cash, burn, mrr, salary] of [[1e6, 45000, 20000, 120000], [6e5, 70000, 20000, 90000], [5e7, 2500000, 500000, 2400000]]) {
+    const p = { ...P, cash, burn, mrr }; core.store.P = p; core.store.S = { hire: { salary, oh: R.HIRE.onCost, n: 1 } };
+    const x = tool('hire').calc(p), net = burn - mrr;
+    near(R.loadedMonthly(salary), x.c, 1e-9, 'loaded cost');
+    near(R.monthsLost(cash, net, salary), x.r0 - x.r1, 1e-9, 'months lost');
+    near(R.runwayShareLost(net, salary), (x.r0 - x.r1) / x.r0, 1e-9, 'share lost');
+  }
+  near(R.runwayShareLost(25000, 120000), 1 / 3, 1e-9, 'lean startup headline'); near(R.runwayShareLost(200000, 120000), 0.0588, 1e-4, 'big startup headline');
+});
