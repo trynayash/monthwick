@@ -67,9 +67,12 @@ app.use('/css/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({
 app.use('/js/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({ root: './web' }));
 
 /* ---------- Pages ---------- */
-app.get('/', c => c.html(R.appPage({ path: '/' })));
-app.get('/app', c => c.html(R.workbenchPage()));
-app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t)) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
+// Pages and files that are the same for every visitor are cached on Vercel's CDN (s-maxage), so a traffic
+// spike is served from the edge instead of running this function on every request. A new deploy clears it.
+const EDGE = (browser = 0, cdn = 3600) => ({ 'Cache-Control': `public, max-age=${browser}, s-maxage=${cdn}, stale-while-revalidate=86400` });
+app.get('/', c => c.html(R.appPage({ path: '/' }), 200, EDGE()));
+app.get('/app', c => c.html(R.workbenchPage(), 200, EDGE()));
+app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t), 200, EDGE()) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
 app.get('/p/:slug', async c => {
   const p = await db.getPassport(c.req.param('slug'), true);
   if (!p) return c.html(R.noticePage('Passport not found', 'The link may be mistyped, or the founder took it down.', { status: 'err', cta: ['/tools/passport', 'Make your own passport'] }), 404);
@@ -89,13 +92,13 @@ app.get('/w/:code', async c => {
 for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
 // These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
 for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
-app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
-app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
-app.get('/robots.txt', c => c.text(R.robots()));
+app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', ...EDGE(86400, 86400) }));
+app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8', ...EDGE(3600) }));
+app.get('/robots.txt', c => c.text(R.robots(), 200, EDGE(3600)));
 // IndexNow ownership file: /<INDEXNOW_KEY>.txt returns the key (scripts/indexnow.js pings engines after a deploy).
 const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/.test(env.INDEXNOW_KEY || '') ? env.INDEXNOW_KEY : '';
 if (INDEXNOW_KEY) app.get(`/${INDEXNOW_KEY}.txt`, c => c.text(INDEXNOW_KEY));
-const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', ...EDGE(3600) });
 app.get('/llms.txt', txt(R.llmsTxt));
 app.get('/llms-full.txt', txt(R.llmsFullTxt));
 
@@ -107,7 +110,7 @@ function cachedPng(key, make) {
   if (pngCache.size > 400) pngCache.delete(pngCache.keys().next().value);
   pngCache.set(key, png); return png;
 }
-const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${maxAge}` });
+const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', ...EDGE(maxAge, maxAge) });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
 app.get('/icon.png', c => pngRes(c, cachedPng('icon', () => og.iconPng(512)), 604800));
 app.get('/favicon.ico', c => c.redirect('/icon.png', 302));
@@ -127,7 +130,8 @@ const COFFEE_URL = /^https:\/\/\S+$/i.test(env.COFFEE_URL || '') ? env.COFFEE_UR
 const BOOKING_URL = /^https:\/\/\S+$/i.test(env.BOOKING_URL || '') ? env.BOOKING_URL : null;
 app.get('/api/boot', async c => {
   const [sponsors, stats, foundingTaken] = await Promise.all([db.activeSponsors(), db.publicStats(), db.foundingTaken()]);
-  return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } });
+  // The same for everyone: one database round per minute at most, not one per page view.
+  return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } }, 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300' });
 });
 // The public /stats page reads this. Totals only; cached for five minutes at the edge.
 app.get('/api/stats', async c => c.json(await db.statsPage(30), 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' }));

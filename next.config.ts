@@ -23,10 +23,14 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/', headers: security },
-      { source: '/(sponsors|work|tools|methodology|about)', headers: security },
+      { source: '/(sponsors|work|tools|methodology|about|stats|guides)', headers: security },
+      { source: '/guides/:path*', headers: security },
       { source: '/compare/:path*', headers: security },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      { source: '/(css|js|admin)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
+      { source: '/(css|js)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
+      // The admin's own files can be cached briefly; its API answers (leads, subscriber emails) never.
+      { source: '/admin/:file((?!api/).*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
+      { source: '/admin/api/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
     ];
   },
 };
