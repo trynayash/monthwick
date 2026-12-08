@@ -30,7 +30,11 @@ export const metadata: Metadata = {
   // Search Console and Bing Webmaster Tools ownership tokens, set in the host's environment.
   verification: {
     ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-    ...(process.env.BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } } : {}),
+    other: {
+      // GreatestStartups listing ownership (greateststartups.com/monthwick).
+      'greateststartups-verification': 'YHw3FUSsX5IgEqPQP84tNr',
+      ...(process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {}),
+    },
   },
 };
 
