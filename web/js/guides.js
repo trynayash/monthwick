@@ -83,7 +83,8 @@ export const GUIDES = {
       ['Is this the same as Trevor Blackwell\'s calculator?', 'It answers the same question Paul Graham describes, using your cash, spending, revenue and growth. Monthwick adds the fixes and passes the result to the other tools.']
     ],
     sources: [PG],
-    related: ['runway', 'burnmult', 'timeline', 'raiseamt']
+    related: ['runway', 'burnmult', 'timeline', 'raiseamt'],
+    reading: [['How much growth do you need to be default alive? Table by runway', '/guides/growth-needed-to-be-default-alive']]
   },
 
   unit: {
@@ -344,7 +345,8 @@ export const GUIDES = {
       ['Why keep a cushion?', 'So you never negotiate a term sheet with an empty bank. Three months is the default.']
     ],
     sources: [SEEDFORGE],
-    related: ['runway', 'raiseamt', 'update', 'deck']
+    related: ['runway', 'raiseamt', 'update', 'deck'],
+    reading: [['When should you start fundraising? Runway needed by round length', '/guides/when-to-start-fundraising']]
   },
 
   update: {

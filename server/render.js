@@ -141,7 +141,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 /** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
-const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/stats', '2026-12-08']];
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/stats', '2026-12-08']];
 export function sitemap() {
   const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
@@ -181,6 +181,9 @@ ${TOOLS.map(t => `- [${t.name}](${B}/tools/${t.id}): ${t.desc}`).join('\n')}
 
 ## Guides
 - [How much runway does a hire cost?](${B}/guides/runway-cost-of-a-hire): one hire uses loaded cost ÷ (net burn + loaded cost) of runway, whatever the cash; tables in USD and INR.
+- [How much growth do you need to be default alive?](${B}/guides/growth-needed-to-be-default-alive): monthly revenue growth needed to reach profit before cash runs out, by months of runway and the share of spending revenue covers; independent of company size.
+- [When should you start fundraising?](${B}/guides/when-to-start-fundraising): start when runway equals round length plus cushion; 7.7 months with Carta's 142-day median seed round (via Seedforge) and a 3-month cushion.
+- [All guides](${B}/guides)
 
 ## Optional
 - [Full text of every tool guide](${B}/llms-full.txt)
