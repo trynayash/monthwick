@@ -147,7 +147,7 @@ LinkedIn clicks usually cost several dollars each, which a free tool cannot just
 
 **Headline:** Sponsor a founder tool on Monthwick
 
-**Link:** `https://www.monthwick.cv/sponsor?ref=li-sponsor`
+**Link:** `https://www.monthwick.cv/sponsors?ref=li-sponsor`
 
 ---
 

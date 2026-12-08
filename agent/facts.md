@@ -68,7 +68,7 @@ Tool page paths (use these for links): /tools/runway, /tools/alive, /tools/unit,
 /tools/breakeven, /tools/pricing, /tools/hire, /tools/raiseamt, /tools/dilution, /tools/safe,
 /tools/timeline, /tools/update, /tools/deck, /tools/passport, /tools/channel, /tools/plan30,
 /tools/goal, /tools/funnel, /tools/coldemail, /tools/crm, /tools/oneliner, /tools/launch,
-/tools/pulse, /tools/weekly. Other pages: / (home), /sponsor (sponsor slots), /work (done-for-you).
+/tools/pulse, /tools/weekly. Other pages: / (home), /sponsors (sponsor slots), /work (done-for-you).
 
 ## Sponsors (how Monthwick makes money, part 1)
 
@@ -89,7 +89,7 @@ Good-fit sponsors sell to early-stage founders: banks and business accounts, pay
 and incorporation, cap table and equity tools, accounting and tax, CRMs and sales tools, cloud and
 dev-tool credits, design and dev studios, accelerators and founder communities.
 
-Sponsor page: /sponsor. Sponsors book by sending the form there; a person replies.
+Sponsor page: /sponsors. Sponsors book by sending the form there; a person replies.
 
 ## Done-for-you work (how Monthwick makes money, part 2)
 
