@@ -42,6 +42,6 @@ judge it.
 
 - Lead with someone's real wick card (with their permission) instead of the product.
 - The "default dead" confession: founders posting the verdict they don't like, and what they changed.
-- Milestone visitors (100th, 1,000th…) screenshotting their badge.
+- Milestone visitors (100th, 1,000th…) screenshotting their welcome, and the footer board as a recurring image ("we just flipped to 10,000").
 - A weekly contrarian take (see the hot-take rules in the agent's instructions).
 - City or country leaderboards are NOT allowed: we do not collect location.

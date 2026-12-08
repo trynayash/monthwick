@@ -5,10 +5,11 @@
 import { useSyncExternalStore } from 'react';
 import { visit } from './api.ts';
 
-export interface VisitorState { n: number | null; total: number; returning: boolean; coffee: string | null; ready: boolean }
+/** fresh: this browser was given its number just now, on its very first visit. */
+export interface VisitorState { n: number | null; total: number; returning: boolean; fresh: boolean; coffee: string | null; ready: boolean }
 
 const KEY = 'mw.visitor';
-const EMPTY: VisitorState = { n: null, total: 0, returning: false, coffee: null, ready: false };
+const EMPTY: VisitorState = { n: null, total: 0, returning: false, fresh: false, coffee: null, ready: false };
 const listeners = new Set<() => void>();
 let state: VisitorState = EMPTY;
 let started = false;
@@ -22,7 +23,7 @@ async function start(): Promise<void> {
   try {
     const r = await visit(mine);
     if (r.n && r.n !== mine) { try { localStorage.setItem(KEY, String(r.n)); } catch { /* private mode: show it this time only */ } }
-    state = { n: r.n ?? mine, total: r.total, returning: !!mine && r.n === mine, coffee: r.coffee, ready: true };
+    state = { n: r.n ?? mine, total: r.total, returning: !!mine && r.n === mine, fresh: !!r.n && r.n !== mine, coffee: r.coffee, ready: true };
   } catch {
     state = { ...EMPTY, n: mine, returning: !!mine, ready: true }; // offline or no server: still greet a known visitor
   }
