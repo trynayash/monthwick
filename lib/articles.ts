@@ -34,6 +34,11 @@ export const ARTICLES: Article[] = [
     description: 'How many months of runway you need on the day you start raising, by round length and cash cushion, and how many days you have left to start.',
     published: '2026-12-08', updated: '2026-12-08', image: '/og/tool/timeline.png', about: ['fundraising timeline', 'seed round', 'startup runway'], tool: 'timeline',
   },
+  {
+    path: '/guides/startup-runway-india', title: 'Startup Runway in India: Tables in Lakh and Crore', short: 'Startup runway in India',
+    description: 'Runway and the latest safe date to start raising for Indian startups, in lakh and crore: tables by cash and net burn, a worked example and the formula.',
+    published: '2026-12-08', updated: '2026-12-08', image: '/og/tool/runway.png', about: ['startup runway', 'India', 'burn rate', 'fundraising timeline'], tool: 'runway',
+  },
 ];
 
 export const article = (path: string): Article => {

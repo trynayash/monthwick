@@ -87,6 +87,12 @@ Difficulty is an ESTIMATE from who ranks today. Volumes are unverified: pull the
 | 2 | founder burnout test | Tool | `/tools/pulse` | Low | Low commercial value, strong brand affinity |
 | 3 | startup runway calculator, post-money SAFE calculator, dilution calculator, LTV CAC calculator, break-even calculator | Head terms | the tool pages | High (Carta, Pilot, Stripe, Omni) | Long-term; win with links and the long tail first |
 | 3 | startup runway spreadsheet / template | Comparison | `/compare/runway-spreadsheet` | Medium | Captures people about to build their own |
+| 1 | how much runway does a hire cost, cost of hiring vs runway | Informational | `/guides/runway-cost-of-a-hire` | Low | Original tables nobody else publishes |
+| 1 | growth needed to be default alive, how fast do we need to grow | Informational | `/guides/growth-needed-to-be-default-alive` | Low | Original table; pairs with the default alive calculator |
+| 1 | when to start fundraising, how much runway before raising | Informational | `/guides/when-to-start-fundraising` | Medium | Tables by round length and cushion |
+| 2 | startup runway india, runway in lakh crore, how much is 1 crore in lakh | Informational + tool | `/guides/startup-runway-india` (+ `/tools/runway` in INR) | Low to medium | INR tables; Indian results are thin |
+| 2 | what is runway / burn rate / net burn / burn multiple / LTV / CAC payback / option pool shuffle / valuation cap / zero-cash date (26 terms) | Definitional (AI answers) | `/glossary#<term>` | Medium | One page with DefinedTermSet schema; each definition is the tool's formula, so AI answers can quote it |
+| 2 | multiple post-money SAFEs dilution | Informational | `/tools/safe` (FAQ) | Medium | Answered in the SAFE guide; the tool converts one SAFE at a time, so no separate page that would overpromise |
 
 The research suggested renaming URLs (for example `/tools/default-alive`). **Not done:** existing URLs are kept; descriptive short URLs 301 to them instead.
 
@@ -151,7 +157,7 @@ Success measure: referring domains (Search Console → Links), not the number of
 
 | Metric | Source | 30-day target | 90-day target |
 |---|---|---|---|
-| Pages indexed | Search Console → Pages | 33 of 35 sitemap URLs | 35 of 35 |
+| Pages indexed | Search Console → Pages | 35 of 37 sitemap URLs | 37 of 37 |
 | Brand query "monthwick": position of monthwick.cv | Search Console | #1 | #1 with sitelinks |
 | Non-brand impressions | Search Console | first impressions on 10 tool pages | 20 tool pages with impressions |
 | Clicks to tool pages from search | Search Console | baseline | 3× baseline |
@@ -179,7 +185,7 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | B9 | Embeddable "Default alive" badge linking to `/tools/alive` | M | M | **Done** (badge). The iframe calculator embed is not done: pages send `X-Frame-Options: DENY`, and loosening it for one route is a separate security decision | Badge HTML shown in the alive tool when the numbers pass; plain link, no script; `?ref=badge` shows up in referrer data |
 | B10 | Original data articles (§5.2), one every two weeks, under `/guides/` | H | M | **3 of 3 done** (8 Dec 2026): `/guides/runway-cost-of-a-hire`, `/guides/growth-needed-to-be-default-alive`, `/guides/when-to-start-fundraising`, plus a `/guides` index. Next topics: burn multiple by stage, dilution across rounds, India-specific runway | Each cited in at least one AI answer check (§5.3) |
 | B11 | Competitor alternative pages (§4), after reading each live page | M | M | Ready (needs live-page check) | Pages live with a dated fact check |
-| B12 | India cluster: INR worked examples and "runway calculator India" page variant within the runway guide | M | L | Ready | Impressions for India queries |
+| B12 | India cluster: INR worked examples and runway page for India | M | L | **Done** (8 Dec 2026): `/guides/startup-runway-india` with runway and start-raising tables in lakh and crore, linked from the runway tool | Impressions for India queries |
 | B13 | Remove the hidden legacy landing markup from tool pages entirely | M | M | **Done**: the server cuts `#site` out of `/tools/:id` and `/app`; the app handles a missing landing (old `#p=` links still open the passport) | Tool pages about 22 KB → about 9.9 KB (45%, slightly above the 40% target because the guide content itself adds about 7 KB); `/app` 21.6 KB → 2.3 KB; Playwright run over 25 routes with no errors |
 | B14 | Core Web Vitals: measure live LCP, CLS and INP on `/` and `/tools/runway` (PageSpeed Insights or Vercel Speed Insights) and fix the worst | M | M | Needs you (live site) | All "good" at p75 |
 | B15 | Brand-protection and high-intent Google Ads (§7) | M | L | **Import files ready** in `marketing/google-ads/` (2 campaigns, 8 ad groups, all paused, limits tested). **Needs you** to import and switch on | Under the stop-rule thresholds |
@@ -196,6 +202,14 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 - **GEO**: `llms-full.txt` now carries the three guides with their tables, tested against the article pages; `robots.txt` names DuckAssistBot, MistralAI-User, Meta-ExternalAgent and Amazonbot as welcome.
 - **Technical sweep** of a production build: 35 URLs, all 200, compressed, self-canonical, unique titles and descriptions, every image has alt text, every page within 2 clicks of the homepage, trailing-slash and unknown URLs behave. No issues.
 - Tests: 81 pass.
+
+## 9b. Keyword expansion (8 Dec 2026, fourth pass)
+
+- `/glossary` (`lib/glossary.ts`, `app/glossary/page.tsx`): 26 terms with formula, tool and guide links, anchors per term and `DefinedTermSet` schema. Targets "what is …" searches and AI answers. Linked from the footer, `llms.txt` and the sitemap.
+- `/guides/startup-runway-india`: runway and latest start-raising date by cash (₹50 lakh to ₹5 crore) and net burn (₹5 to ₹40 lakh), a worked example in rupees, FAQ ("how much is one crore in lakh"). Numbers tested against the runway tool; table also in `llms-full.txt`.
+- FAQs added: "What is a zero-cash date?" (runway tool) and "How do multiple post-money SAFEs dilute founders?" (SAFE tool).
+- Hero flame centred on the "ı" stem (it was 0.0225em left at every size, from the heading's tracking).
+- Verification: 83 tests pass; production crawl of 37 URLs with 0 issues; every page within 2 clicks of the homepage.
 
 ## 10. Files changed in this change
 

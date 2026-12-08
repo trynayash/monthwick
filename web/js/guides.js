@@ -48,10 +48,12 @@ export const GUIDES = {
       ['How do I calculate startup runway?', 'Divide the cash in the bank by net burn, which is monthly spending minus monthly revenue. $600,000 of cash with $50,000 of net burn is 12 months of runway.'],
       ['Should runway include revenue growth?', 'Show both. Investors and careful founders plan on flat revenue, because growth is not guaranteed. Monthwick shows the flat figure first and the growth figure as upside.'],
       ['What is the difference between gross burn and net burn?', 'Gross burn is everything you spend in a month. Net burn is spending minus revenue: the amount the bank balance actually falls each month. Runway uses net burn.'],
-      ['Does the runway calculator work in Indian rupees?', 'Yes. Choose INR and amounts are shown in lakh and crore. USD, EUR and GBP are also supported.']
+      ['Does the runway calculator work in Indian rupees?', 'Yes. Choose INR and amounts are shown in lakh and crore. USD, EUR and GBP are also supported.'],
+      ['What is a zero-cash date?', 'The calendar date your bank balance reaches zero if nothing changes: today plus your runway in months. The calculator shows it for flat revenue and for your growth rate.']
     ],
     sources: [SEEDFORGE],
-    related: ['alive', 'timeline', 'hire', 'raiseamt']
+    related: ['alive', 'timeline', 'hire', 'raiseamt'],
+    reading: [['Startup runway in India: tables in lakh and crore', '/guides/startup-runway-india'], ['When should you start fundraising? Runway needed by round length', '/guides/when-to-start-fundraising']]
   },
 
   alive: {
@@ -312,6 +314,7 @@ export const GUIDES = {
     faq: [
       ['How does a post-money SAFE convert?', 'At the next priced round, the SAFE converts at the lower of the valuation cap price and the discounted round price. With a post-money cap, the holder\'s stake at the cap is roughly the amount invested divided by the cap, before the new round dilutes everyone.'],
       ['What is the difference between a valuation cap and a discount?', 'The cap is a maximum valuation for conversion; the discount is a percentage off the next round\'s price. The investor gets whichever gives the lower price.'],
+      ['How do multiple post-money SAFEs dilute founders?', 'Each post-money SAFE converts to roughly its amount divided by its own post-money cap (or the discounted price, if lower), and the stakes add up. A $250k SAFE at a $5M cap and a $500k SAFE at a $10M cap are about 5% each, 10% together, mostly from the founders. Run each SAFE through the converter and add the results.'],
       ['Does Monthwick replace a lawyer?', 'No. It is a planning tool to understand the numbers before a conversation, not legal advice.']
     ],
     sources: [YC],

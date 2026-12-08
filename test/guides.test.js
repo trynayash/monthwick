@@ -143,3 +143,15 @@ test('llms-full.txt quotes the same guide numbers as the article pages', async (
   const txt = llmsFullTxt();
   for (const s of ['/guides/runway-cost-of-a-hire', '/guides/growth-needed-to-be-default-alive', '/guides/when-to-start-fundraising', '| 50% of spending |', '7.7 months', '33%']) assert.ok(txt.includes(s), s);
 });
+
+test('the India runway guide uses the same maths as the runway tool and the raise timeline', async () => {
+  const R = await import('../lib/research.ts');
+  for (const cash of R.INDIA.cash) for (const net of R.INDIA.net) {
+    const p = { ...core.BLANK, cur: 'INR', cash, burn: net + 1e5, mrr: 1e5 }; core.store.P = p; core.store.S = {};
+    near(R.runwayMonths(cash, net), core.metrics(p, {}).flat, 1e-9, `runway ${cash}/${net}`);
+  }
+  const e = R.INDIA.example, net = e.spend - e.revenue;
+  assert.equal(R.runwayMonths(e.cash, net), 10);
+  assert.equal(R.inrWords(2e7), '₹2 crore'); assert.equal(R.inrWords(5e6), '₹50 lakh');
+  near(R.runwayShareLost(net, e.salary), 0.111, 1e-3, 'hire share in the example');
+});

@@ -57,3 +57,17 @@ export const RAISE = {
   /** The raise timeline tool's phases and their share of the round (web/js/tools.js). */
   phases: [['Prepare', 0.15], ['Outreach', 0.15], ['First meetings', 0.25], ['Partner meetings and term sheet', 0.3], ['Diligence and close', 0.15]] as [string, number][],
 } as const;
+
+/* ---------- Startup runway in India (lakh and crore) ---------- */
+export const LAKH = 1e5, CRORE = 1e7;
+export const INDIA = {
+  cash: [50 * LAKH, 1 * CRORE, 2 * CRORE, 5 * CRORE],
+  net: [5 * LAKH, 10 * LAKH, 20 * LAKH, 40 * LAKH],
+  example: { cash: 2 * CRORE, spend: 30 * LAKH, revenue: 10 * LAKH, salary: 24 * LAKH },
+} as const;
+
+/** Months of runway at flat revenue. */
+export const runwayMonths = (cash: number, netBurn: number): number => cash / netBurn;
+
+/** Indian-style rupee label: ₹50 lakh, ₹1 crore, ₹2.5 crore. */
+export const inrWords = (v: number): string => (v >= CRORE ? `₹${+(v / CRORE).toFixed(2)} crore` : `₹${+(v / LAKH).toFixed(1)} lakh`);

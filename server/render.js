@@ -141,7 +141,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 /** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
-const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08']];
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/guides/startup-runway-india', '2026-12-08'], ['/glossary', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08']];
 export function sitemap() {
   const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
@@ -183,7 +183,9 @@ ${TOOLS.map(t => `- [${t.name}](${B}/tools/${t.id}): ${t.desc}`).join('\n')}
 - [How much runway does a hire cost?](${B}/guides/runway-cost-of-a-hire): one hire uses loaded cost ÷ (net burn + loaded cost) of runway, whatever the cash; tables in USD and INR.
 - [How much growth do you need to be default alive?](${B}/guides/growth-needed-to-be-default-alive): monthly revenue growth needed to reach profit before cash runs out, by months of runway and the share of spending revenue covers; independent of company size.
 - [When should you start fundraising?](${B}/guides/when-to-start-fundraising): start when runway equals round length plus cushion; 7.7 months with Carta's 142-day median seed round (via Seedforge) and a 3-month cushion.
+- [Startup runway in India](${B}/guides/startup-runway-india): runway and the latest date to start raising in lakh and crore, by cash and net burn.
 - [All guides](${B}/guides)
+- [Glossary](${B}/glossary): plain definitions of runway, burn rate, net burn, default alive, burn multiple, LTV, CAC, dilution, SAFE, valuation cap and more, each with its formula.
 
 ## Optional
 - [Full text of every tool guide](${B}/llms-full.txt)
@@ -223,6 +225,7 @@ function guidesFullTxt(B) {
   const tbl = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n');
   const burns = [25000, 50000, 100000, 200000], sal = [80000, 120000, 160000, 200000], cov = [0.1, 0.25, 0.5, 0.75, 0.9], run = [6, 9, 12, 18, 24];
   const late = d => (d > 0 ? `${d} days to start` : `${-d} days late`);
+  const inCash = [5e6, 1e7, 2e7, 5e7], inNet = [5e5, 1e6, 2e6, 4e6], inr = v => (v >= 1e7 ? `₹${+(v / 1e7).toFixed(2)} crore` : `₹${+(v / 1e5).toFixed(1)} lakh`);
   return `# Guides: original analysis
 
 ## How much runway does a hire cost?
@@ -245,6 +248,13 @@ URL: ${B}/guides/when-to-start-fundraising
 Start raising when runway at flat revenue equals the time a round takes plus the cash cushion you want at close. Round length: ${D} days, Carta's median seed round as cited by Seedforge (2026). With a 3-month cushion the line is ${F.toStart(D, 3).toFixed(1)} months of runway.
 
 ${tbl(['Runway today', '3-month cushion', '6-month cushion'], run.map(r => [`${r} months`, late(F.daysLeft(r, D, 3)), late(F.daysLeft(r, D, 6))]))}
+
+## Startup runway in India (lakh and crore)
+URL: ${B}/guides/startup-runway-india
+
+Runway = cash ÷ net burn (monthly spending − monthly revenue), revenue held flat. 1 lakh = ₹1,00,000; 1 crore = 100 lakh = ₹1,00,00,000. Months of runway:
+
+${tbl(['Net burn a month', ...inCash.map(inr)], inNet.map(n => [inr(n), ...inCash.map(c => (c / n).toFixed(1))]))}
 `;
 }
 
