@@ -62,7 +62,7 @@ export default function Page() {
       </S>
 
       <S title="What stays on your device">
-        <p>The numbers you type into the tools (cash, spending, revenue, growth and the rest) are saved in your browser&apos;s local storage on this device so they are there when you come back. They are not sent to us. The same storage holds your visitor number, whether you closed the launch banner, and the private edit key for any passport you published.</p>
+        <p>The numbers you type into the tools (cash, spending, revenue, growth and the rest) are saved in your browser&apos;s local storage on this device so they are there when you come back. They are not sent to us. The same storage holds your visitor number, whether you closed the launch banner, and the private edit key for any passport you published. Session storage, which your browser clears when you close the tab, remembers that you were already counted during this visit.</p>
         <p>Local storage is not a cookie and is only read by Monthwick in your own browser. Clearing your browser&apos;s site data removes all of it. Because none of it is used for tracking or advertising, we do not show a cookie banner.</p>
       </S>
 

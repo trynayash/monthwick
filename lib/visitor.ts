@@ -14,15 +14,35 @@ const listeners = new Set<() => void>();
 let state: VisitorState = EMPTY;
 let started = false;
 
+// One check-in per browser session: page views inside SESSION_MS reuse the last answer, so browsing ten
+// pages costs the server one request, not ten. Session storage also holds the number when local storage
+// is blocked, so a private window is not counted again on every page.
+const SESSION = 'mw.visit.s', SESSION_MS = 30 * 60_000;
+const num = (v: unknown): number | null => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
+
 function saved(): number | null {
-  try { const v = Number(localStorage.getItem(KEY)); return Number.isInteger(v) && v > 0 ? v : null; } catch { return null; }
+  try { const v = num(localStorage.getItem(KEY)); if (v) return v; } catch { /* storage blocked */ }
+  try { return num(sessionStorage.getItem(KEY)); } catch { return null; }
+}
+function keep(n: number): void {
+  try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ }
+  try { sessionStorage.setItem(KEY, String(n)); } catch { /* storage blocked: show it this time only */ }
+}
+function cached(): { total: number; coffee: string | null } | null {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(SESSION) || 'null');
+    return c && Date.now() - c.at < SESSION_MS && Number.isFinite(c.total) ? { total: c.total, coffee: typeof c.coffee === 'string' ? c.coffee : null } : null;
+  } catch { return null; }
 }
 
 async function start(): Promise<void> {
   const mine = saved();
+  const c = mine ? cached() : null;
+  if (mine && c) { state = { n: mine, total: Math.max(c.total, mine), returning: true, fresh: false, coffee: c.coffee, ready: true }; listeners.forEach(l => l()); return; }
   try {
     const r = await visit(mine);
-    if (r.n && r.n !== mine) { try { localStorage.setItem(KEY, String(r.n)); } catch { /* private mode: show it this time only */ } }
+    if (r.n && r.n !== mine) keep(r.n);
+    try { sessionStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), total: r.total, coffee: r.coffee })); } catch { /* fine without it */ }
     state = { n: r.n ?? mine, total: r.total, returning: !!mine && r.n === mine, fresh: !!r.n && r.n !== mine, coffee: r.coffee, ready: true };
   } catch {
     state = { ...EMPTY, n: mine, returning: !!mine, ready: true }; // offline or no server: still greet a known visitor

@@ -64,7 +64,19 @@ const salaryDef = p => ({ USD: 90000, INR: 1800000, EUR: 65000, GBP: 55000 })[p.
 /* ---------- Registry ---------- */
 export const CATS = { money: 'Money', raise: 'Fundraising', grow: 'Customers', you: 'You' };
 export const TOOLS = [];
-const T = o => { o.n = String(TOOLS.length + 1).padStart(2, '0'); TOOLS.push(o); };
+// A tool built on cash, spend or revenue has nothing true to say about an empty profile: without this,
+// zero spend and zero revenue read as "Not burning cash" and "Cash +". Show a prompt and a dash instead.
+const CORE = ['cash', 'burn', 'mrr'];
+const EMPTY_OUT = blk('', head('Add your numbers', 'Enter cash, monthly spend and monthly revenue above, and this tool fills in from them.'));
+const T = o => {
+  o.n = String(TOOLS.length + 1).padStart(2, '0');
+  if ((o.f || []).some(f => CORE.includes(f))) {
+    const { out, mini } = o;
+    if (out) o.out = (p, m) => m.empty ? EMPTY_OUT : out(p, m);
+    if (mini) o.mini = (p, m) => m.empty ? ['–', 'add your numbers'] : mini(p, m);
+  }
+  TOOLS.push(o);
+};
 export const tool = id => TOOLS.find(t => t.id === id);
 
 T({ id: 'runway', cat: 'money', name: 'Runway and zero-cash date', short: 'Runway', desc: 'Months until the bank hits zero, on flat revenue and at your growth rate.', k: 'burn cash months', f: ['cash', 'burn', 'mrr', 'growth'],

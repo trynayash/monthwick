@@ -213,6 +213,9 @@ test('visitor numbers: a first visit takes the next number, a return keeps it, b
   assert.equal(o.visitors, made.n);
   assert.equal(o.events30d.visitor_new, 3);
   assert.equal(o.events30d.visit_return, 1);
+  // Hammering the return path from one address keeps answering but stops counting after 60 an hour.
+  for (let i = 0; i < 70; i++) assert.equal((await (await req('/api/visit', { method: 'POST', body: { n: first.n } })).json()).n, first.n);
+  assert.equal((await (await admin('/overview')).json()).events30d.visit_return, 60);
 });
 
 test('the coffee link is served on boot and its clicks are counted by place', async () => {
@@ -347,4 +350,20 @@ test('IndexNow: the key file is served, other .txt names are not, and the ping l
   assert.equal(all.host, 'monthwick.test'); assert.equal(all.keyLocation, 'https://monthwick.test/test0123indexnowkey.txt');
   assert.equal(all.urlList.length, 38); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
   assert.deepEqual(payload('https://monthwick.test', 'k'.repeat(8), ['/guides']).urlList, ['https://monthwick.test/guides']);
+});
+
+test('cross-site writes are refused; same-site and server-to-server writes pass', async () => {
+  const lead = { kind: 'client', name: 'Ada', email: 'ada@example.com', message: 'hi' };
+  assert.equal((await req('/api/leads', { method: 'POST', body: lead, headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await req('/api/subscribe', { method: 'POST', body: { email: 'x@example.com' }, headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
+  assert.equal((await admin('/suppress', { method: 'POST', body: { email: 'x@example.com' }, headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'cta', key: 'x' }, headers: { origin: 'http://localhost', 'sec-fetch-site': 'same-origin' } })).status, 204);
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'cta', key: 'x' } })).status, 204);
+  assert.equal((await req('/api/health')).status, 200); // reads are untouched
+});
+
+test('the subscriber export quotes cells and defuses spreadsheet formulas', async () => {
+  await req('/api/subscribe', { method: 'POST', body: { email: '=cmd@example.com' } });
+  const csv = await (await admin('/subscribers.csv')).text();
+  assert.match(csv, /"'=cmd@example\.com"/);
 });

@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError, EMAIL_RE, subscribe, track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { FAQ } from '@/lib/faq';
@@ -123,6 +123,10 @@ const BADGES: [href: string, src: string, alt: string, rel: string, extra?: stri
 ];
 
 export function Footer() {
+  // A badge whose image failed before hydration never fires onError, so sweep once after mount.
+  useEffect(() => {
+    document.querySelectorAll<HTMLImageElement>('img[data-badge]').forEach(i => { if (i.complete && !i.naturalWidth) { const li = i.closest('li'); if (li) li.hidden = true; } });
+  }, []);
   return (
     <footer className="pt-20">
       <div className="wrap">
@@ -147,7 +151,7 @@ export function Footer() {
             {BADGES.map(([href, src, alt, rel, extra]) => (
               <li key={alt}>
                 <a href={href} target="_blank" rel={rel} title={alt} className="block rounded-md opacity-90 transition-opacity hover:opacity-100">
-                  <img src={src} alt={alt} className={cn('block h-8 w-auto max-w-full sm:h-9', extra)} />
+                  <img data-badge src={src} alt={alt} loading="lazy" decoding="async" onError={e => { const li = e.currentTarget.closest('li'); if (li) li.hidden = true; }} className={cn('block h-8 w-auto max-w-full sm:h-9', extra)} />
                 </a>
               </li>
             ))}
