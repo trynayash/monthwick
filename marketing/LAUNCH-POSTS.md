@@ -369,9 +369,30 @@ One runs out of cash in month 9. The other never does.
 - **If someone says "a spreadsheet does this":** agree. "It does. The difference is that here one change to your spend updates your runway, your raise date and your round plan at once."
 - **Post Tuesday to Thursday, 8:30–10 AM IST** for an Indian network, or 8–10 AM US Eastern (6:30–8:30 PM IST) for a US one.
 
-### Later posts
+### Carousel post (day 5)
 
-`LI-2` and `LI-3` in `posts.md` follow on days 2 and 5. LI-3 is the 8-slide carousel. Upload it as a PDF document post: LinkedIn shows documents as swipeable slides, and people tend to spend longer on them.
+**Attach:** `assets/linkedin-carousel.pdf` as a document post
+
+**Document title** (LinkedIn asks for one when you upload)
+```
+Your startup is a candle. Here's how to measure the wick.
+```
+
+**Post**
+```
+Your bank balance isn't your runway.
+
+8 slides on the sum that is, the question that matters more, and the 142 days most founders forget.
+
+Swipe through, then measure your own wick. Link in the first comment.
+
+#startups #founders #fundraising
+```
+
+**First comment**
+```
+Measure yours, free and no sign-up: https://www.monthwick.cv?ref=li
+```
 
 ## Instagram
 
