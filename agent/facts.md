@@ -68,7 +68,9 @@ Tool page paths (use these for links): /tools/runway, /tools/alive, /tools/unit,
 /tools/breakeven, /tools/pricing, /tools/hire, /tools/raiseamt, /tools/dilution, /tools/safe,
 /tools/timeline, /tools/update, /tools/deck, /tools/passport, /tools/channel, /tools/plan30,
 /tools/goal, /tools/funnel, /tools/coldemail, /tools/crm, /tools/oneliner, /tools/launch,
-/tools/pulse, /tools/weekly. Other pages: / (home), /sponsors (sponsor slots), /work (done-for-you).
+/tools/pulse, /tools/weekly. Other pages: / (home), /tools (all 24 tools), /methodology (every
+formula and source), /about, /compare/runway-spreadsheet, /sponsors (sponsor slots), /work (done-for-you).
+Each tool page explains its formula with a worked example; link to it when a post explains a metric.
 
 ## Sponsors (how Monthwick makes money, part 1)
 

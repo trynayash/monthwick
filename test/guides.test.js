@@ -1,0 +1,85 @@
+// The tool guides quote worked examples. These tests recompute every quoted number with the real model,
+// so a formula change cannot leave a page saying something the tool no longer does.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as core from '../web/js/core.js';
+import { TOOLS, tool } from '../web/js/tools.js';
+import { GUIDES, EXAMPLE } from '../web/js/guides.js';
+
+const P = { ...core.BLANK, ...EXAMPLE, cur: 'USD' };
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: got ${a}, expected ${b} ± ${tol}`);
+const has = (id, s) => assert.ok(JSON.stringify(GUIDES[id]).includes(s), `${id} guide should say "${s}"`);
+function setup(S = {}) { core.store.P = P; core.store.S = S; return core.metrics(P, S); }
+
+test('every tool has a complete guide, and nothing else does', () => {
+  assert.deepEqual(Object.keys(GUIDES).sort(), TOOLS.map(t => t.id).sort());
+  const titles = new Set();
+  for (const [id, g] of Object.entries(GUIDES)) {
+    for (const k of ['kw', 'title', 'h1', 'desc', 'lead']) assert.ok(g[k] && g[k].length > 3, `${id}.${k}`);
+    assert.ok(g.title.length <= 58, `${id} title is ${g.title.length} chars; keep it to 58 so the title with " | Monthwick" stays under 70`);
+    assert.ok(g.desc.length >= 110 && g.desc.length <= 170, `${id} description is ${g.desc.length} chars`);
+    assert.ok(g.formula || g.steps, `${id} explains how it works`);
+    assert.ok(g.faq.length >= 1, `${id} has questions`);
+    assert.ok(g.related.length >= 3 && g.related.every(r => tool(r) && r !== id), `${id} related tools exist`);
+    for (const [, url] of g.sources) assert.match(url, /^https:\/\//);
+    assert.ok(!titles.has(g.title), `duplicate title ${g.title}`); titles.add(g.title);
+  }
+});
+
+test('runway, default alive and burn multiple examples match the model', () => {
+  const o = setup();
+  assert.equal(o.net, 50000); assert.equal(o.flat, 12);
+  assert.equal(o.s.zero, null); assert.equal(o.s.profit, 17); near(o.s.low, 85000, 500, 'lowest cash');
+  assert.equal(o.alive, true);
+  near(core.needG(P), 6.8, 0.05, 'growth needed');
+  const dead = { ...P, growth: 3 }, od = core.metrics(dead, {});
+  assert.equal(od.alive, false); near(od.s.zero, 13, 0.1, 'zero month at 3%'); assert.equal(od.s.profit, 43);
+  near(core.maxBurn(dead), 51560, 5, 'max affordable burn at 3%');
+  near(o.nn * 12, 19200, 0.01, 'new ARR'); near(o.bm, 2.6, 0.01, 'burn multiple'); assert.equal(core.bmBand(o.bm), 'Suspect');
+  for (const s of ['12 months', 'month 17', '$85,000', '6.8%', 'month 13', 'month 43', '$51,560', '$19,200', '2.6×']) has(s.includes('×') || s === '$19,200' ? 'burnmult' : ['6.8%', 'month 13', 'month 43', '$51,560'].includes(s) ? 'alive' : 'runway', s);
+});
+
+test('unit economics, break-even and pricing examples match the model', () => {
+  const o = setup();
+  assert.equal(o.arpa, 100); near(o.life, 33.3, 0.05, 'lifetime'); near(o.ltv, 2667, 1, 'LTV'); near(o.ltvcac, 6.7, 0.05, 'LTV:CAC'); assert.equal(o.payback, 5);
+  assert.equal(Math.ceil(P.burn / o.arpa), 700); assert.equal(Math.ceil(P.burn / (o.arpa * 1.2)), 584);
+  const rows = tool('pricing').calc(P, o);
+  assert.deepEqual(rows.map(r => [r.kept, Math.round(r.mrr)]), [[200, 20000], [194, 21340], [184, 23000], [160, 24000]]);
+  for (const s of ['$2,667', '6.7×', '5 months']) has('unit', s);
+  for (const s of ['700 customers', '584 customers']) has('breakeven', s);
+  for (const s of ['$21,340', '$23,000', '$24,000']) has('pricing', s);
+});
+
+test('hire, raise, round, SAFE and timeline examples match the model', () => {
+  let o = setup();
+  const h = tool('hire').calc(P); assert.equal(h.c, 9375); near(h.r1, 10.1, 0.01, 'runway after hire'); assert.equal(Math.ceil(h.c / 100), 94);
+  const r = tool('raiseamt').calc(P, o);
+  near(r.need, 986500, 100, 'net burn over 24 months'); near(r.rec, 584000, 200, 'recommended raise'); assert.equal(core.roundNice(r.rec), 600000);
+  assert.equal(r.cov.alive, true); assert.equal(r.cov.profit, 21);
+  const d = tool('dilution').calc(P);
+  assert.equal(d.post, 9500000); near(d.inv * 100, 15.8, 0.05, 'investor stake'); near(d.T * 100, 6.1, 0.05, 'pool top-up'); near(d.f * 100, 66.4, 0.05, 'founders after');
+  o = setup({ safe: { amt: 500000, cap: 10000000, disc: 20, next: 16000000 } });
+  const s = tool('safe').calc(P);
+  assert.deepEqual(s.conv(16000000), { v: 10000000, by: 'cap', own: 0.05 });
+  const lo = s.conv(8000000); assert.equal(lo.by, 'discount'); assert.equal(lo.v, 6400000); near(lo.own * 100, 7.8, 0.05, 'SAFE at discount');
+  o = setup();
+  const before = core.RAISE_DAYS_DEFAULT + o.buf * 30.4375; near(before, 233, 0.5, 'days before zero'); near(before / 30.4375, 7.7, 0.05, 'months before zero'); near(o.flat - before / 30.4375, 4.3, 0.05, 'months until start');
+  for (const x of ['$9,375', '10.1 months', '94 more customers']) has('hire', x);
+  for (const x of ['$986,500', '$584,000', '$600,000', 'month 21']) has('raiseamt', x);
+  for (const x of ['$9.5M', '15.8%', '6.1 points', '66.4%']) has('dilution', x);
+  for (const x of ['about 5%', '$12.8M', '$6.4M', '7.8%']) has('safe', x);
+  for (const x of ['233 days', '7.7 months', '4.3 months', '142']) has('timeline', x);
+});
+
+test('growth examples match the model', () => {
+  const o = setup();
+  const g = tool('goal').calc(P, o);
+  assert.equal(g.tc, 400); assert.equal(Math.round(g.lost), 54); assert.equal(Math.round(g.perMo), 42); near(g.perWk, 10, 0.3, 'per week');
+  assert.equal(Math.ceil(g.calls), 212); assert.equal(Math.ceil(g.msgs), 2646); assert.equal(Math.ceil(g.perDay), 122); near(g.g, 12.2, 0.05, 'growth needed');
+  const f = tool('funnel').calc(P, o);
+  assert.deepEqual([f.su, f.ac, f.pa, f.add], [320, 128, 32, 3200]); assert.equal(f.rate, 0.004);
+  assert.equal(o.arpa * 12, 1200);
+  for (const x of ['400 customers', 'about 54', '212 calls', '2,646 messages', '122 messages', '12.2%']) has('goal', x);
+  for (const x of ['320 sign-ups', '128 active', '32 paying', '$3,200', '0.4%']) has('funnel', x);
+  has('channel', '$1,200');
+});

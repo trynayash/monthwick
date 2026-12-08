@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { passCard, CONFIG } from '../web/js/core.js';
 import { TOOLS, CATS } from '../web/js/tools.js';
+import { GUIDES } from '../web/js/guides.js';
 
 const WEB = resolve(/*turbopackIgnore: true*/ 'web') + '/'; // relative to the project root, so it also works when bundled
 const DEV = process.env.NODE_ENV !== 'production';
@@ -27,19 +28,70 @@ function homeLd() {
 }
 const appLd = ({ name, url, description }) => ({ '@type': 'WebApplication', name, url, description, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, isAccessibleForFree: true, publisher: { '@id': BASE() + '/#org' } });
 
-export function appPage({ path = '/', title, description, image = '/og/default.png', extra = '' } = {}) {
+/** The date the tool guides were last reviewed. Shown on each page and used as the sitemap lastmod. */
+export const GUIDES_UPDATED = '2026-12-08';
+
+export function appPage({ path = '/', title, description, image = '/og/default.png', extra = '', robots = '', body = '' } = {}) {
   let h = indexHtml()
     .replace('<html lang="en">', `<html lang="en" data-server="1" data-contact="${esc(CONTACT())}">`)
     .replace(/(href|src)="(css|js|fonts)\//g, '$1="/$2/')
-    .replace('<!--HEAD-->', `<link rel="canonical" href="${esc(BASE() + path)}">\n<meta property="og:url" content="${esc(BASE() + path)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n${path === '/' ? homeLd() : extra}`)
+    .replace('<!--HEAD-->', `<link rel="canonical" href="${esc(BASE() + path)}">\n<meta property="og:url" content="${esc(BASE() + path)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n${robots ? `<meta name="robots" content="${robots}">\n` : ''}${path === '/' ? homeLd() : extra}`)
     .replace(/content="\/og\/default\.png"/, `content="${esc(BASE() + image)}"`);
   if (title) h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`);
   if (description) h = h.replace(/(<meta name="description" content=")[^"]*/, `$1${esc(description)}`).replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`);
+  if (path !== '/') {
+    // Workbench routes open straight into the app, so the old landing markup in index.html is hidden from the
+    // first paint (no flash before the script runs) and its headline is not this page's heading.
+    // The guide goes first in the source, so readers without JavaScript meet the tool's content before anything else.
+    h = h.replace('<div id="site">', `${body}<div id="site" hidden>`)
+      .replace(/<h1 class="display">([\s\S]*?)<\/h1>/, '<p class="display">$1</p>')
+      .replace('<div id="app" hidden></div>', '<div id="app"></div>');
+  }
   return h;
 }
+
+const cleanTitle = t => t.replace(/ · Monthwick$/, '');
+const p = s => `<p>${esc(s)}</p>`;
+
+/** The readable half of a tool page: what it does, how it is calculated, an example, and questions. */
+export function guideHtml(t) {
+  const g = GUIDES[t.id]; if (!g) return '';
+  const url = `/tools/${t.id}`;
+  const sec = (id, h, inner) => inner ? `<section aria-labelledby="g-${id}"><h2 id="g-${id}">${esc(h)}</h2>${inner}</section>` : '';
+  const dl = rows => `<dl class="g-dl">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  const related = (g.related || []).map(id => TOOLS.find(x => x.id === id)).filter(Boolean);
+  return `<article class="guide" id="guide" data-tool="${esc(t.id)}" aria-labelledby="g-title">
+<nav class="g-crumbs" aria-label="Breadcrumb"><a href="/">Monthwick</a><i>/</i><a href="/tools">Tools</a><i>/</i><span>${esc(CATS[t.cat])}</span><i>/</i><b aria-current="page">${esc(t.short)}</b></nav>
+<header><span class="eyebrow"><span class="dot"></span>Free ${esc(CATS[t.cat].toLowerCase())} tool · No sign-up</span><h1 id="g-title">${esc(g.h1)}</h1>${p(g.lead)}
+<noscript><p class="g-note">The calculator needs JavaScript. The method and a worked example are below.</p></noscript></header>
+${sec('how', g.formula ? 'How it is calculated' : 'What you get', dl(g.formula || g.steps || []))}
+${g.example ? sec('ex', 'Worked example', `<p class="g-setup"><b>${esc(EXAMPLE_LABEL)}:</b> ${esc(g.example.setup)}</p><ol>${g.example.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol><p class="g-take">${esc(g.example.takeaway)}</p>`) : ''}
+${g.read && g.read.length ? sec('read', 'How to read the result', dl(g.read)) : ''}
+${sec('faq', 'Questions', g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary>${p(a)}</details>`).join(''))}
+${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools →</a></p>`)}
+<footer class="g-foot">${g.sources.length ? `<p><b>Sources:</b> ${g.sources.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join('; ')}.</p>` : ''}
+<p>Monthwick is a free planning tool, not financial, legal or tax advice. Your numbers stay in your browser. <a href="/methodology#${esc(t.id)}">Methodology</a> · Reviewed ${esc(fmtDay(GUIDES_UPDATED))} · <a href="${esc(url)}">${esc(BASE().replace(/^https?:\/\//, '') + url)}</a></p></footer>
+</article>`;
+}
+const EXAMPLE_LABEL = 'Example';
+const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 export function toolPage(t) {
-  return appPage({ path: `/tools/${t.id}`, title: `${t.name}: free founder tool · Monthwick`, description: `${t.desc} Free, no sign-up, runs in your browser. Part of Monthwick's 24 connected founder tools.`, image: `/og/tool/${t.id}.png`,
-    extra: ld({ '@context': 'https://schema.org', ...appLd({ name: `${t.name} · Monthwick`, url: `${BASE()}/tools/${t.id}`, description: t.desc }), publisher: { '@type': 'Organization', name: 'Monthwick', url: BASE() + '/' } }) });
+  const g = GUIDES[t.id], url = `${BASE()}/tools/${t.id}`;
+  const title = g ? `${g.title} | Monthwick` : `${t.name}: free founder tool · Monthwick`;
+  const description = g ? g.desc : `${t.desc} Free, no sign-up, runs in your browser. Part of Monthwick's 24 connected founder tools.`;
+  const graph = [
+    { ...appLd({ name: g ? cleanTitle(g.h1) : t.name, url, description: g ? g.lead : t.desc }), '@id': url + '#app', applicationSubCategory: CATS[t.cat] + ' calculator', inLanguage: 'en', dateModified: GUIDES_UPDATED, ...(g ? { keywords: g.kw } : {}) },
+    { '@type': 'BreadcrumbList', itemListElement: [['Monthwick', BASE() + '/'], ['Tools', BASE() + '/tools'], [t.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    ...(g ? [{ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])
+  ];
+  return appPage({ path: `/tools/${t.id}`, title, description, image: `/og/tool/${t.id}.png`, body: guideHtml(t),
+    extra: ld({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': BASE() + '/#org', name: 'Monthwick', url: BASE() + '/', logo: BASE() + '/icon.png' }, ...graph] }) });
+}
+
+/** The workbench itself is an app screen, not a landing page: crawlers follow its links but do not index it. */
+export function workbenchPage() {
+  return appPage({ path: '/app', title: 'Workbench · Monthwick', robots: 'noindex, follow' });
 }
 
 const MARK_SVG = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>';
@@ -84,9 +136,66 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
   return shell({ title: `${title} · Monthwick`, noindex: true, body: `<div class="panel cta"><span class="tag ${status === 'ok' ? 'alive' : 'dead'}"><i></i>${status === 'ok' ? 'Done' : 'Not found'}</span><h3 style="margin-top:14px">${esc(title)}</h3><p>${text}</p><a class="btn" href="${esc(cta[0])}">${esc(cta[1])} <span class="ar">→</span></a></div>` });
 }
 
+/** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/stats', '2026-12-08']];
 export function sitemap() {
-  const urls = ['/', '/app', '/sponsors', '/work', '/stats', ...TOOLS.map(t => `/tools/${t.id}`)];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${esc(BASE() + u)}</loc><changefreq>${u === '/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u === '/app' ? '0.6' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`;
+  const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
-export const robots = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /p/\nSitemap: ${BASE()}/sitemap.xml\n`;
+
+// Search and AI-answer crawlers are welcome on public pages: being cited by AI assistants is part of how
+// founders find Monthwick. Private and transactional paths are closed to every crawler.
+// Passports (/p/) and wicks (/w/) stay crawlable: they carry noindex, and crawlers must fetch a page to see that.
+const CLOSED = ['/admin', '/api/', '/go/', '/s/', '/u/'];
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended'];
+export const robots = () => [
+  ['User-agent: *', ...AI_BOTS.map(b => `User-agent: ${b}`)].join('\n'),
+  'Allow: /', ...CLOSED.map(p => `Disallow: ${p}`), '', `Sitemap: ${BASE()}/sitemap.xml`, ''
+].join('\n');
+
+/** llms.txt (llmstxt.org): a short, plain map of the site for AI assistants. */
+export function llmsTxt() {
+  const B = BASE();
+  return `# Monthwick
+
+> Monthwick (monthwick.cv) is a free, no-sign-up web workbench for startup founders. You enter cash, monthly spending, monthly revenue and growth once, and 24 connected tools use the same numbers: runway and zero-cash date, Paul Graham's default alive test, when to start fundraising, how much to raise, dilution, post-money SAFE conversion, unit economics, burn multiple, investor updates, a shareable Startup Passport, and growth and founder-wellbeing tools. Numbers stay in the user's browser. Supports USD, INR (lakh and crore), EUR and GBP.
+
+Key facts:
+- Free, with no account, sign-up or trial. Paid for by clearly labelled sponsor slots and optional hands-on work for founders; no data is sold.
+- A planning tool, not financial, legal or tax advice.
+- Every tool page explains its formula and a worked example; the methodology page lists all formulas and sources.
+- The name is "Monthwick" (month + wick), not "Monkwick".
+
+## Tools
+${TOOLS.map(t => `- [${t.name}](${B}/tools/${t.id}): ${t.desc}`).join('\n')}
+
+## About
+- [All tools](${B}/tools): the 24 tools grouped by money, fundraising, customers and founder.
+- [Methodology](${B}/methodology): every formula, the shared assumptions and the sources (Paul Graham, David Sacks, David Skok, Y Combinator, Christoph Janz, Carta via Seedforge).
+- [About Monthwick](${B}/about): what it is, how it is paid for, how data is handled.
+- [Runway spreadsheet vs Monthwick](${B}/compare/runway-spreadsheet): when to use each, with spreadsheet formulas.
+
+## Optional
+- [Full text of every tool guide](${B}/llms-full.txt)
+- [Sponsor a tool](${B}/sponsors)
+- [Work with us](${B}/work)
+`;
+}
+
+/** llms-full.txt: every guide in full, as plain text, for assistants that want the details in one request. */
+export function llmsFullTxt() {
+  const B = BASE();
+  const out = [`# Monthwick: tool guides in full\n\nSource: ${B}/methodology · Reviewed ${GUIDES_UPDATED}. Monthwick is a free planning tool, not financial, legal or tax advice.\n`];
+  for (const t of TOOLS) {
+    const g = GUIDES[t.id]; if (!g) continue;
+    out.push(`## ${g.h1}\nURL: ${B}/tools/${t.id}\nCategory: ${CATS[t.cat]}\n\n${g.lead}\n`);
+    const rows = g.formula || g.steps;
+    if (rows) out.push(`### ${g.formula ? 'How it is calculated' : 'What you get'}\n${rows.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n`);
+    if (g.example) out.push(`### Worked example\n${g.example.setup}\n${g.example.lines.map(l => `- ${l}`).join('\n')}\n${g.example.takeaway}\n`);
+    if (g.read && g.read.length) out.push(`### How to read the result\n${g.read.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n`);
+    out.push(`### Questions\n${g.faq.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')}\n`);
+    if (g.sources.length) out.push(`Sources: ${g.sources.map(([n, u]) => `${n} (${u})`).join('; ')}\n`);
+  }
+  return out.join('\n');
+}
 export { TOOLS, CATS };

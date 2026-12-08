@@ -10,7 +10,7 @@ The project has three parts:
 | **Server** | Database, API, short passport links, preview images, email, admin | `server/` (Node 22, Hono, SQLite via libSQL; Turso when hosted) |
 | **Marketing agent** | Drafts posts, outreach emails and ad plans for Monthwick only, into an approval queue | `agent/` (Claude Managed Agents) |
 
-The marketing plan, in plain language: **[docs/MARKETING.md](docs/MARKETING.md)**. How we grow after launch, and the agent that runs every day: **[marketing/GROWTH-PLAYBOOK.md](marketing/GROWTH-PLAYBOOK.md)**.
+The marketing plan, in plain language: **[docs/MARKETING.md](docs/MARKETING.md)**. How we grow after launch, and the agent that runs every day: **[marketing/GROWTH-PLAYBOOK.md](marketing/GROWTH-PLAYBOOK.md)**. Search (SEO, AI answers and Google Ads), with the ranked backlog: **[docs/SEO-GROWTH-ENGINE.md](docs/SEO-GROWTH-ENGINE.md)**.
 
 ## Run it on your computer
 
