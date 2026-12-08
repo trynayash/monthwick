@@ -4,13 +4,13 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
 const SITE = (process.env.BASE_URL || 'https://www.monthwick.cv').replace(/\/$/, '');
-const TITLE = 'Monthwick · The free founder workbench';
+const TITLE = 'Monthwick: Free Startup Runway Calculator and Founder Tools';
 const DESCRIPTION =
-  'Know the month your cash runs out, and the three moves that change it. 24 free founder tools on one set of numbers: runway, default alive, round planner, SAFE converter, investor updates and a shareable Startup Passport. No sign-up.';
+  'Free startup runway calculator and 24 connected founder tools: know the month your cash runs out, if you are default alive, and when to start raising. No sign-up.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: TITLE,
+  title: { default: TITLE, template: '%s' },
   description: DESCRIPTION,
   applicationName: 'Monthwick',
   alternates: { canonical: '/' },
@@ -26,7 +26,12 @@ export const metadata: Metadata = {
     images: [{ url: '/og/default.png', width: 1200, height: 630, alt: 'Monthwick: the free founder workbench' }],
   },
   twitter: { card: 'summary_large_image' },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' } },
+  // Search Console and Bing Webmaster Tools ownership tokens, set in the host's environment.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } } : {}),
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#fbfaf7', width: 'device-width', initialScale: 1, viewportFit: 'cover' };

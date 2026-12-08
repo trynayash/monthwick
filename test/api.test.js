@@ -32,8 +32,16 @@ test('home, workbench and tool pages render in server mode with meta tags', asyn
   assert.match(h, /<link rel="canonical" href="https:\/\/monthwick\.test\/">/);
   assert.match(home.headers.get('content-security-policy'), /script-src 'self'/);
   const t = await (await req('/tools/runway')).text();
-  assert.match(t, /<title>Runway and zero-cash date: free founder tool/);
+  assert.match(t, /<title>Startup Runway Calculator: [^<]* \| Monthwick<\/title>/);
   assert.match(t, /og\/tool\/runway\.png/);
+  // The tool's own content is in the HTML for crawlers that do not run JavaScript, and the old landing is not.
+  assert.equal((t.match(/<h1[\s>]/g) || []).length, 1);
+  assert.match(t, /<h1 id="g-title">Startup runway calculator<\/h1>/);
+  assert.match(t, /Worked example/);
+  assert.match(t, /<div id="site" hidden>/);
+  assert.match(t, /href="\/tools\/alive"/);
+  const app = await (await req('/app')).text();
+  assert.match(app, /<meta name="robots" content="noindex, follow">/);
   assert.equal((await req('/tools/nope')).status, 404);
 });
 
@@ -57,7 +65,7 @@ test('a shared wick renders from the link alone, with its own preview image', as
 test('short addresses redirect, and the home page carries structured data and an icon', async () => {
   for (const [from, to] of [['/sponsor', '/sponsors'], ['/runway', '/tools/runway'], ['/passport', '/tools/passport']]) {
     const r = await req(from);
-    assert.equal(r.status, 302, from);
+    assert.equal(r.status, 301, from);
     assert.equal(r.headers.get('location'), to);
   }
   const h = await (await req('/')).text();
@@ -66,17 +74,31 @@ test('short addresses redirect, and the home page carries structured data and an
   for (const t of ['Organization', 'WebSite', 'WebApplication', 'FAQPage']) assert.ok(types.includes(t), t);
   assert.ok(ld['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.length >= 5);
   const tool = await (await req('/tools/safe')).text();
-  assert.equal(JSON.parse(tool.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@type'], 'WebApplication');
+  const tl = JSON.parse(tool.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  for (const t of ['WebApplication', 'BreadcrumbList', 'FAQPage']) assert.ok(tl.some(n => n['@type'] === t), t);
   assert.equal((await req('/icon.png')).headers.get('content-type'), 'image/png');
   assert.equal((await (await req('/site.webmanifest')).json()).name, 'Monthwick');
 });
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 28); // landing, workbench, sponsors, work and 24 tools
+  assert.equal((sm.match(/<url>/g) || []).length, 31); // 7 site pages and 24 tools
+  assert.match(sm, /<loc>https:\/\/monthwick\.test\/tools\/safe<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
+  assert.doesNotMatch(sm, /\/app</); // the workbench is noindex, so it is not in the sitemap
   const rb = await (await req('/robots.txt')).text();
-  assert.match(rb, /Disallow: \/admin/);
-  assert.match(rb, /Disallow: \/p\//);
+  for (const p of ['/admin', '/api/', '/go/']) assert.match(rb, new RegExp(`Disallow: ${p}`));
+  assert.doesNotMatch(rb, /Disallow: \/p\//); // passports are noindex; crawlers must be able to read that
+  assert.match(rb, /User-agent: GPTBot/); assert.match(rb, /Sitemap: https:\/\/monthwick\.test\/sitemap\.xml/);
+});
+
+test('llms.txt and llms-full.txt describe every tool for AI assistants', async () => {
+  const r = await req('/llms.txt');
+  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /text\/plain/);
+  const t = await r.text();
+  assert.match(t, /^# Monthwick\n\n> /);
+  assert.equal((t.match(/\]\(https:\/\/monthwick\.test\/tools\/[a-z0-9]+\)/g) || []).length, 24);
+  const full = await (await req('/llms-full.txt')).text();
+  assert.match(full, /## Post-money SAFE converter/); assert.match(full, /Worked example/);
 });
 
 test('passport: publish, read, update with the key, refuse without it', async () => {
