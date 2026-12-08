@@ -281,6 +281,98 @@ Today's numbers: monthwick.cv/stats
 
 ---
 
+## LinkedIn
+
+Post from your own profile, not the company page. People follow people on LinkedIn.
+
+LinkedIn shows the first two or three lines (about 140 characters on a phone) and hides the rest behind "…see more". The opening below is built to earn that click. **Put the link in the first comment, not the post.** LinkedIn shows posts with outside links to fewer people.
+
+Every number in the example comes from Monthwick's own model, so anyone who checks will get the same answer.
+
+### Launch post
+
+**Attach:** `launch-16x9.mp4` (LinkedIn plays native video in the feed)
+
+```
+Your bank balance is not your runway.
+
+Mixing the two up is how founders start fundraising months too late.
+
+Take one startup:
+$200k in the bank.
+$36k a month going out.
+$11k a month coming in.
+
+The spreadsheet says 8 months of runway. Here's what it doesn't say.
+
+At 5% monthly growth, the cash runs out in month 9. Default dead.
+At 10%, it survives with about $1,750 to spare.
+At 12%, revenue passes spending in month 11 and the bank never drops below $31k.
+
+Same company. Same bank balance. Three different futures. The only thing that changed was the slope.
+
+And the clock is worse than it looks. A seed round takes about 142 days from first meeting to money in the bank (Carta's median). With 8 months left, you need to start raising in about 3, not 8.
+
+Most founders know their balance to the dollar and their slope not at all.
+
+So I built Monthwick.
+
+Type four numbers: cash, monthly spend, monthly revenue and growth. In about 10 seconds you get:
+
+→ the month your cash hits zero
+→ Paul Graham's verdict: default alive or default dead
+→ the growth rate that would flip it
+→ the date you need to start raising
+→ your next three moves, in order
+
+Behind that sit 24 tools that read the same numbers: round planner, SAFE converter, burn multiple, cost of a hire, investor update writer and more. Change your spend once and all 24 update.
+
+Free. No sign-up. Your numbers stay in your browser.
+It works in $, €, £ and ₹, with rupees in lakh and crore.
+
+Link in the first comment.
+
+Run your numbers, then tell me in the comments: alive or dead?
+You don't have to share the number. Just the verdict.
+
+#startups #founders #fundraising
+```
+
+### First comment (post it straight after)
+
+```
+Here it is, free and no sign-up: https://www.monthwick.cv?ref=li
+
+If any sum looks wrong for your business, tell me which one. That's the feedback I'm after.
+```
+
+### Other openings
+
+Swap these in for the first two lines if they suit your voice better.
+
+```
+"How much runway do you have?"
+
+Most founders answer with their bank balance. That's the wrong number, and it's why so many start raising too late.
+```
+
+```
+Two startups. Same $200k in the bank, same $36k monthly spend.
+
+One runs out of cash in month 9. The other never does.
+```
+
+### Replying to comments
+
+- **Reply to every comment in the first hour.** Comments are what LinkedIn shows to more people, and your replies count as comments.
+- **Ask a question back.** "What growth rate are you planning on?" turns one comment into a thread.
+- **If someone says "a spreadsheet does this":** agree. "It does. The difference is that here one change to your spend updates your runway, your raise date and your round plan at once."
+- **Post Tuesday to Thursday, 8:30–10 AM IST** for an Indian network, or 8–10 AM US Eastern (6:30–8:30 PM IST) for a US one.
+
+### Later posts
+
+`LI-2` and `LI-3` in `posts.md` follow on days 2 and 5. LI-3 is the 8-slide carousel. Upload it as a PDF document post: LinkedIn shows documents as swipeable slides, and people tend to spend longer on them.
+
 ## Product Hunt
 
 ### Name
