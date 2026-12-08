@@ -55,7 +55,7 @@ test('a shared wick renders from the link alone, with its own preview image', as
 });
 
 test('short addresses redirect, and the home page carries structured data and an icon', async () => {
-  for (const [from, to] of [['/sponsor', '/#sponsor'], ['/work', '/#work'], ['/runway', '/tools/runway'], ['/passport', '/tools/passport']]) {
+  for (const [from, to] of [['/sponsor', '/sponsors'], ['/runway', '/tools/runway'], ['/passport', '/tools/passport']]) {
     const r = await req(from);
     assert.equal(r.status, 302, from);
     assert.equal(r.headers.get('location'), to);
@@ -71,9 +71,9 @@ test('short addresses redirect, and the home page carries structured data and an
   assert.equal((await (await req('/site.webmanifest')).json()).name, 'Monthwick');
 });
 
-test('sitemap lists every tool and robots keeps private paths out', async () => {
+test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 26);
+  assert.equal((sm.match(/<url>/g) || []).length, 28); // landing, workbench, sponsors, work and 24 tools
   const rb = await (await req('/robots.txt')).text();
   assert.match(rb, /Disallow: \/admin/);
   assert.match(rb, /Disallow: \/p\//);
