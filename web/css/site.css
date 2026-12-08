@@ -4,24 +4,25 @@
 @font-face { font-family: 'Geist Mono'; src: url('../fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --bg: #ffffff;
-  --ink: #0a0a0b;
-  --ink-2: #2b2c30;
-  --mut: #66686f;
-  --mut-2: #9a9ca3;
-  --line: #e7e7ea;
-  --line-2: #f0f0f2;
-  --alu: #f7f7f8;
-  --alu-2: #eeeef0;
-  --night: #141517;
+  --bg: #fbfaf7;
+  --ink: #121212;
+  --ink-2: #2b2a27;
+  --mut: #5f5d58;
+  --mut-2: #8f8c85;
+  --line: #e4e0d8;
+  --line-2: #eeebe4;
+  --alu: #f3f1ec;
+  --alu-2: #ebe8e1;
+  --night: #121212;
   --acc: #ff4f00;
   --acc-ink: #c43c00;
-  --acc-soft: #fff1ea;
+  --acc-soft: #f3f1ec;
   --alive: #0b7a4b;
   --alive-soft: #e8f5ee;
-  --dead: #d42e1c;
+  --dead: #c8301e;
   --dead-soft: #fdeeec;
   --r: 10px;
+  --rule: #d6d1c6;
   --r-sm: 7px;
   --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -761,7 +762,7 @@ body.app-mode { background: var(--alu); }
 .share img { width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 10px; background: var(--night); }
 .share-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-row .btn { flex: 1 1 auto; }
-.wcard { position: relative; overflow: hidden; display: grid; justify-items: start; gap: 4px; padding: 30px 28px; border-radius: 16px; background: var(--night) radial-gradient(circle, #26272b 1px, transparent 1.2px) 0 0 / 16px 16px; color: #a4a6ad; box-shadow: var(--shadow-2); }
+.wcard { position: relative; overflow: hidden; display: grid; justify-items: start; gap: 4px; padding: 30px 28px; border-radius: 12px; background: var(--night) radial-gradient(circle, #26272b 1px, transparent 1.2px) 0 0 / 16px 16px; color: #a4a6ad; box-shadow: var(--shadow-2); }
 .wcard .eyebrow { color: #8c8e95; margin-bottom: 16px; }
 .wcard > b { font-size: clamp(64px, 20vw, 120px); font-weight: 600; letter-spacing: -.06em; line-height: .86; color: #fff; font-variant-numeric: tabular-nums; }
 .wcard > span:not(.eyebrow) { font-size: 22px; letter-spacing: -.03em; margin-top: 10px; }
@@ -913,3 +914,32 @@ body.app-mode { background: var(--alu); }
   .shell { display: block; }
   body.app-mode { background: #fff; }
 }
+
+
+/* ---------- Ledger alignment ----------
+   The workbench shares the landing page's system: warm paper, ink, hairlines, flat buttons.
+   Orange is kept for the flame and for "do this now"; it is not a button colour. */
+body.app-mode { background: var(--bg); }
+.side { background: var(--alu); }
+.top { background: rgba(251, 250, 247, .88); }
+.card, .tiles, .panel, .window, .pcard { box-shadow: none; }
+.btn, .btn.acc { background: var(--ink); border-color: var(--ink); box-shadow: none; border-radius: 8px; }
+.btn:not(.ghost):not(.quiet)::after { display: none; }
+.btn:hover, .btn.acc:hover { background: #2a2a2a; border-color: #2a2a2a; transform: none; box-shadow: none; }
+.btn.ghost { background: #fff; border-color: var(--rule); box-shadow: none; }
+.btn.ghost:hover { background: #fff; border-color: var(--ink); box-shadow: none; }
+.btn.quiet { background: transparent; border-color: transparent; }
+.btn.quiet:hover { background: var(--alu-2); }
+.searchbtn:hover, .bc:hover { border-color: var(--rule); }
+.side .spons { border-color: var(--rule); }
+.banner { border-color: var(--line); background: #fff; box-shadow: inset 2px 0 0 var(--acc); border-radius: 8px; }
+.tag.acc { color: var(--ink); border-color: var(--line); background: #fff; }
+.tbl tr.hi td { background: var(--alu); }
+.ruler { background: #fff; }
+.pview { background: var(--bg); }
+.wcard, .cx-card .og { background: var(--night); }
+.ownbar .p { background: var(--alu-2); }
+.stamp.alive { box-shadow: inset 0 0 0 1px rgba(11, 122, 75, .28); background: transparent; }
+.stamp.dead { box-shadow: inset 0 0 0 1px rgba(200, 48, 30, .28); background: transparent; }
+.wcard .stamp.alive { color: #7fd6a8; box-shadow: inset 0 0 0 1px rgba(127, 214, 168, .35); }
+.wcard .stamp.dead { color: #ff9b8a; box-shadow: inset 0 0 0 1px rgba(255, 155, 138, .35); }
