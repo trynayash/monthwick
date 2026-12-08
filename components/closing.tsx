@@ -117,9 +117,14 @@ export function Footer() {
           <div>
             <a href="/" className="flex w-fit items-center gap-2 text-[15px] font-medium tracking-tight"><Mark />Monthwick</a>
             <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-mute">The free workbench for founders, built around the decisions that keep a company alive.</p>
-            <a href="https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block">
-              <img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height={55} className="h-[55px] w-auto" />
-            </a>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a href="https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer">
+                <img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height={55} className="h-[55px] w-auto" />
+              </a>
+              <a href="https://greateststartups.com/products/monthwick" target="_blank" rel="noopener">
+                <img src="https://greateststartups.com/api/badge/monthwick" alt="Launched on GreatestStartups" height={48} className="h-12 w-auto" />
+              </a>
+            </div>
           </div>
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>

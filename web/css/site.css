@@ -355,7 +355,7 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 .foot h4 { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #6f717a; margin-bottom: 14px; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 14px; }
 .foot a:hover { color: #fff; }
-.foot .sb-badge { display: inline-block; margin-top: 22px; }
+.foot .sb-badge { display: inline-block; margin: 22px 12px 0 0; vertical-align: middle; }
 .foot .sb-badge img { display: block; height: 55px; width: auto; }
 .foot .word { margin-top: 64px; font-size: clamp(64px, 15.4vw, 212px); font-weight: 600; letter-spacing: -.065em; line-height: .8; color: #1f2023; user-select: none; white-space: nowrap; overflow: hidden; padding-bottom: .04em; }
 .foot .word > span { display: inline-block; background: linear-gradient(180deg, #2d2e33 0%, #18191c 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
