@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'mw-api-'));
-Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test' });
+Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example' });
 for (const k of ['SMTP_URL', 'SMTP_HOST', 'MAIL_TRANSPORT', 'OWNER_EMAIL']) delete process.env[k];
 
 let app, db, mail;
@@ -161,6 +161,33 @@ test('events: only known events and real tools are counted', async () => {
   const after = await db.topKeys('tool_open', 1, 50);
   assert.equal(after.find(k => k.key === 'runway').n, before + 1);
   assert.ok(!after.some(k => k.key === 'not-a-tool'));
+});
+
+test('visitor numbers: a first visit takes the next number, a return keeps it, bots and junk get none', async () => {
+  const first = await (await req('/api/visit', { method: 'POST', body: {} })).json();
+  assert.ok(Number.isInteger(first.n) && first.n >= 1);
+  assert.equal(first.coffee, 'https://buymeacoffee.com/example');
+  const second = await (await req('/api/visit', { method: 'POST', body: '' })).json();
+  assert.equal(second.n, first.n + 1);
+  const back = await (await req('/api/visit', { method: 'POST', body: { n: first.n } })).json();
+  assert.equal(back.n, first.n); // a returning browser keeps its number
+  assert.equal(back.total, second.n);
+  const made = await (await req('/api/visit', { method: 'POST', body: { n: 999999 } })).json();
+  assert.equal(made.n, second.n + 1); // a number higher than the total is not believed: treated as new
+  const bot = await (await req('/api/visit', { method: 'POST', body: {}, headers: { 'user-agent': 'Googlebot/2.1' } })).json();
+  assert.equal(bot.n, null);
+  assert.equal(await db.visitorTotal(), made.n);
+  const o = await (await admin('/overview')).json();
+  assert.equal(o.visitors, made.n);
+  assert.equal(o.events30d.visitor_new, 3);
+  assert.equal(o.events30d.visit_return, 1);
+});
+
+test('the coffee link is served on boot and its clicks are counted by place', async () => {
+  assert.equal((await (await req('/api/boot')).json()).coffee, 'https://buymeacoffee.com/example');
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'coffee', key: 'share' } })).status, 204);
+  const o = await (await admin('/overview')).json();
+  assert.deepEqual(o.coffeeByPlace, [{ key: 'share', n: 1 }]);
 });
 
 test('sponsor clicks redirect only to the saved link and are counted', async () => {

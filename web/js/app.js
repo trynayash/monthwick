@@ -5,6 +5,7 @@ import {
   passportUrl, hashPassportUrl, siteBase, b64d, SYM, toast, copyText, api, track, toolHref, appHref, homeHref, MARK, or
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
+import { initVisitor } from './visitor.js';
 import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick, burnInfo } from './motion.js';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -645,6 +646,7 @@ function init() {
   document.addEventListener('submit', e => { if (e.target.id === 'fSponsor') { e.preventDefault(); submitLead(e.target, 'sponsor'); } if (e.target.id === 'fWork') { e.preventDefault(); submitLead(e.target, 'client'); } });
   render(false);
   initMotion();
+  if (SERVER) initVisitor();
   loadBoot().then(() => {
     $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
     if (route.view === 'landing' || route.view === 'pass') { renderTiers(); renderStats(); } else renderApp();

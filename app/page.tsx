@@ -6,6 +6,7 @@ import { Companies, How, Tools, Try } from '@/components/sections';
 import { ShareDialog } from '@/components/share-dialog';
 import { Story } from '@/components/story';
 import { Rule, Toaster } from '@/components/ui';
+import { WelcomeToast } from '@/components/visitor';
 import { FAQ } from '@/lib/faq';
 
 // The page is static; rebuilt hourly so the dates in the sample are never stale.
@@ -52,6 +53,7 @@ export default function Home() {
       </main>
       <Footer />
       <ShareDialog />
+      <WelcomeToast />
       <Toaster />
     </>
   );

@@ -63,8 +63,10 @@ const VIEWS = {
     const byDay = Object.fromEntries((o.toolOpenSeries || []).map(x => [x.day, x.n]));
     const series = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10); return { day: d, n: byDay[d] || 0 }; });
     const max = Math.max(1, ...series.map(x => x.n)), any = series.some(x => x.n);
+    const ev = o.events30d || {};
     $('#page').innerHTML = head('Overview', 'Real numbers from this server. No cookies, no personal data in analytics.') +
       `<div class="tiles">${[['Passports', o.passports, `${o.passportsWeek} this week`], ['Passport views', o.passportViews, 'all time'], ['Tool opens', o.toolOpens30d, 'last 30 days'], ['Letter readers', o.subscribers, 'not unsubscribed'], ['New leads', o.leadsNew, `${o.leadsTotal} total`], ['Drafts to review', o.draftsPending, `${o.emailsSentToday} emails sent today`]].map(([l, v, s]) => `<div><small>${l}</small><b>${fmt(v)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+      <div class="tiles">${[['Visitors', o.visitors, 'all time, one per browser'], ['New visitors', ev.visitor_new, 'last 30 days'], ['Return visits', ev.visit_return, 'last 30 days'], ['Shares', ev.share, 'last 30 days'], ['Wick card views', ev.wick_view, 'last 30 days'], ['Coffee clicks', ev.coffee, (o.coffeeByPlace || []).slice(0, 2).map(x => `${x.key} ${x.n}`).join(', ') || 'last 30 days']].map(([l, v, s]) => `<div><small>${l}</small><b>${fmt(v || 0)}</b><span>${esc(s)}</span></div>`).join('')}</div>
       <div class="grid2">${card('Tool opens, last 30 days', `<div class="cb">${any ? `<div class="spark">${series.map(x => `<i title="${x.day}: ${x.n}" style="height:${x.n / max * 100}%"></i>`).join('')}</div><div class="sparkx"><span>${series[0].day.slice(5)}</span><span>peak ${fmt(max)} a day</span><span>today</span></div>` : '<p class="mut">No visits yet.</p>'}</div>`)}
       ${card('Top tools', table([{ l: 'Tool' }, { l: 'Opens', r: 1 }], (o.topTools || []).map(t => `<tr><td>${esc(t.key)}</td><td class="r">${fmt(t.n)}</td></tr>`), 'No tool opens yet.'))}</div>
       ${card('Setup', `<div class="cb checklist">
@@ -165,6 +167,7 @@ function planHTML(c) {
 /* ---------- Drafts ---------- */
 function intent(d) {
   if (d.channel === 'x') return ['Open in X', `https://x.com/intent/post?text=${encodeURIComponent(d.body)}`];
+  if (d.channel === 'threads') return ['Open in Threads', `https://www.threads.net/intent/post?text=${encodeURIComponent(d.body)}`];
   if (d.channel === 'linkedin') return ['Open in LinkedIn', `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(d.body)}`];
   if (d.channel === 'reddit') { const sub = String(d.meta?.community || '').replace(/^\/?r\//i, '').trim(); return ['Open in Reddit', `https://www.reddit.com/${sub ? `r/${encodeURIComponent(sub)}/` : ''}submit?title=${encodeURIComponent(d.title || '')}&text=${encodeURIComponent(d.body)}`]; }
   return null;

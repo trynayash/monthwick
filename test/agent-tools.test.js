@@ -207,9 +207,35 @@ test('finish_run stores the summary on the run', async () => {
 test('startTask explains when setup has not run, and rejects unknown tasks', async () => {
   process.env.AGENT_FILE = join(mkdtempSync(join(tmpdir(), 'mw-agentfile-')), 'missing.json');
   const { startTask, TASKS } = await import('../agent/run.js');
-  assert.deepEqual(Object.keys(TASKS).sort(), ['ads', 'content', 'outreach', 'plan', 'report']);
+  assert.deepEqual(Object.keys(TASKS).sort(), ['ads', 'content', 'growth', 'hottakes', 'outreach', 'plan', 'report']);
   for (const t of Object.values(TASKS)) assert.match(t.message('focus on India'), /focus on India/);
   await assert.rejects(() => startTask('dance'), /Unknown task/);
   await assert.rejects(() => startTask('content'), /npm run agent:setup/);
   assert.equal((await DB.listRuns(50)).filter(r => r.task === 'content').length, 0); // nothing recorded
+});
+
+test('facts include the growth goals; stats include visitors and the funnel', async () => {
+  const facts = await run('get_platform_facts', {});
+  assert.match(facts, /growth goals/i);
+  assert.match(facts, /Ignition/);
+  await DB.nextVisitor(); await DB.track('visitor_new'); await DB.track('tool_open', 'runway');
+  const stats = JSON.parse(await run('get_platform_stats', {}));
+  assert.ok(stats.public.visitors_all_time >= 1);
+  assert.equal(typeof stats.internal.funnel.activation_pct_tool_opens_per_new_visitor, 'number');
+});
+
+test('list_past_runs is the agent memory and leaves out the current run', async () => {
+  const a = await DB.startRun('growth', {});
+  await DB.updateRun(a, { status: 'done', summary: 'Weakest step: spread. Experiment: lead with a wick card.' });
+  const b = await DB.startRun('growth', {});
+  const out = JSON.parse(await run('list_past_runs', { task: 'growth' }, { runId: b }));
+  assert.ok(out.some(r => r.run === a && /wick card/.test(r.report)));
+  assert.ok(!out.some(r => r.run === b));
+});
+
+test('threads and video drafts are checked for length and a hook', async () => {
+  isErr(await run('create_draft', { channel: 'threads', body: 'x'.repeat(501) }));
+  isOk(await run('create_draft', { channel: 'threads', body: 'How many months are left on your wick?' }));
+  isErr(await run('create_draft', { channel: 'video', body: 'Shot 1: a candle.' }));
+  isOk(await run('create_draft', { channel: 'video', title: 'Your runway is lying to you', body: 'Shot 1: a candle burning. VO: you think you have 18 months.' }));
 });

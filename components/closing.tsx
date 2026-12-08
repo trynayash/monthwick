@@ -5,6 +5,7 @@ import { ApiError, EMAIL_RE, subscribe, track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { FAQ } from '@/lib/faq';
 import { Arrow, Button, EASE, Flame, Heading, Label, Mark, Reveal } from './ui';
+import { VisitorCounter } from './visitor';
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
@@ -126,6 +127,9 @@ export function Footer() {
             </nav>
           ))}
         </div>
+
+        <VisitorCounter />
+
         <div className="mt-16 flex flex-col gap-4 border-t border-line py-8 text-[12px] leading-relaxed text-soft md:flex-row md:justify-between">
           <p className="max-w-[90ch]">Sources: Paul Graham, &ldquo;Default Alive or Default Dead?&rdquo; (2015). David Sacks, &ldquo;The Burn Multiple&rdquo; (2020). Christoph Janz, &ldquo;Five ways to build a $100 million business&rdquo; (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta&apos;s 142-day median seed round. The Lonely Entrepreneur founder survey (2026). Monthwick is a planning tool, not financial, legal or tax advice.</p>
           <span className="shrink-0" suppressHydrationWarning>© {new Date().getFullYear()} Monthwick</span>

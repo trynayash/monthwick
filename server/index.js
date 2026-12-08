@@ -111,9 +111,27 @@ app.get('/og/p/:file', async c => {
 
 /* ---------- Public API ---------- */
 app.get('/api/health', c => c.json({ ok: true, storage: db.STORAGE }));
-app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats }); });
+// The Buy Me a Coffee page (or any https tip page). Hidden on the site until it is set.
+const COFFEE_URL = /^https:\/\/\S+$/i.test(env.COFFEE_URL || '') ? env.COFFEE_URL : null;
+app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats, coffee: COFFEE_URL }); });
 
-const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view']);
+// "You are the 1,284th visitor." A browser's first visit takes the next number and keeps it in its own
+// storage; later visits send it back. The server stores only the running total.
+const BOT_UA = /bot|crawl|spider|slurp|preview|fetch|monitor|headless|lighthouse|python|curl|wget/i;
+app.post('/api/visit', async c => {
+  c.header('Cache-Control', 'no-store');
+  let b = {}; try { b = JSON.parse(await c.req.text()); } catch { /* an empty body is a first visit */ }
+  const total = await db.visitorTotal();
+  const n = Number(b?.n);
+  if (Number.isInteger(n) && n > 0 && n <= total) { await db.track('visit_return'); return c.json({ n, total, coffee: COFFEE_URL }); }
+  if (BOT_UA.test(c.req.header('user-agent') || '')) return c.json({ n: null, total, coffee: COFFEE_URL });
+  try { limit(c, 'visit', 20, 3600_000); } catch { return c.json({ n: null, total, coffee: COFFEE_URL }); } // stops one address inflating the count
+  const next = await db.nextVisitor();
+  await db.track('visitor_new');
+  return c.json({ n: next, total: next, coffee: COFFEE_URL }, 201);
+});
+
+const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee']);
 app.post('/api/events', async c => {
   limit(c, 'ev', 240, 60_000);
   let b; try { b = JSON.parse(await c.req.text()); } catch { return c.body(null, 204); }
