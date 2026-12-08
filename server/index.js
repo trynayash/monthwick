@@ -113,7 +113,14 @@ app.get('/og/p/:file', async c => {
 app.get('/api/health', c => c.json({ ok: true, storage: db.STORAGE }));
 // The Buy Me a Coffee page (or any https tip page). Hidden on the site until it is set.
 const COFFEE_URL = /^https:\/\/\S+$/i.test(env.COFFEE_URL || '') ? env.COFFEE_URL : null;
-app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats, coffee: COFFEE_URL }); });
+// A booking page (cal.com or similar) for 15-minute reviews. The buttons stay hidden until it is set.
+const BOOKING_URL = /^https:\/\/\S+$/i.test(env.BOOKING_URL || '') ? env.BOOKING_URL : null;
+app.get('/api/boot', async c => {
+  const [sponsors, stats, foundingTaken] = await Promise.all([db.activeSponsors(), db.publicStats(), db.foundingTaken()]);
+  return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } });
+});
+// The public /stats page reads this. Totals only; cached for five minutes at the edge.
+app.get('/api/stats', async c => c.json(await db.statsPage(30), 200, { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' }));
 
 // "You are the 1,284th visitor." A browser's first visit takes the next number and keeps it in its own
 // storage; later visits send it back. The server stores only the running total.
@@ -131,7 +138,7 @@ app.post('/api/visit', async c => {
   return c.json({ n: next, total: next, coffee: COFFEE_URL }, 201);
 });
 
-const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee']);
+const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee', 'book']);
 app.post('/api/events', async c => {
   limit(c, 'ev', 240, 60_000);
   let b; try { b = JSON.parse(await c.req.text()); } catch { return c.body(null, 204); }
@@ -303,14 +310,20 @@ function cleanSponsor(b, partial) {
   const s = {};
   for (const k of ['name', 'line', 'url', 'placement', 'starts_on', 'ends_on']) if (b[k] !== undefined) s[k] = str(b[k], k === 'line' ? 140 : 300);
   if (b.active !== undefined) s.active = !!b.active;
+  if (b.founding !== undefined) s.founding = !!b.founding;
   if (!partial && (!s.name || !s.line || !s.url || !s.placement)) throw new Bad('Name, line, link and placement are required.');
   if (s.url && !/^https:\/\//i.test(s.url)) throw new Bad('The link must start with https://');
   if (s.placement && !/^(headline|cat:(money|raise|grow|you)|tool:[a-z0-9]+)$/.test(s.placement)) throw new Bad('Placement must be headline, cat:<money|raise|grow|you> or tool:<tool id>.');
   if (s.placement?.startsWith('tool:') && !tool(s.placement.slice(5))) throw new Bad('Unknown tool in placement.');
+  if (s.founding && s.placement && !s.placement.startsWith('tool:')) throw new Bad('Founding sponsors take a single tool slot.');
   for (const k of ['starts_on', 'ends_on']) if (s[k] && !/^\d{4}-\d{2}-\d{2}$/.test(s[k])) throw new Bad('Dates must look like 2027-01-31.');
   return s;
 }
-A.post('/sponsors', async c => c.json({ ok: true, id: await db.addSponsor(cleanSponsor(await body(c))) }, 201));
+A.post('/sponsors', async c => {
+  const s = cleanSponsor(await body(c));
+  if (s.founding && await db.foundingTaken() >= db.FOUNDING_SLOTS) throw new Bad(`All ${db.FOUNDING_SLOTS} founding slots are taken. Add this one at the standard price.`);
+  return c.json({ ok: true, id: await db.addSponsor(s) }, 201);
+});
 A.patch('/sponsors/:id', async c => c.json({ ok: await db.updateSponsor(Number(c.req.param('id')), cleanSponsor(await body(c), true)) }));
 A.delete('/sponsors/:id', async c => c.json({ ok: await db.deleteSponsor(Number(c.req.param('id'))) }));
 

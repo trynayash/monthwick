@@ -85,7 +85,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 export function sitemap() {
-  const urls = ['/', '/app', '/sponsors', '/work', ...TOOLS.map(t => `/tools/${t.id}`)];
+  const urls = ['/', '/app', '/sponsors', '/work', '/stats', ...TOOLS.map(t => `/tools/${t.id}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${esc(BASE() + u)}</loc><changefreq>${u === '/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u === '/app' ? '0.6' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`;
 }
 export const robots = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /p/\nSitemap: ${BASE()}/sitemap.xml\n`;

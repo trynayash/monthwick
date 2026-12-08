@@ -43,7 +43,7 @@ function Field({ field, profile }: { field: (typeof FIELDS)[number]; profile: Pr
           value={draft ?? grouped(value, profile.cur)}
           placeholder="0"
           suppressHydrationWarning
-          onFocus={e => { setDraft(value ? String(value) : ''); requestAnimationFrame(() => e.target.select()); }}
+          onFocus={e => { const start = value ? String(value) : ''; setDraft(start); const el = e.target; requestAnimationFrame(() => { if (el.value === start) el.select(); }); }}
           onChange={e => { setDraft(e.target.value); setNumber(field.key, num(e.target.value)); }}
           onBlur={() => setDraft(null)}
         />
@@ -56,6 +56,53 @@ function Field({ field, profile }: { field: (typeof FIELDS)[number]; profile: Pr
         suppressHydrationWarning
         onChange={e => setNumber(field.key, Number(e.target.value))}
       />
+    </div>
+  );
+}
+
+/** One compact number box for the phone hero. Same formatting and store as the instrument's fields. */
+function QuickField({ field, profile }: { field: (typeof FIELDS)[number]; profile: Profile }) {
+  const id = useId();
+  const value = profile[field.key];
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label htmlFor={id} className="flex min-w-0 flex-col gap-1 bg-card px-3 py-2.5 focus-within:shadow-[inset_0_-2px_0_var(--color-ink)]">
+      <span className="truncate text-[11.5px] text-soft">{field.label}</span>
+      <span className="flex items-baseline gap-0.5 font-mono">
+        {field.unit === 'money' && <Live className="text-[15px] text-soft">{SYMBOL[profile.cur]}</Live>}
+        <input
+          id={id} inputMode="decimal" autoComplete="off" enterKeyHint="next" placeholder="0" suppressHydrationWarning
+          className="tnum w-full min-w-0 bg-transparent text-[19px] font-medium tracking-tight text-ink outline-none placeholder:text-soft"
+          value={draft ?? grouped(value, profile.cur)}
+          onFocus={e => { const start = value ? String(value) : ''; setDraft(start); const el = e.target; requestAnimationFrame(() => { if (el.value === start) el.select(); }); }}
+          onChange={e => { setDraft(e.target.value); setNumber(field.key, num(e.target.value)); }}
+          onBlur={() => setDraft(null)}
+        />
+        {field.unit === 'pct' && <span className="shrink-0 text-[11px] text-soft">%/mo</span>}
+      </span>
+    </label>
+  );
+}
+
+/** The four numbers, compact, for phones: typing redraws the candle right below them. */
+export function QuickNumbers({ className }: { className?: string }) {
+  const { profile, ready } = useWorkbench();
+  return (
+    <div className={cn('overflow-hidden rounded-xl border border-rule bg-rule', className)}>
+      <div className="flex items-center justify-between gap-3 bg-card px-3 py-2">
+        <span className="text-[12px] text-mute">Your four numbers</span>
+        <div className="flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
+          {CURRENCIES.map(code => (
+            <button key={code} type="button" aria-pressed={ready && profile.cur === code} onClick={() => setCurrency(code)} suppressHydrationWarning
+              className={cn('min-w-7 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors', profile.cur === code ? 'bg-card text-ink shadow-sm' : 'text-soft')}>
+              {SYMBOL[code]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-px grid grid-cols-2 gap-px">
+        {FIELDS.map(f => <QuickField key={f.key} field={f} profile={profile} />)}
+      </div>
     </div>
   );
 }

@@ -121,6 +121,10 @@ CREATE TABLE IF NOT EXISTS agent_runs (
 );
 `);
 
+// Columns added after launch. CREATE TABLE IF NOT EXISTS leaves existing tables alone, so add them here.
+if (!(await db.prepare('PRAGMA table_info(sponsors)').all()).some(c => c.name === 'founding'))
+  await db.exec('ALTER TABLE sponsors ADD COLUMN founding INTEGER NOT NULL DEFAULT 0');
+
 export const now = () => new Date().toISOString();
 export const today = () => new Date().toISOString().slice(0, 10);
 export const token = (n = 16) => randomBytes(n).toString('base64url');
@@ -217,7 +221,29 @@ export async function publicStats() {
   return { passports, passportsWeek, passportViews, toolOpens30d, subscribers, visitors };
 }
 
+/* Everything on the public /stats page: daily totals only, no cookies, nothing about any one person. */
+export async function statsPage(days = 30) {
+  const since = `-${days} days`;
+  const [base, totals, newSeries, returnSeries, toolSeries, top] = await Promise.all([
+    publicStats(),
+    eventTotals(days),
+    eventSeries('visitor_new', days),
+    eventSeries('visit_return', days),
+    eventSeries('tool_open', days),
+    db.prepare(`SELECT key, SUM(count) AS n FROM events_daily WHERE name = 'tool_open' AND key <> '' AND day >= date('now', ?) GROUP BY key ORDER BY n DESC LIMIT 8`).all(since)
+  ]);
+  return {
+    ...base, days,
+    newVisitors: totals.visitor_new || 0, returnVisits: totals.visit_return || 0, toolOpens: totals.tool_open || 0,
+    shares: (totals.share || 0) + (totals.passport_copy || 0), wickViews: totals.wick_view || 0, passportViewsRecent: totals.passport_view || 0,
+    series: { newVisitors: newSeries, returnVisits: returnSeries, toolOpens: toolSeries }, topTools: top
+  };
+}
+
 /* ---------- Sponsors ---------- */
+// Founding sponsors: the first five tool slots, at a price locked in for as long as they stay.
+export const FOUNDING_SLOTS = 5;
+export const foundingTaken = () => count('SELECT COUNT(*) AS n FROM sponsors WHERE founding = 1');
 export const activeSponsors = () => db.prepare(`SELECT id, name, line, url, placement FROM sponsors
   WHERE active = 1 AND (starts_on IS NULL OR starts_on <= date('now')) AND (ends_on IS NULL OR ends_on >= date('now'))`).all();
 export async function sponsorClick(id) {
@@ -338,14 +364,14 @@ export function listLeads({ status, kind, limit = 200 } = {}) {
 export const setLeadStatus = async (id, status) => (await db.prepare('UPDATE leads SET status = ? WHERE id = ?').run(status, id)).changes > 0;
 export const listSponsors = () => db.prepare('SELECT * FROM sponsors ORDER BY active DESC, id DESC').all();
 export async function addSponsor(s) {
-  const r = await db.prepare('INSERT INTO sponsors (name, line, url, placement, starts_on, ends_on, active, created_at) VALUES (?,?,?,?,?,?,?,?)')
-    .run(s.name, s.line, s.url, s.placement, s.starts_on || null, s.ends_on || null, s.active === false ? 0 : 1, now());
+  const r = await db.prepare('INSERT INTO sponsors (name, line, url, placement, starts_on, ends_on, active, founding, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+    .run(s.name, s.line, s.url, s.placement, s.starts_on || null, s.ends_on || null, s.active === false ? 0 : 1, s.founding ? 1 : 0, now());
   return r.lastInsertRowid;
 }
 export async function updateSponsor(id, s) {
-  const cols = ['name', 'line', 'url', 'placement', 'starts_on', 'ends_on', 'active'].filter(k => s[k] !== undefined);
+  const cols = ['name', 'line', 'url', 'placement', 'starts_on', 'ends_on', 'active', 'founding'].filter(k => s[k] !== undefined);
   if (!cols.length) return false;
-  return (await db.prepare(`UPDATE sponsors SET ${cols.map(c => c + ' = ?').join(', ')} WHERE id = ?`).run(...cols.map(c => c === 'active' ? (s[c] ? 1 : 0) : (s[c] || null)), id)).changes > 0;
+  return (await db.prepare(`UPDATE sponsors SET ${cols.map(c => c + ' = ?').join(', ')} WHERE id = ?`).run(...cols.map(c => c === 'active' || c === 'founding' ? (s[c] ? 1 : 0) : (s[c] || null)), id)).changes > 0;
 }
 export const deleteSponsor = async id => (await db.prepare('DELETE FROM sponsors WHERE id = ?').run(id)).changes > 0;
 export const listSubscribers = ({ confirmedOnly = false } = {}) =>

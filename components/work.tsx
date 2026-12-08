@@ -1,5 +1,6 @@
 'use client';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { boot, track } from '@/lib/api';
 import { metrics, money, monthsShort, pct, verdict } from '@/lib/model';
 import { useWorkbench } from '@/lib/store';
 import { Field, LeadForm } from './forms';
@@ -17,6 +18,9 @@ export function WorkPage() {
   const m = useMemo(() => metrics(p, side), [p, side]);
   // Only real numbers are worth attaching: not the sample, and not an empty profile.
   const hasOwn = !sample && !m.empty;
+  // The booking link comes from the server (BOOKING_URL); without it the button does not show.
+  const [booking, setBooking] = useState<string | null>(null);
+  useEffect(() => { boot().then(b => setBooking(b.booking ?? null)).catch(() => {}); }, []);
   const snapshot = () =>
     `${p.name || 'Unnamed startup'} (${p.stage}, ${p.cur}). ${verdict(m).title}. Runway ${monthsShort(m.flat)} at flat revenue. Revenue ${money(p.mrr, p.cur)}/mo growing ${pct(p.growth, p.cur)}/mo, ${Math.round(p.customers)} customers, burn ${money(p.burn, p.cur)}/mo, cash ${money(p.cash, p.cur)}.${p.raise ? ` Raising ${money(p.raise, p.cur)} at ${money(p.pre, p.cur)} pre.` : ''}`;
 
@@ -46,6 +50,12 @@ export function WorkPage() {
                 </div>
               </Reveal>
             ))}
+            {booking && (
+              <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-6 text-[15px]">
+                <span className="text-mute">Need eyes on your numbers first?</span>
+                <a href={booking} target="_blank" rel="noopener" onClick={() => track('book', 'work')} className="font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">Book a 15-min review →</a>
+              </li>
+            )}
           </ol>
           <Reveal delay={0.1}>
             <LeadForm kind="client" title="Tell us where you are" intro="A short note is enough. If it is a fit, we suggest a 30-minute call." submit="Send" note="We read every message." done="We read every message and reply within two working days." extra={d => ({ snapshot: d.snap && hasOwn ? snapshot() : '' })}>
