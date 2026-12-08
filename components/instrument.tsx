@@ -138,13 +138,13 @@ export function Instrument() {
           <div className="mr-1 flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
             {CURRENCIES.map(code => (
               <button key={code} type="button" aria-pressed={ready && c === code} onClick={() => setCurrency(code)}
-                className={cn('rounded px-2 py-1 font-mono text-[11px] transition-colors', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
+                className={cn('min-h-8 min-w-8 rounded px-2 py-1 font-mono text-[12px] transition-colors sm:min-h-7 sm:min-w-7', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
                 {SYMBOL[code]}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Sample</button>
-          <button type="button" onClick={startBlank} className="rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink">Start blank</button>
+          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="min-h-9 rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink sm:min-h-7">Sample</button>
+          <button type="button" onClick={startBlank} className="min-h-9 rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink sm:min-h-7">Start blank</button>
         </div>
       </div>
 

@@ -440,13 +440,13 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 .sponsorline .tag { flex: none; }
 .sponsorline a.s { color: var(--ink); font-weight: 500; }
 .sponsorline a.s:hover { text-decoration: underline; text-underline-offset: 3px; }
-.sponsorline .end { margin-left: auto; color: var(--mut); }
+.sponsorline .end { margin-left: auto; color: var(--mut); padding: 4px 0; }
 .sponsorline .end:hover { color: var(--ink); }
 
 .fgrid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .fgrid.four .w { grid-column: span 2; }
 details.more { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
-details.more summary { cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 500; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+details.more summary { cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 500; color: var(--ink); display: inline-flex; gap: 8px; align-items: center; min-height: 32px; }
 details.more summary::-webkit-details-marker { display: none; }
 details.more summary::before { content: '+'; font: 500 14px var(--mono); color: var(--mut); width: 10px; }
 details.more[open] summary::before { content: '\2212'; }
@@ -457,6 +457,8 @@ details.more .fgrid { margin-top: 16px; }
 body.app-mode { background: var(--alu); }
 .shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: #fbfbfb; display: flex; flex-direction: column; }
+/* The tool list is taller than the screen: without this the column squeezes the search button to ~21px. */
+.side > * { flex-shrink: 0; }
 .side .head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px; }
 .side .head .brand { font-size: 16px; }
 .ws { margin: 4px 10px 8px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: var(--shadow-1); text-align: left; width: calc(100% - 20px); }
