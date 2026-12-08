@@ -25,7 +25,7 @@ People typing these searches already want the tool. This is the highest-intent t
 
 **Campaign:** Search only (turn off Display and Search Partners) · Maximise clicks with a $1.50 bid cap · Locations: India, United States, United Kingdom, Canada, Singapore, UAE, Australia · Language: English
 
-### Ad group A: Runway → `https://www.monthwick.cv/runway?ref=g-runway`
+### Ad group A: Runway → `https://www.monthwick.cv/tools/runway?ref=g-runway`
 
 Keywords (phrase match):
 ```
@@ -54,7 +54,7 @@ Type cash, spend, revenue and growth. See the date your cash runs out. Free, no 
 Runway on flat revenue and at your growth rate, plus what to do next. Nothing to install.
 ```
 
-### Ad group B: Default alive → `https://www.monthwick.cv/alive?ref=g-alive`
+### Ad group B: Default alive → `https://www.monthwick.cv/tools/alive?ref=g-alive`
 
 Keywords:
 ```

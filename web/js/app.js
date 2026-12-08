@@ -21,6 +21,7 @@ const ICON = {
 };
 let boot = { sponsors: [], stats: null, contact: CONFIG.contactEmail };
 let route = { view: 'landing' };
+const firstTool = { id: (location.pathname.match(/^\/tools\/([a-z0-9]+)\/?$/) || [])[1], title: document.title };
 let instReady = false;
 
 /* ---------- Routing ---------- */
@@ -333,7 +334,19 @@ function renderApp() {
   const hs = boot.sponsors.find(s => s.placement === 'headline');
   $('#sideSpons').innerHTML = hs ? `<span class="tag acc" style="margin-bottom:6px">Headline partner</span><br><a href="${sponsorHref(hs)}" target="_blank" rel="sponsored noopener"><b>${esc(hs.name)}</b></a> · ${esc(hs.line)}` : '<b>Your name here.</b> Reach founders while they plan their runway and raise.';
   if (route.view === 'app') renderOverview(); else renderTool(route.id);
+  placeGuide();
   refreshShell();
+}
+// Tool pages arrive with a server-rendered guide (method, example, questions). Show it under the tool it
+// was written for; the tool's own heading is the page's h1 once the app is running.
+function placeGuide() {
+  const g = $('#guide'); if (!g) return;
+  const main = $('#app .main');
+  if (main && g.parentElement !== main) {
+    main.appendChild(g);
+    const h = g.querySelector('h1'); if (h) { const h2 = document.createElement('h2'); h2.id = h.id; h2.className = 'g-h'; h2.innerHTML = h.innerHTML; h.replaceWith(h2); }
+  }
+  g.hidden = !(route.view === 'tool' && route.id === g.dataset.tool);
 }
 function refreshShell() {
   const P = store.P;
@@ -412,7 +425,8 @@ function toolSponsor(t) {
 }
 function renderTool(id) {
   const t = tool(id), i = TOOLS.indexOf(t), prev = TOOLS[(i - 1 + TOOLS.length) % TOOLS.length], next = TOOLS[(i + 1) % TOOLS.length];
-  document.title = `${t.name} · Monthwick`;
+  // Keep the server's search title for the tool this page was loaded for; other tools get a short one.
+  document.title = id === firstTool.id ? firstTool.title : `${t.name} · Monthwick`;
   $('#crumbs').innerHTML = `<a href="${appHref}">Workbench</a><i>/</i><span>${CATS[t.cat]}</span><i>/</i><b>${esc(t.name)}</b>`;
   const hasIn = t.f.length || (t.l && t.l.length);
   $('#page').innerHTML = `

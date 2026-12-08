@@ -7,7 +7,7 @@ import { Arrow, Button, EASE, Mark } from './ui';
 
 const LINKS = [
   { href: '/#how', label: 'How it works' },
-  { href: '/#tools', label: 'Tools' },
+  { href: '/tools', label: 'Tools' },
   { href: '/#passport', label: 'Passport' },
   { href: '/sponsors', label: 'Sponsors' },
   { href: '/#faq', label: 'Questions' },

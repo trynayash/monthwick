@@ -67,7 +67,7 @@ app.use('/js/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({ 
 
 /* ---------- Pages ---------- */
 app.get('/', c => c.html(R.appPage({ path: '/' })));
-app.get('/app', c => c.html(R.appPage({ path: '/app', title: 'Workbench · Monthwick' })));
+app.get('/app', c => c.html(R.workbenchPage()));
 app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t)) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
 app.get('/p/:slug', async c => {
   const p = await db.getPassport(c.req.param('slug'), true);
@@ -84,10 +84,16 @@ app.get('/w/:code', async c => {
   return c.html(R.wickPage(w), 200, { 'Cache-Control': 'public, max-age=3600' });
 });
 // Short, sayable addresses used in posts, emails and ads.
-for (const [from, to] of [['/sponsor', '/sponsors'], ['/letter', '/#letter'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
+// Short addresses are permanent, so search engines pass their links on to the real page.
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
+// These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
+for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
 app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 app.get('/robots.txt', c => c.text(R.robots()));
+const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+app.get('/llms.txt', txt(R.llmsTxt));
+app.get('/llms-full.txt', txt(R.llmsFullTxt));
 
 /* ---------- Preview images ---------- */
 const pngCache = new Map();
