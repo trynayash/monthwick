@@ -373,6 +373,93 @@ One runs out of cash in month 9. The other never does.
 
 `LI-2` and `LI-3` in `posts.md` follow on days 2 and 5. LI-3 is the 8-slide carousel. Upload it as a PDF document post: LinkedIn shows documents as swipeable slides, and people tend to spend longer on them.
 
+## Instagram
+
+### Carousel post
+
+**Attach:** `carousel-01.png` to `carousel-08.png`
+```
+Every startup is a candle. 🕯️
+
+How many months are left on yours?
+
+Four numbers, ten seconds, and you know whether you're default alive. Free, no sign-up. Link in bio.
+
+#startup #founder #startuplife #fundraising #runway #indianstartups #buildinpublic #saas
+```
+
+### Stories
+
+**Day 1** · attach `story-01.png` with a link sticker
+```
+https://www.monthwick.cv?ref=ig
+```
+
+**Product Hunt day** · attach `story-02.png` with a link sticker
+```
+[your Product Hunt link]
+```
+
+## Threads
+
+### Launch post
+
+**Attach:** `launch-9x16.mp4`
+```
+Every startup is a candle. Every month, a little less wick.
+
+I built a free tool that tells you how many months you have left and whether you're default alive. Four numbers, no sign-up.
+
+monthwick.cv
+```
+
+## Reels, YouTube Shorts and TikTok
+
+### Launch video
+
+**Attach:** `launch-9x16.mp4`
+
+**YouTube title**
+```
+Is your startup default alive? Find out in 10 seconds
+```
+
+**Caption**
+```
+Default dead at 5% growth. Default alive at 12%. Same company.
+
+Find your number: monthwick.cv (free, no sign-up)
+
+#startup #founder #runway #fundraising
+```
+
+## WhatsApp and Telegram groups
+
+### Group message
+
+**Attach:** `ad-01-question.png`
+```
+Quick one for the founders here: do you know, to the month, when your cash runs out?
+
+I built a free tool that works it out from four numbers and tells you if you're default alive. No sign-up, nothing leaves your phone. Works in lakh and crore.
+
+https://www.monthwick.cv?ref=wa
+
+Would love to know what it gets wrong.
+```
+
+## Direct messages
+
+### To founders who'll post their wick
+
+```
+Hey [name], I launched Monthwick today. It tells you your runway and whether you're default alive from four numbers.
+
+Small favour: could you try it and, if you're comfortable, press "Share your wick" and post the card? It only shows months left and the verdict. Here's mine: [your /w/ link]
+
+No worries at all if you'd rather not share yours. Honest feedback helps just as much.
+```
+
 ## Reddit
 
 Reddit punishes anything that reads like an ad. The rules below are the strictest version the guides report. They change often, so **read each subreddit's sidebar and pinned posts the day you post**.
@@ -755,6 +842,40 @@ Thanks,
 - **Same day:** the launch letter to subscribers.
 - **Following week:** the P.S. topic (the 142-day raise) as letter No. 2, built around the "when to start raising" tool: https://www.monthwick.cv/tools/timeline
 
+## Hacker News
+
+### Show HN
+
+**Title**
+```
+Show HN: Monthwick – runway and "default alive" from four numbers, no sign-up
+```
+
+**URL**
+```
+https://www.monthwick.cv
+```
+
+**First comment**
+```
+Hi HN. Monthwick is a set of founder calculators that share one set of inputs.
+
+You enter cash, monthly spend, monthly revenue and monthly growth. It works out the month cash hits zero, and Paul Graham's default-alive test: hold spending flat, compound revenue at the growth rate, and check whether revenue passes spending before cash goes below zero. It also finds the growth rate that flips the answer (a bisection over the same simulation) and the date to start raising, working back from Carta's 142-day median for a seed round.
+
+24 tools read the same inputs: round planner, post-money SAFE conversion, burn multiple, unit economics, cost of a hire, an investor update draft and so on. Change one input and they all update.
+
+Some technical notes:
+
+- No accounts and no cookies. Inputs live in localStorage. The server only stores something if you publish a "Passport" page, and then only the fields you tick.
+- The workbench is plain JavaScript with no build step. The landing page is Next.js. Hono serves the API, libSQL (Turso) stores passports and daily counts, and preview images are SVG rendered to PNG with resvg.
+- No third-party scripts (the CSP is script-src 'self'). Analytics are daily totals counted on the server, and they're public at /stats.
+- Each tool page has a server-rendered explanation with the formula, a worked example and sources. The worked examples are recomputed from the real model in the test suite, so the text can't drift from the code.
+
+The model is deliberately simple: flat spending, one compounding growth rate, no seasonality. I'd rather it be legible than clever, but I'd like to hear where that makes it wrong enough to mislead someone.
+
+Disclosure: it's free. The plan is to pay for it with one clearly labelled sponsor line per tool (no tracking) and paid 15-minute reviews.
+```
+
 ## Product Hunt
 
 ### Name
@@ -781,19 +902,25 @@ A free workbench for founders. Type cash, spend, revenue and growth once, and 24
 ```
 
 ### Topics
+```
 Startups · Fundraising · Finance · Productivity
+```
 
 ### Links
-- Website: `https://www.monthwick.cv?ref=ph`
-- Pricing: Free
+```
+Website: https://www.monthwick.cv?ref=ph
+Pricing: Free
+```
 
 ### Gallery, in this order
-1. `ph-01-hero.png`: the question and the candle
-2. `ph-02-instrument.png`: four numbers in, the verdict out
-3. `ph-03-moves.png`: next moves, ranked
-4. `ph-04-passport.png`: the Startup Passport
-5. `ph-05-wick.png`: the share card
-6. `launch-16x9.mp4`: the 20-second demo
+```
+1. ph-01-hero.png: the question and the candle
+2. ph-02-instrument.png: four numbers in, the verdict out
+3. ph-03-moves.png: next moves, ranked
+4. ph-04-passport.png: the Startup Passport
+5. ph-05-wick.png: the share card
+6. launch-16x9.mp4: the 20-second demo
+```
 
 ### First comment (post it the moment the launch goes live)
 
