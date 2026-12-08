@@ -8,6 +8,8 @@ export const CONSOLE_URL = id => `https://platform.claude.com/workspaces/${proce
 export const SETUP_HINT = 'The marketing agent is not set up yet. Run: npm run agent:setup';
 
 export function readAgentIds({ required = true } = {}) {
+  // Scheduled runs (GitHub Actions) have no data/ folder: they pass the ids printed by agent:setup as settings.
+  if (process.env.AGENT_ID && process.env.AGENT_ENVIRONMENT_ID) return { agent_id: process.env.AGENT_ID, environment_id: process.env.AGENT_ENVIRONMENT_ID };
   if (!existsSync(/*turbopackIgnore: true*/ AGENT_FILE)) { if (required) throw new Error(SETUP_HINT); return null; }
   let ids;
   try { ids = JSON.parse(readFileSync(/*turbopackIgnore: true*/ AGENT_FILE, 'utf8')); } catch { throw new Error(`${AGENT_FILE} is not valid JSON. Delete it and run: npm run agent:setup`); }

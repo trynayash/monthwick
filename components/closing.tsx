@@ -5,6 +5,7 @@ import { ApiError, EMAIL_RE, subscribe, track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { FAQ } from '@/lib/faq';
 import { Arrow, Button, EASE, Eyebrow, Mark, Reveal } from './ui';
+import { CoffeeLink, VisitorLine } from './visitor';
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
@@ -105,6 +106,7 @@ export function Footer() {
           <div>
             <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight"><Mark />Monthwick</span>
             <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-mute">The free workbench for founders, built around the decisions that keep a company alive.</p>
+            <CoffeeLink place="footer-brand" className="mt-5 h-9 rounded-full bg-ink px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-coal">Free forever. Buy us a coffee</CoffeeLink>
           </div>
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>
@@ -133,7 +135,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-line py-8 text-xs leading-relaxed text-soft md:flex-row md:justify-between">
           <p className="max-w-[90ch]">Sources: Paul Graham, &ldquo;Default Alive or Default Dead?&rdquo; (2015). David Sacks, &ldquo;The Burn Multiple&rdquo; (2020). Christoph Janz, &ldquo;Five ways to build a $100 million business&rdquo; (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta&apos;s 142-day median seed round. The Lonely Entrepreneur founder survey (2026). Monthwick is a planning tool, not financial, legal or tax advice.</p>
-          <span className="shrink-0">© {new Date().getFullYear()} Monthwick</span>
+          <span className="flex shrink-0 flex-col gap-1 md:items-end"><VisitorLine /><span>© {new Date().getFullYear()} Monthwick</span></span>
         </div>
       </div>
     </footer>

@@ -51,6 +51,27 @@ Google: target what founders type when they need a specific tool (runway calcula
 
 Write a clear rationale with a stop rule and what to measure for each plan. Save each with create_campaign. Check list_campaigns first and do not duplicate an existing plan.${withNotes(notes)}`
   },
+  growth: {
+    title: 'Daily growth loop',
+    description: 'Finds the weakest step of the funnel, judges yesterday\'s experiment, starts today\'s, and drafts today\'s posts.',
+    message: notes => `Today is ${today()}. Run Monthwick's daily growth loop. This runs every day, so keep it tight and build on yesterday.
+
+1. Read get_platform_facts (it includes the growth goals and stages), get_platform_stats with days 7 and with days 30, list_past_runs (task growth), and list_drafts for approved, rejected and pending drafts.
+2. Scoreboard: say which stage Monthwick is in, and for each funnel step (reach, activation, spread, pull, own the audience, money) the number now and the target. Name the single weakest step.
+3. Judge yesterday: if a past growth run started an experiment, say whether its number moved and whether to keep, change or drop it. If there is no history, set today's numbers as the baseline.
+4. Today's experiment: one change aimed at the weakest step, the one number that will show whether it worked, and the day to judge it. It must be something the team can do in under an hour, or something you can draft.
+5. Draft today's posts with create_draft, scheduled for today or tomorrow: one X post, one LinkedIn post and one Threads post. At most one of them may be a hot take (follow the hot-take rules and label it in notes). If drafts are already pending for today, write fewer, not more: the queue should never grow faster than the team can review it.
+6. finish_run, in this order: the scoreboard, the verdict on yesterday, today's experiment, the drafts you made (ids), and at most three things a person should do today, each under an hour (for example "reply to every comment on yesterday's post", "send the 5 sponsor emails waiting in the queue", "post the wick card from the launch thread in r/StartUpIndia's weekly promotion thread"). Write it so tomorrow's run can pick it up.${withNotes(notes)}`
+  },
+  hottakes: {
+    title: 'Hot takes',
+    description: 'A week of sharp, true, debate-starting posts about runway and fundraising, each with its counter-argument.',
+    message: notes => `Today is ${today()}. Draft a week of hot takes for Monthwick.
+
+Write 5 contrarian posts for X (one may be a 2-4 post thread, saved as separate drafts in order), 2 for LinkedIn written as the maker, and 1 short-video script (channel video) built around the strongest take, for Reels, Shorts and TikTok.
+
+Each take attacks a common founder habit or belief about money, runway, hiring or fundraising, and is backed by the maths of one named Monthwick tool or a source in the facts. Link to that tool with make_link. Follow every hot-take rule in your instructions, put "hot take" and the strongest counter-argument in each draft's notes, and end each post with a question people will want to answer. Read list_drafts first and do not reuse an angle from the last 30 days.${withNotes(notes)}`
+  },
   report: {
     title: 'Marketing report',
     description: 'What happened in the last 30 days and what to do next.',
