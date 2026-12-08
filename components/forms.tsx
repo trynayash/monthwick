@@ -70,6 +70,7 @@ export function LeadForm({ kind, title, intro, submit, note, done, extra, childr
               <Button type="submit" size="lg" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : submit} <Arrow /></Button>
               <span className={cn('text-sm', error ? 'text-dead' : 'text-soft')} role={error ? 'alert' : undefined}>{error || note}</span>
             </div>
+            <p className="mt-4 text-[12px] text-soft">We use these details only to reply to you. See our <a href="/privacy" className="underline decoration-rule underline-offset-2 hover:text-ink">Privacy Policy</a>.</p>
           </motion.form>
         )}
       </AnimatePresence>

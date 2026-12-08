@@ -83,7 +83,7 @@ test('short addresses redirect, and the home page carries structured data and an
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 36); // 12 site pages and 24 tools
+  assert.equal((sm.match(/<url>/g) || []).length, 38); // 14 site pages and 24 tools
   assert.match(sm, /\/stats</);
   const { ARTICLES } = await import('../lib/articles.ts');
   const llms = await (await req('/llms.txt')).text();
@@ -345,6 +345,6 @@ test('IndexNow: the key file is served, other .txt names are not, and the ping l
   const { payload } = await import('../scripts/indexnow.js');
   const all = payload('https://monthwick.test', 'test0123indexnowkey', []);
   assert.equal(all.host, 'monthwick.test'); assert.equal(all.keyLocation, 'https://monthwick.test/test0123indexnowkey.txt');
-  assert.equal(all.urlList.length, 36); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
+  assert.equal(all.urlList.length, 38); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
   assert.deepEqual(payload('https://monthwick.test', 'k'.repeat(8), ['/guides']).urlList, ['https://monthwick.test/guides']);
 });

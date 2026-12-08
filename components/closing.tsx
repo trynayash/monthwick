@@ -90,6 +90,7 @@ export function Closing() {
           <div>
             <h3 className="text-[20px] font-medium tracking-[-0.015em]">The weekly letter</h3>
             <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-paper' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>
+            <p className="mt-1 text-[12px] text-white/40">Your email is used only for the letter. <a href="/privacy" className="underline decoration-white/30 underline-offset-2 hover:text-white/70">Privacy Policy</a></p>
           </div>
           <form onSubmit={onSubmit} noValidate className="flex items-center gap-2 border-b border-white/30 pb-2 transition-colors focus-within:border-white">
             <label htmlFor="letter-email" className="sr-only">Email address</label>
@@ -157,7 +158,7 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line py-8 text-[12px] leading-relaxed text-soft md:flex-row md:justify-between">
           <p className="max-w-[90ch]">Sources: Paul Graham, &ldquo;Default Alive or Default Dead?&rdquo; (2015). David Sacks, &ldquo;The Burn Multiple&rdquo; (2020). Christoph Janz, &ldquo;Five ways to build a $100 million business&rdquo; (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta&apos;s 142-day median seed round. The Lonely Entrepreneur founder survey (2026). Monthwick is a planning tool, not financial, legal or tax advice.</p>
-          <span className="shrink-0" suppressHydrationWarning>© {new Date().getFullYear()} Monthwick</span>
+          <span className="flex shrink-0 gap-4"><a href="/privacy" className="hover:text-ink">Privacy</a><a href="/terms" className="hover:text-ink">Terms</a><span suppressHydrationWarning>© {new Date().getFullYear()} Monthwick</span></span>
         </div>
       </div>
     </footer>
