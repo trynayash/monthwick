@@ -13,8 +13,10 @@ const SERVICES: [string, string][] = [
 ];
 
 export function WorkPage() {
-  const { profile: p, side } = useWorkbench();
+  const { profile: p, side, sample } = useWorkbench();
   const m = useMemo(() => metrics(p, side), [p, side]);
+  // Only real numbers are worth attaching: not the sample, and not an empty profile.
+  const hasOwn = !sample && !m.empty;
   const snapshot = () =>
     `${p.name || 'Unnamed startup'} (${p.stage}, ${p.cur}). ${verdict(m).title}. Runway ${monthsShort(m.flat)} at flat revenue. Revenue ${money(p.mrr, p.cur)}/mo growing ${pct(p.growth, p.cur)}/mo, ${Math.round(p.customers)} customers, burn ${money(p.burn, p.cur)}/mo, cash ${money(p.cash, p.cur)}.${p.raise ? ` Raising ${money(p.raise, p.cur)} at ${money(p.pre, p.cur)} pre.` : ''}`;
 
@@ -46,16 +48,18 @@ export function WorkPage() {
             ))}
           </ol>
           <Reveal delay={0.1}>
-            <LeadForm kind="client" title="Tell us where you are" intro="A short note is enough. If it is a fit, we suggest a 30-minute call." submit="Send" note="We read every message." done="We read every message and reply within two working days." extra={d => ({ snapshot: d.snap ? snapshot() : '' })}>
+            <LeadForm kind="client" title="Tell us where you are" intro="A short note is enough. If it is a fit, we suggest a 30-minute call." submit="Send" note="We read every message." done="We read every message and reply within two working days." extra={d => ({ snapshot: d.snap && hasOwn ? snapshot() : '' })}>
               <Field label="Your name" name="name" required autoComplete="name" />
               <Field label="Startup" name="company" autoComplete="organization" />
               <Field label="Email" name="email" type="email" required wide autoComplete="email" />
               <Field label="What do you need?" name="topic" type="select" required wide options={[...SERVICES.map(s => s[0]), 'Something else']} />
               <Field label="Anything we should know?" name="message" type="textarea" wide placeholder="Stage, timeline, what you have tried" />
-              <label className="flex items-start gap-3 text-sm text-mute sm:col-span-2">
-                <input type="checkbox" name="snap" defaultChecked className="mt-0.5 size-4 accent-ink" />
-                Attach my Monthwick snapshot (runway, verdict, revenue and growth)
-              </label>
+              {hasOwn && (
+                <label className="flex items-start gap-3 text-sm text-mute sm:col-span-2">
+                  <input type="checkbox" name="snap" defaultChecked className="mt-0.5 size-4 accent-ink" />
+                  Attach my Monthwick snapshot (runway, verdict, revenue and growth)
+                </label>
+              )}
             </LeadForm>
           </Reveal>
         </div>

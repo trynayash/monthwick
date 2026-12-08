@@ -81,6 +81,7 @@ img, svg { display: block; max-width: 100%; }
 .btn .ar { display: inline-block; transition: transform .35s var(--eo); }
 .btn:hover .ar { transform: translateX(3px); }
 .btn[disabled] { opacity: .45; pointer-events: none; }
+@media (hover: none) and (pointer: coarse) { .kbd { display: none !important; } } /* no keyboard shortcuts on touch screens */
 .kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 500 11px/1 var(--mono); color: var(--mut); background: #fff; }
 .tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); font: 500 11.5px/1 var(--mono); color: var(--mut); background: #fff; white-space: nowrap; }
 .tag.alive { color: var(--alive); border-color: #c7e6d5; background: var(--alive-soft); }

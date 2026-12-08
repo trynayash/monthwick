@@ -133,7 +133,7 @@ export function Instrument() {
       {/* Title bar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3 sm:px-6">
         <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /></span>
-        <Live className="text-[13px] text-mute">{sample ? 'Sample: Counterly, pre-seed' : profile.name && profile.name !== SAMPLE.name ? `${profile.name}, ${profile.stage.toLowerCase()}` : 'Your numbers'}</Live>
+        <Live className="text-[13px] text-mute">{sample ? 'Sample: Counterly, a made-up startup' : profile.name && profile.name !== SAMPLE.name ? `${profile.name}, ${profile.stage.toLowerCase()}` : 'Your numbers'}</Live>
         <div className="ml-auto flex items-center gap-1">
           <div className="mr-1 flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
             {CURRENCIES.map(code => (

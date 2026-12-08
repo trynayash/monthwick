@@ -6,7 +6,8 @@ import { BLANK, BLANK_SIDE, CURRENCIES, RAISE_DAYS_DEFAULT, SAMPLE, SAMPLE_SIDE,
 
 export interface Workbench { profile: Profile; side: Side; sample: boolean; ready: boolean }
 
-const SERVER_STATE: Workbench = { profile: SAMPLE, side: SAMPLE_SIDE, sample: true, ready: false };
+// Before the browser's own numbers load, render the empty state: new visitors start with their own blank profile.
+const SERVER_STATE: Workbench = { profile: BLANK, side: BLANK_SIDE, sample: false, ready: false };
 const listeners = new Set<() => void>();
 let state: Workbench | null = null;
 
@@ -26,15 +27,42 @@ interface SavedSide {
   timeline?: { days?: number | string; buf?: number | string };
 }
 
+// Sample CRM deals and pulse days, used to clean browsers that saved them as their own (see scrubSample).
+const SAMPLE_DEALS = ['Sharma Hardware', 'BuildRight Supplies', 'Patel Paints & Tools', 'Metro Fasteners', 'Gupta Building Mart', 'City Tiles'];
+const SAMPLE_DAYS = ['2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'];
+const KEEP: (keyof Profile)[] = ['cash', 'burn', 'mrr', 'growth', 'cur'];
+
+/** One-time clean-up for browsers that saved sample fields as their own. Mirrors scrubSample in web/js/core.js. */
+function scrubSample(): void {
+  if (get<number>('v', 0) >= 2) return;
+  if (!get<boolean>('sample', false)) {
+    const p = get<Partial<Profile> | null>('p', null);
+    if (p && p.name === SAMPLE.name && p.oneLiner === SAMPLE.oneLiner) {
+      const out: Record<string, unknown> = { ...p };
+      for (const k of Object.keys(SAMPLE) as (keyof Profile)[]) if (!KEEP.includes(k) && p[k] === SAMPLE[k]) out[k] = BLANK[k];
+      set('p', out);
+    }
+    const s = get<{ crm?: { deals?: { n?: string }[] }; pulse?: { hist?: { d?: string }[] } } | null>('s', null);
+    if (s && typeof s === 'object') {
+      if (Array.isArray(s.crm?.deals)) s.crm.deals = s.crm.deals.filter(d => !SAMPLE_DEALS.includes(d?.n ?? ''));
+      if (Array.isArray(s.pulse?.hist)) s.pulse.hist = s.pulse.hist.filter(h => !SAMPLE_DAYS.includes(h?.d ?? ''));
+      set('s', s);
+    }
+  }
+  set('v', 2);
+}
+
 function load(): Workbench {
-  const saved = get<Partial<Profile>>('p', {});
-  const profile: Profile = { ...SAMPLE, ...saved };
+  scrubSample();
+  const sample = get<boolean>('sample', false) === true;
+  const saved = get<Partial<Profile> | null>('p', null);
+  const profile: Profile = saved ? { ...BLANK, ...saved } : { ...(sample ? SAMPLE : BLANK) };
   if (!CURRENCIES.includes(profile.cur)) profile.cur = 'USD';
   const s = get<SavedSide | null>('s', null);
   const side: Side = s
     ? { pulse: s.pulse?.hist?.at(-1)?.v ?? null, deals: s.crm?.deals?.length ?? 0, raiseDays: num(s.timeline?.days ?? RAISE_DAYS_DEFAULT), buffer: num(s.timeline?.buf ?? BLANK_SIDE.buffer) }
-    : SAMPLE_SIDE;
-  return { profile, side, sample: get<boolean>('sample', true), ready: true };
+    : sample ? SAMPLE_SIDE : BLANK_SIDE;
+  return { profile, side, sample, ready: true };
 }
 function emit(next: Workbench): void { state = next; listeners.forEach(l => l()); }
 
@@ -52,12 +80,15 @@ export function useWorkbench(): Workbench {
 
 export type NumberField = 'cash' | 'burn' | 'mrr' | 'growth';
 
-/** Change one number. The first edit turns the sample into the founder's own profile. */
+/** Change one number. The first edit while the sample shows replaces it with the founder's own, empty profile. */
 export function setNumber(field: NumberField, value: number): void {
   const cur = snapshot();
-  const profile = { ...cur.profile, [field]: value };
+  // While the sample shows, the first change starts an empty profile: no sample field is kept as the founder's own.
+  const fresh = cur.sample;
+  const profile = fresh ? { ...BLANK, cur: cur.profile.cur, [field]: value } : { ...cur.profile, [field]: value };
   set('p', profile); set('sample', false);
-  emit({ ...cur, profile, sample: false });
+  if (fresh) set('s', {});
+  emit({ ...cur, profile, side: fresh ? BLANK_SIDE : cur.side, sample: false });
 }
 export function setCurrency(cur: Currency): void {
   const now = snapshot();
