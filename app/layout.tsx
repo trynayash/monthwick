@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
+import { Arrival } from '@/components/arrival';
 
 const SITE = (process.env.BASE_URL || 'https://www.monthwick.cv').replace(/\/$/, '');
 const TITLE = 'Monthwick: Free Startup Runway Calculator and Founder Tools';
@@ -39,7 +40,7 @@ export const viewport: Viewport = { themeColor: '#fbfaf7', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">{children}<Arrival /></body>
     </html>
   );
 }

@@ -53,6 +53,16 @@ async function route() {
 const head = (title, sub, end = '') => `<div class="ph"><div><span class="eyebrow">Admin</span><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${end ? `<div class="end">${end}</div>` : ''}</div>`;
 const card = (title, body, end = '') => `<section class="card" style="margin-bottom:16px"><div class="ch"><h2>${title}</h2>${end ? `<div class="end">${end}</div>` : ''}</div>${body}</section>`;
 const table = (cols, rows, empty = 'Nothing here yet.') => rows.length ? `<div class="tbl" style="padding:6px 20px 14px"><table><thead><tr>${cols.map(c => `<th${c.r ? ' class="r"' : ''}>${c.l}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
+// Traffic channels from web/js/source.js. Grouped totals first (search, AI assistants, ads...), then each channel.
+const GROUPS = { search: 'Search engines', ai: 'AI assistants', ad: 'Paid ads', social: 'Social and communities', ref: 'Tagged links', site: 'Other websites', direct: 'Direct or unknown' };
+function sourcesCard(rows) {
+  const sum = (k, xs) => xs.reduce((a, r) => a + r[k], 0), rate = (o, a) => (a ? `${Math.round(o / a * 100)}%` : '–');
+  const groups = Object.entries(GROUPS).map(([g, l]) => { const xs = rows.filter(r => r.group === g); return { l, a: sum('arrivals', xs), o: sum('opens', xs), p: sum('publishes', xs) }; }).filter(x => x.a || x.o);
+  const tr = (l, a, o, p) => `<tr><td>${esc(l)}</td><td class="r">${fmt(a)}</td><td class="r">${fmt(o)}</td><td class="r">${rate(o, a)}</td><td class="r">${fmt(p)}</td></tr>`;
+  const cols = [{ l: 'Channel' }, { l: 'Arrivals', r: 1 }, { l: 'Tool opens', r: 1 }, { l: 'Opens per arrival', r: 1 }, { l: 'Passports', r: 1 }];
+  return card('Where visitors come from, last 30 days', table(cols, groups.map(x => tr(x.l, x.a, x.o, x.p)), 'No arrivals counted yet.') +
+    (rows.length ? `<details style="padding:0 20px 14px"><summary class="mut">Every channel (ads by ref tag, e.g. ad:g-runway)</summary>${table(cols, rows.slice(0, 40).map(r => tr(r.key, r.arrivals, r.opens, r.publishes)))}</details>` : ''));
+}
 
 /* ---------- Views ---------- */
 const VIEWS = {
@@ -69,6 +79,7 @@ const VIEWS = {
       <div class="tiles">${[['Visitors', o.visitors, 'all time, one per browser'], ['New visitors', ev.visitor_new, 'last 30 days'], ['Return visits', ev.visit_return, 'last 30 days'], ['Shares', ev.share, 'last 30 days'], ['Wick card views', ev.wick_view, 'last 30 days'], ['Coffee clicks', ev.coffee, (o.coffeeByPlace || []).slice(0, 2).map(x => `${x.key} ${x.n}`).join(', ') || 'last 30 days']].map(([l, v, s]) => `<div><small>${l}</small><b>${fmt(v || 0)}</b><span>${esc(s)}</span></div>`).join('')}</div>
       <div class="grid2">${card('Tool opens, last 30 days', `<div class="cb">${any ? `<div class="spark">${series.map(x => `<i title="${x.day}: ${x.n}" style="height:${x.n / max * 100}%"></i>`).join('')}</div><div class="sparkx"><span>${series[0].day.slice(5)}</span><span>peak ${fmt(max)} a day</span><span>today</span></div>` : '<p class="mut">No visits yet.</p>'}</div>`)}
       ${card('Top tools', table([{ l: 'Tool' }, { l: 'Opens', r: 1 }], (o.topTools || []).map(t => `<tr><td>${esc(t.key)}</td><td class="r">${fmt(t.n)}</td></tr>`), 'No tool opens yet.'))}</div>
+      ${sourcesCard(o.sources || [])}
       ${card('Setup', `<div class="cb checklist">
         <div><span class="tag alive"><i></i>On</span><span>Admin is on.</span></div>
         <div>${o.mail ? '<span class="tag alive"><i></i>On</span><span>Email is set up: confirmations, owner alerts and approved outreach can be sent.</span>' : '<span class="tag dead"><i></i>Off</span><span>Email is off. Add <code>SMTP_URL</code>, <code>MAIL_FROM</code> and <code>MAIL_POSTAL_ADDRESS</code> to .env and restart.</span>'}</div>

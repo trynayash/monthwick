@@ -34,7 +34,7 @@ export async function visit(n: number | null): Promise<Visit> {
   return (await r.json()) as Visit;
 }
 
-type EventName = 'cta' | 'sample' | 'share' | 'lead' | 'subscribe' | 'coffee';
+type EventName = 'cta' | 'sample' | 'share' | 'lead' | 'subscribe' | 'coffee' | 'arrival';
 /** Counts an action as a daily total. No cookies, no identifiers. */
 export function track(name: EventName, key = ''): void {
   try { navigator.sendBeacon('/api/events', new Blob([JSON.stringify({ name, key })], { type: 'application/json' })); } catch { /* counting is optional */ }

@@ -341,7 +341,7 @@ export async function api(path, opts = {}) {
   if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
   return j;
 }
-const EVENTS = new Set(['tool_open', 'passport_publish', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee']);
+const EVENTS = new Set(['tool_open', 'tool_open_by', 'passport_publish', 'publish_by', 'arrival', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee']);
 export function track(name, key = '') {
   if (!SERVER || !EVENTS.has(name)) return;
   try { navigator.sendBeacon('/api/events', new Blob([JSON.stringify({ name, key })], { type: 'application/json' })); } catch (e) {}

@@ -1,7 +1,7 @@
 // Server-rendered HTML: the app shell with per-page meta tags, public passport pages, and small notice pages.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { passCard, CONFIG } from '../web/js/core.js';
+import { passCard, CONFIG, needG, BLANK, RAISE_DAYS_DEFAULT } from '../web/js/core.js';
 import { TOOLS, CATS } from '../web/js/tools.js';
 import { GUIDES } from '../web/js/guides.js';
 
@@ -151,7 +151,7 @@ export function sitemap() {
 // founders find Monthwick. Private and transactional paths are closed to every crawler.
 // Passports (/p/) and wicks (/w/) stay crawlable: they carry noindex, and crawlers must fetch a page to see that.
 const CLOSED = ['/admin', '/api/', '/go/', '/s/', '/u/'];
-const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended'];
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'DuckAssistBot', 'MistralAI-User', 'Meta-ExternalAgent', 'Amazonbot'];
 export const robots = () => [
   ['User-agent: *', ...AI_BOTS.map(b => `User-agent: ${b}`)].join('\n'),
   'Allow: /', ...CLOSED.map(p => `Disallow: ${p}`), '', `Sitemap: ${BASE()}/sitemap.xml`, ''
@@ -206,6 +206,46 @@ export function llmsFullTxt() {
     out.push(`### Questions\n${g.faq.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')}\n`);
     if (g.sources.length) out.push(`Sources: ${g.sources.map(([n, u]) => `${n} (${u})`).join('; ')}\n`);
   }
+  out.push(guidesFullTxt(B));
   return out.join('\n');
 }
+
+/* The /guides articles in plain text, with their main tables. The numbers come from the same model as the tools;
+   test/guides.test.js checks them against lib/research.ts, which the article pages use. */
+export const guideFacts = {
+  share: (net, salary) => { const c = salary * 1.25 / 12; return c / (net + c); },
+  alive: (cover, runway) => { const burn = 100000, mrr = cover * burn; return needG({ ...BLANK, cash: runway * (burn - mrr), burn, mrr }); },
+  toStart: (days, cushion) => days / 30.4375 + cushion,
+  daysLeft: (runway, days, cushion) => Math.round(runway * 30.4375 - days - cushion * 30.4375),
+};
+function guidesFullTxt(B) {
+  const F = guideFacts, D = RAISE_DAYS_DEFAULT, pc = v => `${Math.round(v * 100)}%`, k = v => `$${v / 1000}k`;
+  const tbl = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n');
+  const burns = [25000, 50000, 100000, 200000], sal = [80000, 120000, 160000, 200000], cov = [0.1, 0.25, 0.5, 0.75, 0.9], run = [6, 9, 12, 18, 24];
+  const late = d => (d > 0 ? `${d} days to start` : `${-d} days late`);
+  return `# Guides: original analysis
+
+## How much runway does a hire cost?
+URL: ${B}/guides/runway-cost-of-a-hire
+
+The share of runway one hire uses is its fully loaded monthly cost divided by (net burn + that cost). It does not depend on cash in the bank. Loaded cost assumes 25% on-costs on top of salary; revenue held flat.
+
+${tbl(['Net burn a month', ...sal.map(s => `${k(s)} salary`)], burns.map(b => [k(b), ...sal.map(s => pc(F.share(b, s)))]))}
+
+## How much growth do you need to be default alive?
+URL: ${B}/guides/growth-needed-to-be-default-alive
+
+Monthly revenue growth needed to reach profit before cash runs out, with spending held flat (Paul Graham's default alive test). It depends only on months of runway at flat revenue and the share of spending revenue covers, not on company size or currency.
+
+${tbl(['Revenue covers', ...run.map(r => `${r} months runway`)], cov.map(c => [`${pc(c)} of spending`, ...run.map(r => `${F.alive(c, r).toFixed(1)}%`)]))}
+
+## When should you start fundraising?
+URL: ${B}/guides/when-to-start-fundraising
+
+Start raising when runway at flat revenue equals the time a round takes plus the cash cushion you want at close. Round length: ${D} days, Carta's median seed round as cited by Seedforge (2026). With a 3-month cushion the line is ${F.toStart(D, 3).toFixed(1)} months of runway.
+
+${tbl(['Runway today', '3-month cushion', '6-month cushion'], run.map(r => [`${r} months`, late(F.daysLeft(r, D, 3)), late(F.daysLeft(r, D, 6))]))}
+`;
+}
+
 export { TOOLS, CATS };

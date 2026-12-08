@@ -18,6 +18,8 @@
     "agent:setup": "node agent/setup.js",
     "agent": "node agent/cli.js",
     "marketing": "node scripts/marketing.js",
+    "ads:export": "node scripts/google-ads.js",
+    "indexnow": "node scripts/indexnow.js",
     "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {

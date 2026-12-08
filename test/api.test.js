@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'mw-api-'));
-Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example' });
+Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example', INDEXNOW_KEY: 'test0123indexnowkey' });
 for (const k of ['SMTP_URL', 'SMTP_HOST', 'MAIL_TRANSPORT', 'OWNER_EMAIL']) delete process.env[k];
 
 let app, db, mail;
@@ -287,4 +287,27 @@ test('unknown API paths return JSON 404, pages return HTML 404', async () => {
   const p = await req('/nope');
   assert.equal(p.status, 404);
   assert.match(await p.text(), /Page not found/);
+});
+
+test('traffic channels: only coarse channel labels are accepted, and the admin groups them', async () => {
+  for (const key of ['search:google', 'ai:chatgpt', 'ad:g-runway']) await req('/api/events', { method: 'POST', body: { name: 'arrival', key } });
+  await req('/api/events', { method: 'POST', body: { name: 'tool_open_by', key: 'ai:chatgpt' } });
+  await req('/api/events', { method: 'POST', body: { name: 'publish_by', key: 'ai:chatgpt' } });
+  for (const key of ['https://chatgpt.com/c/123', 'ai:chat gpt', 'person@example.com', 'x'.repeat(80)]) await req('/api/events', { method: 'POST', body: { name: 'arrival', key } });
+  const o = await (await admin('/overview')).json();
+  const chat = o.sources.find(r => r.key === 'ai:chatgpt');
+  assert.deepEqual({ a: chat.arrivals, o: chat.opens, p: chat.publishes, g: chat.group }, { a: 1, o: 1, p: 1, g: 'ai' });
+  assert.ok(o.sources.some(r => r.key === 'ad:g-runway'));
+  assert.ok(o.sources.every(r => /^(direct|(search|ai|social|ad|ref|site):[a-z0-9._-]{1,50})$/.test(r.key)), 'no URLs or free text stored');
+});
+
+test('IndexNow: the key file is served, other .txt names are not, and the ping lists every sitemap URL', async () => {
+  const r = await req('/test0123indexnowkey.txt');
+  assert.equal(r.status, 200); assert.equal(await r.text(), 'test0123indexnowkey');
+  assert.notEqual((await req('/someotherkey1234.txt')).status, 200);
+  const { payload } = await import('../scripts/indexnow.js');
+  const all = payload('https://monthwick.test', 'test0123indexnowkey', []);
+  assert.equal(all.host, 'monthwick.test'); assert.equal(all.keyLocation, 'https://monthwick.test/test0123indexnowkey.txt');
+  assert.equal(all.urlList.length, 35); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
+  assert.deepEqual(payload('https://monthwick.test', 'k'.repeat(8), ['/guides']).urlList, ['https://monthwick.test/guides']);
 });

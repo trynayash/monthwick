@@ -310,7 +310,7 @@ export const listRuns = (limit = 30) => db.prepare('SELECT * FROM agent_runs ORD
 
 /* ---------- Admin overview ---------- */
 export async function adminOverview() {
-  const [stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsors, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace] = await Promise.all([
+  const [stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsors, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace, arrivals, opensBySource, publishBySource] = await Promise.all([
     publicStats(),
     count(`SELECT COUNT(*) AS n FROM leads WHERE status = 'new'`),
     count('SELECT COUNT(*) AS n FROM leads'),
@@ -323,9 +323,21 @@ export async function adminOverview() {
     db.prepare(`SELECT substr(created_at,1,10) AS day, COUNT(*) AS n FROM passports WHERE created_at >= datetime('now','-30 days') GROUP BY day ORDER BY day`).all(),
     topKeys('tool_open', 30, 10),
     eventSeries('visitor_new', 30),
-    topKeys('coffee', 30, 10)
+    topKeys('coffee', 30, 10),
+    topKeys('arrival', 30, 40),
+    topKeys('tool_open_by', 30, 40),
+    topKeys('publish_by', 30, 40)
   ]);
-  return { ...stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace };
+  return { ...stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace, sources: sourceTable(arrivals, opensBySource, publishBySource) };
+}
+
+/** Arrivals, tool opens and published passports per traffic channel, for the admin's "Where visitors come from". */
+export function sourceTable(arrivals, opens, publishes) {
+  const m = new Map(), row = k => m.get(k) || (m.set(k, { key: k, group: k.split(':')[0], arrivals: 0, opens: 0, publishes: 0 }), m.get(k));
+  for (const r of arrivals) row(r.key).arrivals += Number(r.n);
+  for (const r of opens) row(r.key).opens += Number(r.n);
+  for (const r of publishes) row(r.key).publishes += Number(r.n);
+  return [...m.values()].sort((a, b) => b.arrivals - a.arrivals || b.opens - a.opens);
 }
 
 /* ---------- Admin helpers ---------- */
