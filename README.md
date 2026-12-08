@@ -33,6 +33,18 @@ npm run dev
 - Site: http://localhost:8787
 - Admin: http://localhost:8787/admin (sign in with your `ADMIN_TOKEN`)
 
+Other commands: `npm run build` then `npm start` runs the production build, `npm run typecheck` checks the TypeScript, and `npm run server` starts only the API and workbench without Next.js.
+
+## How it is built
+
+| Part | Built with | Where |
+|---|---|---|
+| Landing page | Next.js (App Router), React, TypeScript, Tailwind CSS, Motion | `app/`, `components/`, `lib/` |
+| Workbench and its 24 tools | Plain JavaScript modules, no build step | `web/` |
+| API, share images, passport pages, admin | Hono, libSQL, resvg | `server/` |
+
+Next.js serves the landing page and hands every other request to the Hono app (`app/[...legacy]/route.ts`). The landing page and the workbench keep a founder's numbers in the same browser storage, so numbers typed on the landing page are already filled in when a tool opens. The landing page has its own typed copy of the financial model (`lib/model.ts`); `test/model-parity.test.js` fails if it ever disagrees with the workbench's model.
+
 Locally the database is a single file, `data/monthwick.db`, created on first start. Back it up. Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use a hosted Turso database instead.
 
 ## Put it online
@@ -51,12 +63,12 @@ Keep `/app/data` on a persistent volume so passports and leads survive restarts.
 
 ## Deploy on Vercel
 
-The repo is ready for Vercel: `vercel.json` sends pages and the API to one function (`api/index.js`), and Vercel's CDN serves CSS, JavaScript and fonts.
+The repo is ready for Vercel as a Next.js project: `vercel.json` sets the framework and the build command, and Vercel's CDN serves the landing page, CSS, JavaScript and fonts.
 
 1. **Import the project.** In Vercel choose Add New → Project → import `monthwick` from GitHub. Keep the settings it reads from `vercel.json`.
 2. **Connect a database.** Vercel wipes a function's disk between requests, so data must live in a hosted database. In the project go to Storage → Create Database → **Turso** (free plan), connect it to the project, and check that `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` appear under Settings → Environment Variables.
 3. **Add settings** under Settings → Environment Variables:
-   - `BASE_URL`: your address, e.g. `https://monthwick.vercel.app`
+   - `BASE_URL`: your address, `https://www.monthwick.cv`
    - `ADMIN_TOKEN`: a long random password for `/admin`
    - `APP_SECRET`: a long random string that signs unsubscribe links (required on Vercel)
    - Email settings (`SMTP_URL`, `MAIL_FROM`, `MAIL_POSTAL_ADDRESS`, `OWNER_EMAIL`) when you want email
@@ -138,20 +150,20 @@ npm test
 
 These cover the financial model, every public and admin API route, and the agent's tools and exports. They use a throwaway database and make no network calls.
 
-## Offline preview
-
-`web/` also works with no server: open `web/index.html` through any static file server. Forms then show a "copy this message" panel instead of posting, and passports are encoded inside the link itself.
-
 ## Project layout
 
 ```
-web/            site, workbench and admin (static files)
+app/            Next.js routes: the landing page, and the bridge to the API
+components/     landing page sections and shared UI (React, TypeScript)
+lib/            typed financial model, tool list, browser storage, API client
+web/            workbench and admin (static files)
   js/core.js    settings, storage, the financial model
   js/tools.js   the 24 tools
-  js/app.js     routing, landing page, workbench
+  js/app.js     routing and the workbench
   admin/        admin dashboard
 server/         Hono server, SQLite, email, preview images
 agent/          marketing agent: tools, prompts, CLI, exports
+marketing/      launch campaign: plan, copy, ads and assets
 docs/           research brief and marketing plan
 test/           node:test suites
 ```

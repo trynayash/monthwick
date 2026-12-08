@@ -11,6 +11,7 @@ burn, revenue, growth, customers, price) and 24 connected tools use them. The ho
 whether you are "default alive" (Paul Graham's test: will revenue pass spending before the cash runs
 out, at your current growth?) and lists your next moves.
 
+- The site is https://www.monthwick.cv. Contact: hello@monthwick.cv.
 - Free. Every tool, no account, no sign-up, no trial.
 - Private by default. Numbers stay in your own browser. Nothing is uploaded unless you publish a
   Startup Passport, and then only the fields you choose to show.
@@ -51,6 +52,9 @@ Grow
 You
 - Founder pulse: a two-minute weekly check-in on energy, sleep, stress, people and clarity.
 - CEO weekly review: one metric, three priorities, one thing to stop, plus next moves.
+
+Share your wick: a button under the home instrument makes a link like /w/9.8-alive with its own card
+image. It carries two things only, months of runway and the verdict. No name, cash or revenue.
 
 Tool page paths (use these for links): /tools/runway, /tools/alive, /tools/unit, /tools/burnmult,
 /tools/breakeven, /tools/pricing, /tools/hire, /tools/raiseamt, /tools/dilution, /tools/safe,

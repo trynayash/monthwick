@@ -3,3 +3,5 @@ test
 static
 .env
 *.log
+marketing
+docs
