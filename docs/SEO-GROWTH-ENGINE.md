@@ -176,7 +176,7 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | B7 | Claim brand profiles (X, LinkedIn, GitHub, Product Hunt, Crunchbase); set `SAME_AS` | H | L | **Needs you** | Profiles live; `sameAs` in schema |
 | B8 | Launch and listing submissions (§6) | H | M | **Needs you** (external outreach) | 10+ referring domains |
 | B9 | Embeddable "Default alive" badge linking to `/tools/alive` | M | M | **Done** (badge). The iframe calculator embed is not done: pages send `X-Frame-Options: DENY`, and loosening it for one route is a separate security decision | Badge HTML shown in the alive tool when the numbers pass; plain link, no script; `?ref=badge` shows up in referrer data |
-| B10 | Original data articles (§5.2), one every two weeks, under `/guides/` | H | M | **1 of 3 done**: `/guides/runway-cost-of-a-hire` (8 Dec 2026). Next: the cost of a month of delay in a raise, and growth needed to stay alive by burn | Three published, each cited in at least one AI answer check |
+| B10 | Original data articles (§5.2), one every two weeks, under `/guides/` | H | M | **3 of 3 done** (8 Dec 2026): `/guides/runway-cost-of-a-hire`, `/guides/growth-needed-to-be-default-alive`, `/guides/when-to-start-fundraising`, plus a `/guides` index. Next topics: burn multiple by stage, dilution across rounds, India-specific runway | Each cited in at least one AI answer check (§5.3) |
 | B11 | Competitor alternative pages (§4), after reading each live page | M | M | Ready (needs live-page check) | Pages live with a dated fact check |
 | B12 | India cluster: INR worked examples and "runway calculator India" page variant within the runway guide | M | L | Ready | Impressions for India queries |
 | B13 | Remove the hidden legacy landing markup from tool pages entirely | M | M | **Done**: the server cuts `#site` out of `/tools/:id` and `/app`; the app handles a missing landing (old `#p=` links still open the passport) | Tool pages about 22 KB → about 9.9 KB (45%, slightly above the 40% target because the guide content itself adds about 7 KB); `/app` 21.6 KB → 2.3 KB; Playwright run over 25 routes with no errors |
@@ -212,3 +212,8 @@ Impact and effort: H/M/L. Status: Done, Ready (can start), Needs you (blocked on
 | `web/js/guides.js`, `lib/guides.ts` | "Further reading" link from the hire tool to the article |
 | `components/closing.tsx` | Footer link to the article |
 | `test/api.test.js`, `test/guides.test.js` | Slim tool pages, sitemap count 32, badge test, article parity test (69 tests pass) |
+| `lib/articles.ts` (new) | One list of guide articles, shared metadata and Article/FAQPage/BreadcrumbList data |
+| `app/guides/page.tsx`, `app/guides/growth-needed-to-be-default-alive/page.tsx`, `app/guides/when-to-start-fundraising/page.tsx` (new) | Guides index and two more articles; hire article moved onto the shared helpers |
+| `lib/research.ts`, `components/content.tsx` | Growth-needed and raise-timing calculations; shared `Table` and `Faq` |
+| `server/render.js`, `web/js/guides.js`, `components/closing.tsx` | Sitemap (35 URLs), llms.txt guides, "Further reading" on the alive and timeline tools, footer link to `/guides` |
+| `test/api.test.js`, `test/guides.test.js` | Sitemap and llms.txt must list every article; both new articles checked against the alive check and raise timeline (71 tests pass) |

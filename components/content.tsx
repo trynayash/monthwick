@@ -84,3 +84,28 @@ export function Cta({ title, text, href = '/app', button = 'Open the workbench' 
 }
 
 export const link = 'text-ink underline decoration-rule underline-offset-4 hover:decoration-ink';
+
+/** A numeric table: first column is a row header, the rest are right-aligned cells. */
+export function Table({ caption, head, rows, min = 520 }: { caption: string; head: string[]; rows: [string, ...string[]][]; min?: number }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-[15px] tabular-nums" style={{ minWidth: min }}>
+        <caption className="mb-3 text-left text-[14px] text-mute">{caption}</caption>
+        <thead><tr className="border-b border-ink">{head.map((h, i) => <th key={h} scope="col" className={`py-2.5 pr-4 font-medium${i ? ' text-right' : ''}`}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map(([r, ...cells]) => (
+          <tr key={r} className="border-b border-line"><th scope="row" className="py-2.5 pr-4 font-medium text-ink">{r}</th>{cells.map((c, i) => <td key={i} className="py-2.5 pr-4 text-right text-coal">{c}</td>)}</tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Questions as disclosure rows; the same pairs feed the page's FAQPage structured data. */
+export function Faq({ items, children }: { items: [string, string][]; children?: ReactNode }) {
+  return (
+    <>
+      <div className="border-t border-line">{items.map(([q, a]) => <details key={q} className="border-b border-line"><summary className="cursor-pointer py-3.5 font-medium text-ink">{q}</summary><p className="pb-4 text-coal">{a}</p></details>)}</div>
+      {children && <p className="mt-6 text-[14px] text-mute">{children}</p>}
+    </>
+  );
+}
