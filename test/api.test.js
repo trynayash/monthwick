@@ -208,6 +208,8 @@ test('visitor numbers: a first visit takes the next number, a return keeps it, b
   assert.equal(made.n, second.n + 1); // a number higher than the total is not believed: treated as new
   const bot = await (await req('/api/visit', { method: 'POST', body: {}, headers: { 'user-agent': 'Googlebot/2.1' } })).json();
   assert.equal(bot.n, null);
+  const preview = await (await req('/api/visit', { method: 'POST', body: {}, headers: { host: 'monthwick-abc123-team.vercel.app' } })).json();
+  assert.equal(preview.n, null); // deployment URLs and post-deploy checks are not visitors
   assert.equal(await db.visitorTotal(), made.n);
   const o = await (await admin('/overview')).json();
   assert.equal(o.visitors, made.n);

@@ -165,6 +165,9 @@ app.post('/api/visit', async c => {
     return c.json({ n, total, coffee: COFFEE_URL });
   }
   if (BOT_UA.test(c.req.header('user-agent') || '')) return c.json({ n: null, total, coffee: COFFEE_URL });
+  // Deployment previews and Vercel's own post-deploy checks load *.vercel.app URLs: only the real site counts.
+  const host = c.req.header('host') || (() => { try { return new URL(c.req.url).host; } catch { return ''; } })();
+  if (/\.vercel\.app$/i.test(host.split(':')[0])) return c.json({ n: null, total, coffee: COFFEE_URL });
   try { limit(c, 'visit', 20, 3600_000); } catch { return c.json({ n: null, total, coffee: COFFEE_URL }); } // stops one address inflating the count
   const next = await db.nextVisitor();
   await db.track('visitor_new');
