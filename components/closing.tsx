@@ -93,7 +93,7 @@ export function Closing() {
           </div>
           <form onSubmit={onSubmit} noValidate className="flex items-center gap-2 border-b border-white/30 pb-2 transition-colors focus-within:border-white">
             <label htmlFor="letter-email" className="sr-only">Email address</label>
-            <input id="letter-email" name="email" type="email" required autoComplete="email" placeholder="you@startup.com" className="h-11 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-white/35" />
+            <input id="letter-email" name="email" type="email" required autoComplete="email" placeholder="you@startup.com" className="h-11 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-white/50" />
             <input name="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
             <Button type="submit" variant="light" disabled={busy}>{busy ? 'Adding…' : 'Subscribe'}</Button>
           </form>
