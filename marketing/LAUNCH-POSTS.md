@@ -10,7 +10,144 @@ Images and video are in `marketing/assets/`.
 
 ## X
 
-### Launch post (day 1)
+### Hot-take launch post (use this one)
+
+These start an argument first and pitch second. Pick one. **Put the link in your first reply, not in the post.** X shows posts with links to fewer people.
+
+**Option A: the bank balance** · attach `launch-16x9.mp4`
+```
+Hot take: most founders don't know their runway.
+
+They know their bank balance and call it runway.
+
+Not the same thing. Runway moves every time revenue grows or a salary lands.
+
+So I built a free tool that names the month your money hits zero. ↓
+```
+
+**Option B: the countdown**
+```
+If you can't name the month your startup runs out of cash, you don't have a startup.
+
+You have a countdown you're not watching.
+
+I built a free tool that names the month. 4 numbers. 10 seconds. No sign-up. ↓
+```
+
+**Option C: the logo**
+```
+Founders will spend 3 weeks choosing a logo and 0 minutes working out when the money runs out.
+
+So I made the second one take 10 seconds. ↓
+```
+
+**First reply (under whichever you pick)** · attach `x-02-how-many-months.png`
+```
+Type cash, spend, revenue and growth. You get the month you hit zero, the date to start raising, and Paul Graham's verdict: default alive or default dead.
+
+Free. Nothing leaves your browser.
+
+monthwick.cv
+```
+
+Then post the thread below (2/ onwards) as further replies.
+
+### Hot takes, one a day after launch
+
+Each stands alone. Post it without a link. When someone argues, reply with the link to the tool that settles it.
+
+**Raising late**
+```
+Raising with 6 months of runway isn't "opportunistic".
+
+It's late.
+
+A seed round takes about 142 days from first meeting to money in the bank (Carta's median). Do the maths on when you should have started.
+```
+
+**Default alive vs TAM**
+```
+Unpopular opinion: "default alive or default dead" belongs in every pitch deck, above the TAM slide.
+
+Investors ask about the market in year 5. Your bank account cares about month 7.
+```
+
+**Hiring**
+```
+Hiring is the most expensive way to feel productive.
+
+Every salary you add moves your zero-cash date closer. Most job posts would never go out if the founder checked how many months that hire costs first.
+```
+
+**Growth**
+```
+"We're growing 20% month on month" means nothing until you say what it costs.
+
+Growth that burns more than it earns isn't traction. It's a faster way to run out.
+```
+
+**The spreadsheet**
+```
+Your runway spreadsheet isn't wrong.
+
+It's just from the last board meeting.
+
+Runway changes every time you hire, lose a customer or move a price. If you're reading last quarter's number, you're flying on an old map.
+```
+
+**Profitability**
+```
+Controversial: "we'll figure out profitability later" is a plan to let an investor decide whether your company lives.
+
+Default alive means you get to decide.
+```
+
+**Rupees** (for the Indian founder crowd)
+```
+Indian founders: stop converting your runway to dollars to sound bigger on X.
+
+₹15,00,000 is a real number. The month it hits zero is a real date.
+
+Know the date.
+```
+
+### Engagement posts (built for replies)
+
+**Reply bait: the number**
+```
+Founders, reply with your runway in months.
+
+No context. No excuses. Just the number.
+
+I'll go first: [your real number]
+```
+
+**Quote bait: the verdict**
+```
+Default alive or default dead?
+
+Quote this with your honest answer.
+
+If you don't know, that's your answer.
+```
+
+**Poll** (add these four options as an X poll: `Under 6` · `6–12` · `12–24` · `24+ / profitable`)
+```
+Honest poll for founders: how many months of runway do you have right now?
+
+Not what you tell investors. What the bank says.
+```
+
+### How to make them travel
+
+- **Link in the replies, never in the post.**
+- **Reply to every comment in the first hour.** Early replies are what push a post out to more people. Agree with the angry ones where they're right, and push back with a sum where they're not.
+- **Quote-post the best disagreement** with your answer. That puts the argument in front of your followers too.
+- **Post between 8 and 10 AM US Eastern** (6:30–8:30 PM IST) for US founders, or 9–11 AM IST for Indian ones.
+- **Never make up a number.** If someone asks "says who?", the answer has to be Paul Graham, Carta, or the formula on the tool page. A fake stat gets ratioed and Community-Noted.
+- **Go after ideas, not people.** "Founders who…" lands. Naming a founder or a company looks petty and gets the post reported.
+
+### Calm launch post (if you'd rather not start an argument)
 
 **Attach:** `launch-16x9.mp4`
 
