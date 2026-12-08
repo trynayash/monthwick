@@ -3,14 +3,14 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { TOOL_DEFS } from './tools.js';
 
-export const AGENT_FILE = resolve(process.env.AGENT_FILE || 'data/agent.json');
+export const AGENT_FILE = resolve(/*turbopackIgnore: true*/ process.env.AGENT_FILE || 'data/agent.json');
 export const CONSOLE_URL = id => `https://platform.claude.com/workspaces/${process.env.ANTHROPIC_WORKSPACE || 'default'}/sessions/${id}`;
 export const SETUP_HINT = 'The marketing agent is not set up yet. Run: npm run agent:setup';
 
 export function readAgentIds({ required = true } = {}) {
-  if (!existsSync(AGENT_FILE)) { if (required) throw new Error(SETUP_HINT); return null; }
+  if (!existsSync(/*turbopackIgnore: true*/ AGENT_FILE)) { if (required) throw new Error(SETUP_HINT); return null; }
   let ids;
-  try { ids = JSON.parse(readFileSync(AGENT_FILE, 'utf8')); } catch { throw new Error(`${AGENT_FILE} is not valid JSON. Delete it and run: npm run agent:setup`); }
+  try { ids = JSON.parse(readFileSync(/*turbopackIgnore: true*/ AGENT_FILE, 'utf8')); } catch { throw new Error(`${AGENT_FILE} is not valid JSON. Delete it and run: npm run agent:setup`); }
   if (required && (!ids.agent_id || !ids.environment_id)) throw new Error(SETUP_HINT);
   return ids;
 }

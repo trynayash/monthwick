@@ -1,10 +1,10 @@
 // Preview images (1200×630 PNG) for links shared on X, LinkedIn, WhatsApp and Slack.
 // Drawn as SVG and rasterised with resvg, using the same Geist fonts as the site.
 import { Resvg } from '@resvg/resvg-js';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { money, pct, LOC, CURS } from '../web/js/core.js';
 
-const dir = fileURLToPath(new URL('./fonts/', import.meta.url));
+const dir = resolve(/*turbopackIgnore: true*/ 'server/fonts') + '/'; // relative to the project root, so it also works when bundled
 const FONTS = ['Geist-Regular.ttf', 'Geist-Medium.ttf', 'Geist-SemiBold.ttf', 'GeistMono-Medium.ttf'].map(f => dir + f);
 const W = 1200, H = 630;
 const x = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

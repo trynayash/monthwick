@@ -19,7 +19,7 @@ let SECRET;
 function appSecret() {
   if (SECRET) return SECRET;
   if (env.APP_SECRET) return (SECRET = env.APP_SECRET);
-  const f = resolve('data/.secret');
+  const f = resolve(/*turbopackIgnore: true*/ 'data/.secret');
   try {
     if (!existsSync(f)) writeFileSync(f, randomBytes(32).toString('hex'), { mode: 0o600 });
     return (SECRET = readFileSync(f, 'utf8').trim());
