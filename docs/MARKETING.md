@@ -17,7 +17,7 @@ So marketing has one job: **get founders to use a tool, then publish and share a
 
 **Monthwick.** A startup's runway is a candle: a number of months, burning down. Monthwick shows how much wick is left and what makes it last longer. The logo is the same idea: a wick on a timeline with the flame on top. Use the line in launch posts: *"How many months are left on your wick?"*
 
-On 7 December 2026, monthwick.com, .io, .ai, .co, .app, .dev, .in, .net, .org and .xyz were all unregistered, and a web search for the exact name returned nothing. Register at least the .com and the .ai on day one, and claim @monthwick on X, LinkedIn, Instagram and Product Hunt before the launch posts go out.
+The site lives at https://www.monthwick.cv. Claim @monthwick on X, LinkedIn, Instagram and Product Hunt before the launch posts go out. The launch campaign itself (plan, copy, ads and assets) is in [`marketing/`](../marketing/README.md).
 
 ## Who we are for
 
