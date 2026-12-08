@@ -75,6 +75,16 @@ app.get('/p/:slug', async c => {
   c.header('Cache-Control', 'no-store');
   return c.html(R.passportPage(p));
 });
+// A shared wick: /w/9.8-alive. Stateless, so it works with no database.
+app.get('/w/:code', async c => {
+  const w = R.parseWick(c.req.param('code'));
+  if (!w) return c.html(R.noticePage('That link is not a wick', 'It may have been cut short when it was pasted.', { status: 'err', cta: ['/', 'Measure your own'] }), 404);
+  await db.track('wick_view');
+  return c.html(R.wickPage(w), 200, { 'Cache-Control': 'public, max-age=3600' });
+});
+// Short, sayable addresses used in posts, emails and ads.
+for (const [from, to] of [['/sponsor', '/#sponsor'], ['/sponsors', '/#sponsor'], ['/work', '/#work'], ['/letter', '/#letter'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
+app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
 app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 app.get('/robots.txt', c => c.text(R.robots()));
 
@@ -88,6 +98,9 @@ function cachedPng(key, make) {
 }
 const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${maxAge}` });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
+app.get('/icon.png', c => pngRes(c, cachedPng('icon', () => og.iconPng(512)), 604800));
+app.get('/favicon.ico', c => c.redirect('/icon.png', 302));
+app.get('/og/w/:file', c => { const w = R.parseWick(c.req.param('file').replace(/\.png$/, '')); if (!w) return c.notFound(); return pngRes(c, cachedPng('w:' + w.code, () => og.wickPng(w.months, w.state)), 604800); });
 app.get('/og/tool/:file', c => { const t = tool(c.req.param('file').replace(/\.png$/, '')); if (!t) return c.notFound(); return pngRes(c, cachedPng('tool:' + t.id, () => og.toolPng(t, CATS[t.cat]))); });
 app.get('/og/p/:file', async c => {
   const p = await db.getPassport(c.req.param('file').replace(/\.png$/, ''));

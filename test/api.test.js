@@ -37,6 +37,40 @@ test('home, workbench and tool pages render in server mode with meta tags', asyn
   assert.equal((await req('/tools/nope')).status, 404);
 });
 
+test('a shared wick renders from the link alone, with its own preview image', async () => {
+  const r = await req('/w/9.8-alive');
+  assert.equal(r.status, 200);
+  const h = await r.text();
+  assert.match(h, /9\.8 months of wick/);
+  assert.match(h, /Default alive/);
+  assert.match(h, /og\/w\/9\.8-alive\.png/);
+  assert.match(h, /noindex/);
+  assert.match(await (await req('/w/inf-alive')).text(), /Not burning/);
+  assert.match(await (await req('/w/3.2-dead')).text(), /Default dead/);
+  for (const bad of ['/w/abc', '/w/9.8-happy', '/w/inf-dead', '/w/123.4-alive', '/w/9.8-alive<script>']) assert.equal((await req(bad)).status, 404, bad);
+  const img = await req('/og/w/3.2-dead.png');
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.deepEqual([...new Uint8Array(await img.arrayBuffer()).slice(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal((await req('/og/w/nope.png')).status, 404);
+});
+
+test('short addresses redirect, and the home page carries structured data and an icon', async () => {
+  for (const [from, to] of [['/sponsor', '/#sponsor'], ['/work', '/#work'], ['/runway', '/tools/runway'], ['/passport', '/tools/passport']]) {
+    const r = await req(from);
+    assert.equal(r.status, 302, from);
+    assert.equal(r.headers.get('location'), to);
+  }
+  const h = await (await req('/')).text();
+  const ld = JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  const types = ld['@graph'].map(n => n['@type']);
+  for (const t of ['Organization', 'WebSite', 'WebApplication', 'FAQPage']) assert.ok(types.includes(t), t);
+  assert.ok(ld['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.length >= 5);
+  const tool = await (await req('/tools/safe')).text();
+  assert.equal(JSON.parse(tool.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@type'], 'WebApplication');
+  assert.equal((await req('/icon.png')).headers.get('content-type'), 'image/png');
+  assert.equal((await (await req('/site.webmanifest')).json()).name, 'Monthwick');
+});
+
 test('sitemap lists every tool and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
   assert.equal((sm.match(/<url>/g) || []).length, 26);

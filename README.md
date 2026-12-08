@@ -56,7 +56,7 @@ The repo is ready for Vercel: `vercel.json` sends pages and the API to one funct
 1. **Import the project.** In Vercel choose Add New → Project → import `monthwick` from GitHub. Keep the settings it reads from `vercel.json`.
 2. **Connect a database.** Vercel wipes a function's disk between requests, so data must live in a hosted database. In the project go to Storage → Create Database → **Turso** (free plan), connect it to the project, and check that `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` appear under Settings → Environment Variables.
 3. **Add settings** under Settings → Environment Variables:
-   - `BASE_URL`: your address, e.g. `https://monthwick.vercel.app`
+   - `BASE_URL`: your address, `https://www.monthwick.cv`
    - `ADMIN_TOKEN`: a long random password for `/admin`
    - `APP_SECRET`: a long random string that signs unsubscribe links (required on Vercel)
    - Email settings (`SMTP_URL`, `MAIL_FROM`, `MAIL_POSTAL_ADDRESS`, `OWNER_EMAIL`) when you want email
