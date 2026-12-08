@@ -117,6 +117,9 @@ export function Footer() {
           <div>
             <a href="/" className="flex w-fit items-center gap-2 text-[15px] font-medium tracking-tight"><Mark />Monthwick</a>
             <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-mute">The free workbench for founders, built around the decisions that keep a company alive.</p>
+            <a href="https://startupbase.io/products/monthwick?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block">
+              <img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height={55} className="h-[55px] w-auto" />
+            </a>
           </div>
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>
