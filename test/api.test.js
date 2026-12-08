@@ -1,0 +1,232 @@
+// Tests for the web server: pages, passports, forms, events, unsubscribe links and the admin API.
+// Runs the Hono app in-process against a throwaway database. No network, no email is sent.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'mw-api-'));
+Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test' });
+for (const k of ['SMTP_URL', 'SMTP_HOST', 'MAIL_TRANSPORT', 'OWNER_EMAIL']) delete process.env[k];
+
+let app, db, mail;
+before(async () => {
+  app = (await import('../server/index.js')).default;
+  db = await import('../server/db.js');
+  mail = await import('../server/mail.js');
+});
+
+const req = (path, { method = 'GET', body, headers = {} } = {}) => app.fetch(new Request('http://localhost' + path, {
+  method, headers: { ...(body !== undefined && typeof body !== 'string' ? { 'content-type': 'application/json' } : {}), ...headers },
+  body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body)
+}));
+const admin = (path, opts = {}) => req('/admin/api' + path, { ...opts, headers: { authorization: 'Bearer ' + process.env.ADMIN_TOKEN, ...opts.headers } });
+const passport = over => ({ n: 'Counterly', o: 'Billing for hardware stores', s: 'Seed', c: 'USD', r: 14500, g: 7, w: 9.5, a: 0, ...over });
+
+test('home, workbench and tool pages render in server mode with meta tags', async () => {
+  const home = await req('/');
+  assert.equal(home.status, 200);
+  const h = await home.text();
+  assert.match(h, /data-server="1"/);
+  assert.match(h, /<link rel="canonical" href="https:\/\/monthwick\.test\/">/);
+  assert.match(home.headers.get('content-security-policy'), /script-src 'self'/);
+  const t = await (await req('/tools/runway')).text();
+  assert.match(t, /<title>Runway and zero-cash date: free founder tool/);
+  assert.match(t, /og\/tool\/runway\.png/);
+  assert.equal((await req('/tools/nope')).status, 404);
+});
+
+test('a shared wick renders from the link alone, with its own preview image', async () => {
+  const r = await req('/w/9.8-alive');
+  assert.equal(r.status, 200);
+  const h = await r.text();
+  assert.match(h, /9\.8 months of wick/);
+  assert.match(h, /Default alive/);
+  assert.match(h, /og\/w\/9\.8-alive\.png/);
+  assert.match(h, /noindex/);
+  assert.match(await (await req('/w/inf-alive')).text(), /Not burning/);
+  assert.match(await (await req('/w/3.2-dead')).text(), /Default dead/);
+  for (const bad of ['/w/abc', '/w/9.8-happy', '/w/inf-dead', '/w/123.4-alive', '/w/9.8-alive<script>']) assert.equal((await req(bad)).status, 404, bad);
+  const img = await req('/og/w/3.2-dead.png');
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.deepEqual([...new Uint8Array(await img.arrayBuffer()).slice(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal((await req('/og/w/nope.png')).status, 404);
+});
+
+test('short addresses redirect, and the home page carries structured data and an icon', async () => {
+  for (const [from, to] of [['/sponsor', '/#sponsor'], ['/work', '/#work'], ['/runway', '/tools/runway'], ['/passport', '/tools/passport']]) {
+    const r = await req(from);
+    assert.equal(r.status, 302, from);
+    assert.equal(r.headers.get('location'), to);
+  }
+  const h = await (await req('/')).text();
+  const ld = JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  const types = ld['@graph'].map(n => n['@type']);
+  for (const t of ['Organization', 'WebSite', 'WebApplication', 'FAQPage']) assert.ok(types.includes(t), t);
+  assert.ok(ld['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity.length >= 5);
+  const tool = await (await req('/tools/safe')).text();
+  assert.equal(JSON.parse(tool.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@type'], 'WebApplication');
+  assert.equal((await req('/icon.png')).headers.get('content-type'), 'image/png');
+  assert.equal((await (await req('/site.webmanifest')).json()).name, 'Monthwick');
+});
+
+test('sitemap lists every tool and robots keeps private paths out', async () => {
+  const sm = await (await req('/sitemap.xml')).text();
+  assert.equal((sm.match(/<url>/g) || []).length, 26);
+  const rb = await (await req('/robots.txt')).text();
+  assert.match(rb, /Disallow: \/admin/);
+  assert.match(rb, /Disallow: \/p\//);
+});
+
+test('passport: publish, read, update with the key, refuse without it', async () => {
+  const r = await req('/api/passports', { method: 'POST', body: { data: passport() } });
+  assert.equal(r.status, 201);
+  const { slug, editKey, url } = await r.json();
+  assert.match(slug, /^[\w-]{6,}$/);
+  assert.equal(url, `https://monthwick.test/p/${slug}`);
+
+  const got = await (await req('/api/passports/' + slug)).json();
+  assert.equal(got.data.n, 'Counterly');
+
+  assert.equal((await req('/api/passports/' + slug, { method: 'PUT', body: { editKey, data: passport({ r: 20000 }) } })).status, 200);
+  assert.equal((await (await req('/api/passports/' + slug)).json()).data.r, 20000);
+  assert.equal((await req('/api/passports/' + slug, { method: 'PUT', body: { editKey: 'wrong', data: passport() } })).status, 403);
+
+  const page = await req('/p/' + slug);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Counterly · Startup Passport/);
+  assert.match(html, /noindex/);
+  assert.match(html, /not checked by Monthwick/);
+});
+
+test('passport input is cleaned: no name is refused, numbers are clamped, junk dropped', async () => {
+  assert.equal((await req('/api/passports', { method: 'POST', body: { data: passport({ n: '  ' }) } })).status, 400);
+  const r = await (await req('/api/passports', { method: 'POST', body: { data: passport({ g: 99999, s: 'Unicorn', c: 'XXX', evil: '<script>' }) } })).json();
+  const d = (await (await req('/api/passports/' + r.slug)).json()).data;
+  assert.equal(d.g, 1000);
+  assert.equal(d.s, 'Idea');
+  assert.equal(d.c, 'USD');
+  assert.ok(!('evil' in d));
+});
+
+test('passport names are escaped on the public page', async () => {
+  const r = await (await req('/api/passports', { method: 'POST', body: { data: passport({ n: '<img src=x onerror=alert(1)>' }) } })).json();
+  const html = await (await req('/p/' + r.slug)).text();
+  assert.ok(!html.includes('<img src=x'));
+  assert.match(html, /&lt;img src=x/);
+});
+
+test('passport preview image is a PNG', async () => {
+  const { slug } = await (await req('/api/passports', { method: 'POST', body: { data: passport() } })).json();
+  const r = await req(`/og/p/${slug}.png`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'image/png');
+  const b = new Uint8Array(await r.arrayBuffer());
+  assert.deepEqual([...b.slice(1, 4)], [80, 78, 71]); // "PNG"
+});
+
+test('sponsor and client leads are saved; bad email and bots are handled', async () => {
+  assert.equal((await req('/api/leads', { method: 'POST', body: { kind: 'sponsor', name: 'Ana', email: 'ana@finbase.example', company: 'Finbase', topic: 'Category slot' } })).status, 201);
+  assert.equal((await req('/api/leads', { method: 'POST', body: { kind: 'sponsor', name: 'Ana', email: 'not-an-email' } })).status, 400);
+  const bot = await req('/api/leads', { method: 'POST', body: { kind: 'client', name: 'Bot', email: 'bot@spam.example', hp: 'filled' } });
+  assert.equal(bot.status, 200);
+  const leads = await db.listLeads();
+  assert.ok(leads.some(l => l.company === 'Finbase'));
+  assert.ok(!leads.some(l => l.email === 'bot@spam.example'));
+});
+
+test('weekly letter: subscribe is confirmed straight away when email is off, and unsubscribe works', async () => {
+  const r = await (await req('/api/subscribe', { method: 'POST', body: { email: 'Reader@Example.com' } })).json();
+  assert.equal(r.ok, true);
+  const row = await db.getSubscriber('reader@example.com');
+  assert.equal(row.confirmed, 1);
+  assert.equal((await req('/s/unsub/' + row.token, { method: 'POST' })).status, 200);
+  assert.ok((await db.getSubscriber('reader@example.com')).unsubscribed_at);
+});
+
+test('outreach unsubscribe link puts the address on the do-not-contact list', async () => {
+  const t = mail.unsubToken('owner@prospect.example');
+  assert.equal((await req('/u/' + t)).status, 200);
+  assert.equal((await db.isSuppressed('owner@prospect.example')), true);
+  assert.equal((await req('/u/forged-token')).status, 404);
+});
+
+test('events: only known events and real tools are counted', async () => {
+  const before = (await db.topKeys('tool_open', 1, 50)).find(k => k.key === 'runway')?.n || 0;
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'runway' } })).status, 204);
+  await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'not-a-tool' } });
+  await req('/api/events', { method: 'POST', body: { name: 'drop_table', key: 'x' } });
+  const after = await db.topKeys('tool_open', 1, 50);
+  assert.equal(after.find(k => k.key === 'runway').n, before + 1);
+  assert.ok(!after.some(k => k.key === 'not-a-tool'));
+});
+
+test('sponsor clicks redirect only to the saved link and are counted', async () => {
+  const id = await db.addSponsor({ name: 'Finbase', line: 'Banking for founders.', url: 'https://finbase.example/?ref=ly', placement: 'cat:raise' });
+  const r = await req('/go/s/' + id);
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), 'https://finbase.example/?ref=ly');
+  assert.equal((await db.listSponsors()).find(s => s.id === id).clicks, 1);
+  const boot = await (await req('/api/boot')).json();
+  assert.ok(boot.sponsors.some(s => s.id === id));
+});
+
+test('admin API needs the token', async () => {
+  assert.equal((await req('/admin/api/overview')).status, 401);
+  assert.equal((await req('/admin/api/overview', { headers: { authorization: 'Bearer nope' } })).status, 401);
+  const r = await admin('/overview');
+  assert.equal(r.status, 200);
+  const o = await r.json();
+  assert.equal(o.mail, false);
+  assert.ok(o.passports >= 1);
+});
+
+test('admin: approve a draft; email drafts cannot be faked as sent and will not send without a postal address', async () => {
+  const pid = await db.upsertProspect({ kind: 'sponsor', name: 'Priya', company: 'Ledgerline', email: 'priya@ledgerline.example', source: 'test' });
+  const did = await db.addDraft({ channel: 'email', kind: 'sponsor_pitch', body: 'Hi Priya', prospect_id: pid, meta: { subject: 'Hello' } });
+  assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'approved', body: 'Hi Priya, edited' } })).status, 200);
+  assert.equal((await db.getDraft(did)).body, 'Hi Priya, edited');
+  assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'sent' } })).status, 400);
+  const send = await admin(`/drafts/${did}/send`, { method: 'POST', body: {} });
+  assert.equal(send.status, 400);
+  assert.equal((await db.getDraft(did)).status, 'approved');
+});
+
+test('admin: social drafts can be marked posted after approval', async () => {
+  const did = await db.addDraft({ channel: 'x', kind: 'post', body: 'A post' });
+  await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'approved' } });
+  assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'sent' } })).status, 200);
+  assert.equal((await db.getDraft(did)).status, 'sent');
+  assert.equal((await admin('/drafts/' + did, { method: 'PATCH', body: { status: 'pending' } })).status, 400);
+});
+
+test('admin: CSV import skips bad rows and anyone who opted out', async () => {
+  await db.suppress('gone@example.com', 'manual');
+  const csv = 'name,email,company,kind\nA,a@one.example,One,sponsor\nB,not-an-email,Two,partner\nC,gone@example.com,Three,sponsor\n';
+  const r = await (await admin('/prospects/import', { method: 'POST', body: csv, headers: { 'content-type': 'text/csv' } })).json();
+  assert.deepEqual({ added: r.added, skipped: r.skipped, blocked: r.blocked }, { added: 1, skipped: 1, blocked: 1 });
+});
+
+test('admin: sponsor placements are validated', async () => {
+  assert.equal((await admin('/sponsors', { method: 'POST', body: { name: 'X', line: 'Y', url: 'http://insecure.example', placement: 'headline' } })).status, 400);
+  assert.equal((await admin('/sponsors', { method: 'POST', body: { name: 'X', line: 'Y', url: 'https://ok.example', placement: 'tool:nope' } })).status, 400);
+  assert.equal((await admin('/sponsors', { method: 'POST', body: { name: 'X', line: 'Y', url: 'https://ok.example', placement: 'tool:runway' } })).status, 201);
+});
+
+test('admin: subscriber export is a CSV download', async () => {
+  const r = await admin('/subscribers.csv');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/csv/);
+  assert.match(await r.text(), /^email,source,confirmed,created_at/);
+});
+
+test('unknown API paths return JSON 404, pages return HTML 404', async () => {
+  const a = await req('/api/nope');
+  assert.equal(a.status, 404);
+  assert.deepEqual(await a.json(), { error: 'Not found' });
+  const p = await req('/nope');
+  assert.equal(p.status, 404);
+  assert.match(await p.text(), /Page not found/);
+});

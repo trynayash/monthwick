@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monthwick · The free founder workbench</title>
+<meta name="description" content="Know the month your cash runs out, and the three moves that change it. 24 free founder tools on one set of numbers: runway, default alive, round planner, SAFE converter, investor updates and a shareable Startup Passport. No sign-up.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Monthwick">
+<meta property="og:title" content="Monthwick · The free founder workbench">
+<meta property="og:description" content="Runway, default alive, round planning and a shareable Startup Passport. 24 tools, one set of numbers, no sign-up.">
+<meta property="og:image" content="/og/default.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M12 11.6v6.9M7.5 18.5h9' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Crect x='10.1' y='5.1' width='3.8' height='3.8' fill='%23ff4f00' transform='rotate(45 12 7)'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<!--HEAD-->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div id="site">
+  <div class="progress" aria-hidden="true"></div>
+  <div class="announce"><a href="#why">New: share your wick, one card with your runway and your verdict <span>→</span></a></div>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="#home" data-home aria-label="Monthwick home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>Monthwick</a>
+      <nav aria-label="Main">
+        <a href="#tools">Tools</a>
+        <a href="#passport">Passport</a>
+        <a href="#sponsor">Sponsors</a>
+        <a href="#work">Work with us</a>
+        <a href="#faq">Questions</a>
+      </nav>
+      <div class="end">
+        <button class="searchbtn" type="button" data-act="palette" aria-label="Search tools"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>Search tools<span class="kbd" data-kbd>⌘K</span></button>
+        <a class="btn" href="#app" data-app data-track="cta" data-key="nav">Open workbench</a>
+        <button class="menubtn" type="button" data-act="menu" aria-label="Menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h12M2 11h12"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="wrap hero-top">
+        <div class="eyebrow"><span class="dot"></span>Free founder workbench · No sign-up</div>
+        <h1 class="display"><span class="ln"><span>Default</span></span> <span class="ln"><span>alive<em>?</em></span></span></h1>
+        <p class="lede">Know the month your cash runs out, <b>and the three moves that change it.</b></p>
+        <p class="sub">Monthwick is a free workbench for founders: 24 tools that all run on one set of numbers. Runway, round planning, outreach and a Startup Passport you can share in one link. Your numbers stay in your browser.</p>
+        <div class="cta">
+          <a class="btn lg" href="#app" data-app data-track="cta" data-key="hero">Open the workbench <span class="ar">→</span></a>
+          <a class="btn lg ghost" href="#t-passport" data-tool="passport" data-track="cta" data-key="hero-passport">Make your passport</a>
+          <span class="meta"><span>24 tools</span><span>no account</span><span>free</span></span>
+        </div>
+        <div class="wick-box" aria-hidden="true"><canvas id="wick"></canvas><div class="wick-tag" id="wickTag"></div></div>
+      </div>
+
+      <div class="wrap">
+        <div class="inst-frame spot">
+          <div class="inst" id="inst">
+            <div class="inst-bar">
+              <span class="live"><i></i>Live</span><span id="instWho">Sample: Counterly, pre-seed</span>
+              <span class="sp"><button type="button" data-act="inst-sample">Reset sample</button><button type="button" data-act="inst-clear">Start blank</button></span>
+            </div>
+            <div class="inst-in">
+              <label><span>Cash in bank</span><div class="row"><b data-sym>$</b><input data-p="cash" inputmode="decimal" aria-label="Cash in bank"></div></label>
+              <label><span>Monthly spend</span><div class="row"><b data-sym>$</b><input data-p="burn" inputmode="decimal" aria-label="Monthly spend"></div></label>
+              <label><span>Monthly revenue</span><div class="row"><b data-sym>$</b><input data-p="mrr" inputmode="decimal" aria-label="Monthly revenue"></div></label>
+              <label><span>Revenue growth</span><div class="row"><input data-p="growth" inputmode="decimal" aria-label="Monthly revenue growth in percent"><span class="u">%/mo</span></div></label>
+            </div>
+            <div class="inst-out" aria-live="polite">
+              <div class="verdict" id="oVerdict"><small>Verdict</small><b>–</b><span>–</span></div>
+              <div id="oRunway"><small>Runway, flat revenue</small><b>–</b><span>–</span></div>
+              <div id="oZero"><small>Zero-cash date</small><b>–</b><span>–</span></div>
+              <div id="oStart"><small>Start raising by</small><b>–</b><span>–</span></div>
+            </div>
+            <div class="ruler intro" id="ruler" aria-hidden="true" data-io>
+              <div class="track"><div class="cash"></div><div class="grow"></div><div class="ticks"></div><div class="pins"></div></div>
+              <div class="lbls"></div>
+            </div>
+            <div class="inst-foot">
+              <p id="oSay">–</p>
+              <span class="inst-acts"><button class="btn ghost" type="button" data-act="share-wick" data-server-only hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 10V2M5 4.5 8 1.5l3 3M3 8.5v5h10v-5"/></svg>Share my wick</button><a class="btn" href="#app" data-app data-track="cta" data-key="instrument">See all 24 tools <span class="ar">→</span></a></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strip" data-r>
+        <div class="wrap">
+          <span class="strip-l">The maths behind it</span>
+          <div class="marq"><div class="marq-t">
+            <div><b>Default alive</b>Paul Graham, 2015</div>
+            <div><b>Burn multiple</b>David Sacks, 2020</div>
+            <div><b>Animal sizes</b>Christoph Janz, 2014</div>
+            <div><b>142-day seed round</b>Carta, via Seedforge</div>
+            <div><b>Post-money SAFE</b>Y Combinator</div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="burn" id="why" aria-labelledby="whyH">
+      <div class="wrap">
+        <div class="burn-h" data-rv>
+          <span class="eyebrow"><span class="dot"></span>Why it is called Monthwick</span>
+          <h2 id="whyH">Every startup is a candle. <span class="g">Every month is a little less wick.</span></h2>
+          <p>These are the months in the instrument above, one candle each. Scroll, and watch them go.</p>
+        </div>
+        <div class="months" id="months" aria-hidden="true"></div>
+        <div class="burn-read" id="burnRead"><b>–</b><span>–</span></div>
+        <div class="burn-facts" data-rv>
+          <div><b>142 days</b><p>The median seed round, start to close. Carta's figure, as cited by Seedforge.</p></div>
+          <div><b>+ 3 months</b><p>The cushion to keep on top, so you never negotiate with an empty bank.</p></div>
+          <div><b>1 question</b><p>Paul Graham's test: at this growth, does revenue pass spend before the cash runs out?</p></div>
+          <div class="go"><p>Monthwick does this sum for you, and names the date.</p><button class="btn acc" type="button" data-act="share-wick" data-server-only hidden>Share my wick <span class="ar">→</span></button><a class="btn ghost-d" href="#t-timeline" data-tool="timeline">When do I start raising?</a></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rails">
+      <section class="sec" id="tools">
+        <div class="wrap">
+          <div class="sec-h" data-rv>
+            <div><span class="eyebrow">01 · The workbench</span><h2>One set of numbers. <span class="g">Twenty-four tools that read it.</span></h2></div>
+            <p>Type your cash, spend and revenue once. Every tool recalculates from the same profile, so your runway, your round plan and your investor update never disagree.</p>
+          </div>
+          <div class="bento" id="bento" data-rv></div>
+          <div class="index-hint" data-r><span class="live"><i></i>Live</span>Change a number in the instrument above and every tool below updates.</div>
+          <div class="index" id="index" data-rv></div>
+        </div>
+      </section>
+
+      <section class="sec" id="moves">
+        <div class="wrap split">
+          <div class="copy" data-rv>
+            <span class="eyebrow">02 · Next moves</span>
+            <h2 style="margin-top:22px">Numbers are not a plan. <span class="g">Next moves are.</span></h2>
+            <p>Monthwick reads your profile the way an experienced investor would, and ranks what to do this week. Fix default dead first, then the raise date, then efficiency.</p>
+            <div class="steps">
+              <div><span class="n">01</span><div><b>Reads twelve numbers</b><p>Cash, spend, revenue, growth, churn, acquisition cost, margin and the round you plan.</p></div></div>
+              <div><span class="n">02</span><div><b>Checks them against known bars</b><p>Default alive, burn multiple under 2×, lifetime value over 3× acquisition cost, payback under 12 months.</p></div></div>
+              <div><span class="n">03</span><div><b>Ranks three moves</b><p>Each one opens the tool that fixes it, with your numbers already filled in.</p></div></div>
+            </div>
+          </div>
+          <div class="window spot intro" id="movesWin" data-r>
+            <div class="window-bar"><span>Workbench</span><span>/</span><b id="winName">Counterly</b><span class="sp" id="winHealth"></span></div>
+            <div id="winBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="passport">
+        <div class="wrap split rev">
+          <div class="pstage" id="pstage" data-r data-px>
+            <div class="chip chip-x" aria-hidden="true"><div class="chip-in">
+              <div class="cx-h"><span class="av">A</span><div><b>Asha</b><small>Founder, Counterly</small></div><span class="t">now</span></div>
+              <div class="cx-card"><div class="og"><span>Counterly</span><i>Default alive</i></div><small>monthwick.cv/p/counterly</small></div>
+            </div></div>
+            <div class="chip chip-wa" aria-hidden="true"><div class="chip-in">
+              <div class="bub">Can you send your latest numbers?</div>
+              <div class="bub me">monthwick.cv/p/counterly<small>10:42</small></div>
+            </div></div>
+            <div class="chip chip-ok" aria-hidden="true"><div class="chip-in"><i></i>Link copied</div></div>
+            <div class="tilt" id="ptilt"><div id="passDemo"></div><i class="sheen" aria-hidden="true"></i></div>
+          </div>
+          <div class="copy" data-rv>
+            <span class="eyebrow">03 · Startup Passport</span>
+            <h2 style="margin-top:22px">One link instead of <span class="g">thirty retellings.</span></h2>
+            <p>Investors, customers and new hires ask the same five questions. Answer them once, with a page that shows only the numbers you choose.</p>
+            <div class="shortlink"><code id="passLink"><span>monthwick.cv/p/</span>your-startup</code><button type="button" data-tool="passport">Make mine</button></div>
+            <div class="steps">
+              <div><span class="n">01</span><div><b>Preview card on X, LinkedIn and WhatsApp</b><p>Your name, your verdict and your numbers, drawn as an image when the link is shared.</p></div></div>
+              <div><span class="n">02</span><div><b>You choose what shows</b><p>Hide revenue, show runway. Every number is a switch.</p></div></div>
+              <div><span class="n">03</span><div><b>A badge for your website</b><p>One line of HTML that links to your live passport.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="numbers" hidden>
+        <div class="wrap">
+          <div class="sec-h">
+            <div><span class="eyebrow">Live · Last 30 days</span><h2>Real numbers <span class="g">from the platform.</span></h2></div>
+            <p>Counted without cookies or personal data: daily totals only.</p>
+          </div>
+          <div class="band" id="band"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="sponsor">
+        <div class="wrap">
+          <div class="sec-h" data-rv>
+            <div><span class="eyebrow">04 · Sponsors</span><h2>Reach founders <span class="g">at the moment they decide.</span></h2></div>
+            <p>A bank on the runway tool. A law firm on the SAFE converter. A CRM on Pocket CRM. One sponsor per slot, clearly labelled. No tracking pixels, no visitor data sold.</p>
+          </div>
+          <table class="ptable">
+            <thead><tr><th>Slot</th><th>Price</th><th>What you get</th><th style="text-align:right">Availability</th></tr></thead>
+            <tbody id="tiers" data-rv></tbody>
+          </table>
+          <div class="split" style="margin-top:64px;align-items:start">
+            <div class="copy" data-rv>
+              <h2 style="font-size:28px">What a slot looks like</h2>
+              <p>One line under the tool's result, where the founder is reading. Your name, your line, your link.</p>
+              <div class="window spot demo-slot" style="margin-top:24px">
+                <div class="window-bar"><span>Money</span><span>/</span><b>Runway and zero-cash date</b></div>
+                <div class="blk"><div class="big" id="spDemoBig">9.8 mo</div><p class="lead">At today's revenue, the bank hits zero around <b id="spDemoDate">–</b>.</p></div>
+                <div class="sponsorline"><span class="tag acc">Sponsor</span><span><a class="s" href="#sponsor">Your company</a> · One line about the offer, written by you.</span></div>
+              </div>
+            </div>
+            <div class="panel spot" id="sponsorForm" data-r></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="work">
+        <div class="wrap split" style="align-items:start">
+          <div class="copy" data-rv>
+            <span class="eyebrow">05 · Work with us</span>
+            <h2 style="margin-top:22px">Want it done <span class="g">with you?</span></h2>
+            <p>The team behind the workbench takes on a few founders each month for hands-on work, built from your Monthwick numbers.</p>
+            <div class="svc" style="margin-top:30px">
+              <div><span class="n">01</span><div><b>Fundraise prep</b><p>Financial model, deck, investor list and data room, ready for the first meeting.</p></div></div>
+              <div><span class="n">02</span><div><b>Runway rescue</b><p>A plan from default dead to default alive: spend, pricing and growth, with dates.</p></div></div>
+              <div><span class="n">03</span><div><b>Launch week</b><p>Positioning, launch assets and the posts for Product Hunt, Hacker News, X and LinkedIn.</p></div></div>
+              <div><span class="n">04</span><div><b>Go-to-market sprint</b><p>Thirty days on one channel: list, scripts, outreach and a weekly review.</p></div></div>
+            </div>
+          </div>
+          <div class="panel spot" id="workForm" data-r></div>
+        </div>
+      </section>
+
+      <section class="sec" id="faq">
+        <div class="wrap split" style="align-items:start">
+          <div class="copy" data-r><span class="eyebrow">06 · Questions</span><h2 style="margin-top:22px">Plain answers.</h2></div>
+          <div class="faq" data-rv>
+            <details><summary>Is it really free?</summary><p>Yes. Every tool is free with no account. Sponsors pay for clearly labelled slots, and some founders hire the team for hands-on work. That pays for the workbench.</p></details>
+            <details><summary>Where are my numbers stored?</summary><p>In your browser, on this device. Nothing leaves it unless you publish a Startup Passport, and then only the numbers you switch on.</p></details>
+            <details><summary>How accurate is the maths?</summary><p>The formulas are the standard ones, and each tool names its source. It is a planning tool, not financial, legal or tax advice. Have a professional check real documents before you sign them.</p></details>
+            <details><summary>Does it work for a bootstrapped business or a shop?</summary><p>Yes. Any business with cash in the bank, monthly spending and monthly revenue can use runway, default alive, break-even, pricing and the hiring calculator. The fundraising tools are optional.</p></details>
+            <details><summary>Which currencies?</summary><p>US dollars, Indian rupees (with lakh and crore formatting), euros and pounds.</p></details>
+            <details><summary>How do sponsor slots work?</summary><p>One sponsor per slot, labelled "Sponsor", with one line of text and a link. Sponsors get monthly totals of views and clicks for their slot. No tracking pixels and no personal data.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="letter">
+        <div class="wrap letter" data-rv>
+          <h2>One email a week. <span class="g">Real numbers, one new tool, nothing else.</span></h2>
+          <div>
+            <form id="letterForm" novalidate>
+              <label class="sr" for="letterEmail">Email address</label>
+              <input class="in" id="letterEmail" name="email" type="email" placeholder="you@startup.com" autocomplete="email" required>
+              <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn" type="submit">Subscribe</button>
+            </form>
+            <small id="letterNote">Unsubscribe in one click. Your address is never shared.</small>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="cols" data-rv>
+        <div><span class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#fff"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#0a0a0b" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>Monthwick</span><p>The free workbench for founders, built around the decisions that keep a company alive.</p></div>
+        <div><h4>Workbench</h4><ul><li><a href="#app" data-app>Open the workbench</a></li><li><a href="#t-runway" data-tool="runway">Runway</a></li><li><a href="#t-alive" data-tool="alive">Default alive</a></li><li><a href="#t-dilution" data-tool="dilution">Round planner</a></li><li><a href="#t-passport" data-tool="passport">Startup Passport</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="#sponsor">Sponsor a tool</a></li><li><a href="#work">Work with us</a></li><li><a href="#letter">Weekly letter</a></li><li><a href="#faq">Questions</a></li></ul></div>
+        <div><h4>Contact</h4><ul><li id="footMail"></li><li><a href="#sponsor">Partnerships</a></li></ul></div>
+      </div>
+      <div class="word" aria-hidden="true" data-rv><span>M</span><span>o</span><span>n</span><span>t</span><span>h</span><span>w</span><span>i</span><span>c</span><span>k</span><i class="ember"></i></div>
+      <div class="src"><p>Sources: Paul Graham, "Default Alive or Default Dead?" (2015). David Sacks, "The Burn Multiple" (2020). Christoph Janz, "Five ways to build a $100 million business" (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta's 142-day median seed round. The Lonely Entrepreneur founder survey (2026).</p><span>© <span id="yr">2026</span> Monthwick</span></div>
+    </div>
+  </footer>
+</div>
+
+<div id="app" hidden></div>
+<div id="layer"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;text-align:center">Monthwick's tools run in your browser. Turn on JavaScript to use them.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

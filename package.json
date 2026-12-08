@@ -1,0 +1,25 @@
+{
+  "name": "monthwick",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Monthwick: the free founder workbench (web app, API and marketing agent)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "agent:setup": "node agent/setup.js",
+    "agent": "node agent/cli.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@hono/node-server": "^2.1.11",
+    "@libsql/client": "^0.18.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "hono": "^4.13.23",
+    "nodemailer": "^10.6.4"
+  }
+}
