@@ -14,7 +14,7 @@ export function initMotion() {
     document.documentElement.classList.add('mr');
     lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 0.9, allowNestedScroll: true, prevent: n => n.id === 'layer' || n.classList?.contains('pview') });
   }
-  reveal(); navMotion(); marquee(); spotlight(); passStage(); parallax(); wickInit();
+  reveal(); navMotion(); marquee(); spotlight(); passStage(); parallax(); wickInit(); burnInit();
   setTimeout(() => document.querySelectorAll('.intro:not([data-r]):not([data-rv]):not([data-io])').forEach(el => el.classList.remove('intro')), 3200);
 }
 
@@ -144,6 +144,43 @@ function parallax() {
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
   update();
+}
+
+/* ---------- The burn row ----------
+   One candle per month of runway. They go out left to right as the row crosses the screen;
+   the readout under it says which month you are in and what that month is for. */
+const B = { info: null, k: -1, ready: false };
+export function burnInfo(info) { B.info = info; B.k = -1; burnDraw(); }
+function burnProgress() {
+  const box = document.getElementById('months');
+  if (!box) return 0;
+  if (reduced()) return B.info && B.info.raiseAt > 0 ? B.info.raiseAt / B.info.n : 0;
+  const r = box.getBoundingClientRect(), vh = innerHeight;
+  return clamp((vh * 0.82 - r.top) / (vh * 0.56), 0, 1);
+}
+function burnDraw() {
+  const box = document.getElementById('months'), read = document.getElementById('burnRead'), d = B.info;
+  if (!box || !read || !d) return;
+  const k = d.burning ? Math.round(burnProgress() * d.n) : 0;
+  if (k === B.k) return;
+  B.k = k;
+  [...box.children].forEach((el, i) => el.classList.toggle('out', i < k));
+  let b, s, c = '';
+  if (d.empty) { b = 'Add your numbers'; s = 'Type cash, spend and revenue above and this row becomes your months.'; }
+  else if (!d.burning) { b = 'Not burning'; s = 'Revenue covers spend, so no candle goes out. You raise when it suits you.'; c = 'alive'; }
+  else if (k >= d.n) { b = `Zero cash · ${d.zero}`; s = d.alive ? `That is where flat revenue ends. At ${d.growth} monthly growth you reach profit in ${d.profit} first: default alive.` : `At ${d.growth} monthly growth the cash runs out before revenue catches spend. Change one number above and the row grows.`; c = d.alive ? 'alive' : 'dead'; }
+  else if (d.raiseAt >= 0 && k > d.raiseAt) { b = `Month ${k} of ${d.n}${d.more ? '+' : ''} · raising`; s = `A seed round takes about 142 days. Every candle from here on is one you meant to spend closing it.`; c = 'acc'; }
+  else if (d.raiseAt >= 0 && k === d.raiseAt) { b = `Start raising · ${d.start}`; s = 'This is the day. 142 days for the round, three months of cushion, counted back from zero.'; c = 'acc'; }
+  else { b = k === 0 ? `${d.n}${d.more ? '+' : ''} months of wick` : `Month ${k} of ${d.n}${d.more ? '+' : ''} · building`; s = d.raiseAt > 0 ? `Time to build. The raise has to start by ${d.start}.` : 'Time to build.'; }
+  read.className = 'burn-read ' + c;
+  read.innerHTML = `<b>${b}</b><span>${s}</span>`;
+}
+function burnInit() {
+  if (!document.getElementById('months')) return;
+  let raf = 0;
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; burnDraw(); }); }, { passive: true });
+  addEventListener('resize', () => { B.k = -1; burnDraw(); });
+  burnDraw();
 }
 
 /* ---------- The wick ----------
