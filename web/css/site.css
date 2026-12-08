@@ -437,6 +437,10 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 .deal .row button:hover { color: var(--ink); background: var(--alu); }
 .g3 { display: grid; grid-template-columns: 1.3fr .8fr 1.3fr; gap: 10px; margin-bottom: 12px; }
 .badge-prev { display: inline-flex; padding: 16px; background: var(--alu); border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; }
+.bookline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 24px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); }
+.bookline a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.bookline a:hover { text-decoration-color: currentColor; }
+#work .bookline { margin-top: 24px; padding: 14px 0 0; }
 .sponsorline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mut); background: #fff; }
 .sponsorline .tag { flex: none; }
 .sponsorline a.s { color: var(--ink); font-weight: 500; }

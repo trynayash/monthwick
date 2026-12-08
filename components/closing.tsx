@@ -105,7 +105,7 @@ export function Closing() {
 
 const COLUMNS: [string, [string, string][]][] = [
   ['Workbench', [['Open the workbench', '/app'], ['Runway', '/tools/runway'], ['Default alive', '/tools/alive'], ['Round planner', '/tools/dilution'], ['Startup Passport', '/tools/passport']]],
-  ['Company', [['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Weekly letter', '/#letter'], ['Questions', '/#faq']]],
+  ['Company', [['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Live stats', '/stats'], ['Weekly letter', '/#letter'], ['Questions', '/#faq']]],
   ['Contact', [['hello@monthwick.cv', 'mailto:hello@monthwick.cv']]],
 ];
 

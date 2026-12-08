@@ -112,9 +112,12 @@ export function VisitorCounter() {
         <p className="mt-3 text-[16px] leading-relaxed text-mute">
           {n ? <>Yours is <b className="tnum font-medium text-ink">No. {fmt(n)}</b>. Thanks for visiting.</> : 'Thanks for visiting.'}
         </p>
-        <CoffeeLink place="counter" className="mt-5 text-[14px] font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">
-          Monthwick is free. Buy us a coffee
-        </CoffeeLink>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] font-medium md:justify-start">
+          <a href="/stats" className="text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">See our live stats</a>
+          <CoffeeLink place="counter" className="text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">
+            Monthwick is free. Buy us a coffee
+          </CoffeeLink>
+        </div>
       </div>
     </section>
   );

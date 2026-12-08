@@ -2,7 +2,8 @@
 // Calls to the Monthwick API (served by the Hono app in server/index.js).
 
 export interface Sponsor { id: number; name: string; line: string; url: string; placement: string }
-export interface Boot { sponsors: Sponsor[] }
+export interface Founding { slots: number; taken: number }
+export interface Boot { sponsors: Sponsor[]; booking?: string | null; founding?: Founding }
 
 export class ApiError extends Error {}
 
@@ -34,7 +35,7 @@ export async function visit(n: number | null): Promise<Visit> {
   return (await r.json()) as Visit;
 }
 
-type EventName = 'cta' | 'sample' | 'share' | 'lead' | 'subscribe' | 'coffee';
+type EventName = 'cta' | 'sample' | 'share' | 'lead' | 'subscribe' | 'coffee' | 'book';
 /** Counts an action as a daily total. No cookies, no identifiers. */
 export function track(name: EventName, key = ''): void {
   try { navigator.sendBeacon('/api/events', new Blob([JSON.stringify({ name, key })], { type: 'application/json' })); } catch { /* counting is optional */ }

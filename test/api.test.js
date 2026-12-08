@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'mw-api-'));
-Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example' });
+Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example', BOOKING_URL: 'https://cal.com/example/15min' });
 for (const k of ['SMTP_URL', 'SMTP_HOST', 'MAIL_TRANSPORT', 'OWNER_EMAIL']) delete process.env[k];
 
 let app, db, mail;
@@ -73,7 +73,8 @@ test('short addresses redirect, and the home page carries structured data and an
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 28); // landing, workbench, sponsors, work and 24 tools
+  assert.equal((sm.match(/<url>/g) || []).length, 29); // landing, workbench, sponsors, work, stats and 24 tools
+  assert.match(sm, /\/stats</);
   const rb = await (await req('/robots.txt')).text();
   assert.match(rb, /Disallow: \/admin/);
   assert.match(rb, /Disallow: \/p\//);
@@ -256,4 +257,40 @@ test('unknown API paths return JSON 404, pages return HTML 404', async () => {
   const p = await req('/nope');
   assert.equal(p.status, 404);
   assert.match(await p.text(), /Page not found/);
+});
+
+test('public stats: totals and daily series, with nothing about any one visitor', async () => {
+  await req('/api/visit', { method: 'POST', body: {} });
+  await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'runway' } });
+  const r = await req('/api/stats');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('cache-control'), /s-maxage/);
+  const s = await r.json();
+  for (const k of ['visitors', 'newVisitors', 'returnVisits', 'toolOpens', 'passports', 'passportViews', 'shares', 'wickViews']) assert.equal(typeof s[k], 'number', k);
+  assert.ok(s.toolOpens >= 1);
+  assert.ok(s.topTools.some(t => t.key === 'runway'));
+  assert.ok(Array.isArray(s.series.newVisitors));
+  assert.doesNotMatch(JSON.stringify(s), /ip|email|user-agent/i);
+});
+
+test('booking link is served on boot and its clicks are counted', async () => {
+  const b = await (await req('/api/boot')).json();
+  assert.equal(b.booking, 'https://cal.com/example/15min');
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'book', key: 'tool-runway' } })).status, 204);
+});
+
+test('founding sponsors: tool slots only, five at most, counted on boot', async () => {
+  const add = over => admin('/sponsors', { method: 'POST', body: { name: 'Acme', line: 'A line', url: 'https://acme.test', placement: 'tool:runway', founding: true, ...over } });
+  assert.equal((await add({ placement: 'headline' })).status, 400);
+  const before = (await (await req('/api/boot')).json()).founding;
+  assert.deepEqual(before, { slots: 5, taken: 0 });
+  const ids = [];
+  for (const t of ['runway', 'alive', 'unit', 'burnmult', 'breakeven']) { const r = await add({ placement: 'tool:' + t }); assert.equal(r.status, 201); ids.push((await r.json()).id); }
+  assert.equal((await (await req('/api/boot')).json()).founding.taken, 5);
+  const sixth = await add({ placement: 'tool:pricing' });
+  assert.equal(sixth.status, 400);
+  assert.match((await sixth.json()).error, /founding slots are taken/);
+  assert.equal((await add({ placement: 'tool:pricing', founding: false })).status, 201); // the standard price still works
+  for (const id of ids) await admin('/sponsors/' + id, { method: 'DELETE' });
+  assert.equal((await (await req('/api/boot')).json()).founding.taken, 0);
 });

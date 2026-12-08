@@ -238,9 +238,12 @@ function renderPassDemo() {
   $('#spDemoDate').textContent = fDate(store.m.zeroFlat);
 }
 const slugish = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+const foundingLeft = () => boot.founding ? Math.max(0, boot.founding.slots - boot.founding.taken) : 0;
+const FOUNDING_TIER = { id: 'founding', n: 'Founding sponsor', p: 79, per: 'first 5 tool slots only', items: ['A tool slot at $79 a month instead of $149', 'Locked in for as long as you stay', 'Gone once five are booked'] };
 function renderTiers() {
-  const taken = t => boot.sponsors.filter(s => t.id === 'tool' ? s.placement.startsWith('tool:') : t.id === 'cat' ? s.placement.startsWith('cat:') : s.placement === 'headline').length;
-  $('#tiers').innerHTML = CONFIG.tiers.map(t => {
+  const taken = t => t.id === 'founding' ? boot.founding.taken : boot.sponsors.filter(s => t.id === 'tool' ? s.placement.startsWith('tool:') : t.id === 'cat' ? s.placement.startsWith('cat:') : s.placement === 'headline').length;
+  const tiers = foundingLeft() ? [{ ...FOUNDING_TIER, slots: boot.founding.slots }, ...CONFIG.tiers] : CONFIG.tiers;
+  $('#tiers').innerHTML = tiers.map(t => {
     const left = Math.max(0, t.slots - taken(t));
     return `<tr><td><b>${t.n}</b><span>${t.slots} ${t.slots === 1 ? 'slot' : 'slots'}, ${t.per}</span></td><td><span class="price">$${t.p}<small>/mo</small></span></td><td><ul>${t.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></td><td><span class="avail">${left ? `${left} of ${t.slots} open` : 'Waitlist'}</span><br><button class="btn sm ghost" type="button" data-act="pick-tier" data-tier="${t.id}" style="margin-top:12px">Book <span class="ar">→</span></button></td></tr>`;
   }).join('');
@@ -263,7 +266,7 @@ const fld = (name, label, type = 'text', opts = {}) => {
   return `<label class="f${opts.w ? ' w' : ''}" for="${id}"><span>${label}${opts.req ? '' : ' <span class="g">(optional)</span>'}</span>${input}</label>`;
 };
 function renderForms() {
-  const slots = ['Tool slot: pick a tool', 'Category slot', 'Headline partner', 'Not sure yet'];
+  const slots = ['Tool slot: pick a tool', 'Category slot', 'Headline partner', 'Not sure yet', 'Founding sponsor: $79/mo tool slot'];
   $('#sponsorForm').innerHTML = `<form class="formcard" id="fSponsor" novalidate><h3>Book a slot</h3><p>Tell us who you want to reach. We reply within two working days with open slots and dates.</p><div class="fgrid">
     ${fld('name', 'Your name', 'text', { req: 1, form: 's', ac: 'name' })}${fld('company', 'Company', 'text', { req: 1, form: 's', ac: 'organization' })}
     ${fld('email', 'Work email', 'email', { req: 1, form: 's', ac: 'email', w: 1 })}${fld('website', 'Website', 'url', { form: 's', ph: 'https://', w: 1 })}
@@ -409,8 +412,12 @@ function sponsorLine(s) { if (!seenSponsors.has(s.id)) { seenSponsors.add(s.id);
 function toolSponsor(t) {
   const s = boot.sponsors.find(x => x.placement === 'tool:' + t.id) || boot.sponsors.find(x => x.placement === 'cat:' + t.cat);
   if (s) return sponsorLine(s);
-  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, from $${CONFIG.tiers[0].p} a month.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool →</a></div>`;
+  const left = foundingLeft();
+  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, ${left ? `$${FOUNDING_TIER.p} a month for founding sponsors (${left} of ${boot.founding.slots} left)` : `from $${CONFIG.tiers[0].p} a month`}.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool →</a></div>`;
 }
+// A short paid review, offered only where a founder is looking at the numbers that worry them most.
+const BOOK_TOOLS = new Set(['runway', 'alive', 'deck']);
+const bookLine = place => boot.booking ? `<div class="bookline"><span>Need eyes on your numbers?</span><a href="${esc(boot.booking)}" target="_blank" rel="noopener" data-track="book" data-key="${esc(place)}">Book a 15-min review <span class="ar">→</span></a></div>` : '';
 function renderTool(id) {
   const t = tool(id), i = TOOLS.indexOf(t), prev = TOOLS[(i - 1 + TOOLS.length) % TOOLS.length], next = TOOLS[(i + 1) % TOOLS.length];
   document.title = `${t.name} · Monthwick`;
@@ -424,7 +431,7 @@ function renderTool(id) {
         ${t.f.length ? `<h3>Your numbers</h3><div class="fgrid">${t.f.map(k => pField(k, 'tp')).join('')}</div><p class="shared"><i></i>Shared with every tool</p>` : ''}
         ${t.l && t.l.length ? `<h3>${t.f.length ? 'This tool' : 'Settings'}</h3><div class="fgrid">${t.l.map(l => sField(t, l)).join('')}</div>` : ''}
       </div></section>` : ''}
-      <section class="card out"><div id="toolOut"></div>${toolSponsor(t)}</section>
+      <section class="card out"><div id="toolOut"></div>${BOOK_TOOLS.has(t.id) ? bookLine('tool-' + t.id) : ''}${toolSponsor(t)}</section>
     </div>
     <div class="related">${TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<a href="${toolHref(x.id)}">${esc(x.short)}<span>${esc((() => { try { return x.mini(store.P, store.m)[0]; } catch (e) { return ''; } })())}</span></a>`).join('')}</div>`;
   refreshTool();
@@ -548,7 +555,7 @@ async function onAct(act, el, e) {
     case 'device-link': copyText(deviceLink(SERVER ? location.origin + '/app' : location.href.split('#')[0])); toast('Link copied. Open it on your other device.'); break;
     case 'side-open': document.body.classList.add('side-open'); break;
     case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => b.classList.toggle('on', b === el)); drawChart(); break;
-    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
+    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2, founding: 4 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
     case 'pview-close': closePview(); break;
   }
 }
@@ -722,6 +729,7 @@ function init() {
   loadBoot().then(() => {
     $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
     if (route.view === 'landing' || route.view === 'pass') { renderTiers(); renderStats(); } else renderApp();
+    const svc = $('#work .svc'); if (svc && boot.booking && !$('#work .bookline')) svc.insertAdjacentHTML('afterend', bookLine('work'));
   });
   $('#footMail').innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`;
 }
