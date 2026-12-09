@@ -89,7 +89,7 @@ export function Story() {
   const raiseY = BASE - (1 - raiseFrac) * H;
 
   return (
-    <section ref={ref} id="why" aria-label="What runway feels like, month by month" className="relative h-[320vh]">
+    <section ref={ref} id="why" aria-label="What runway feels like, month by month" className="relative h-[230vh] sm:h-[320vh]">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-[calc(64px+var(--banner,0px))]">
         <div className="wrap grid w-full items-center gap-6 lg:grid-cols-[1fr_minmax(0,420px)] lg:gap-16">
           <div className="order-2 lg:order-1">

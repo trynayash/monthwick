@@ -84,6 +84,12 @@
 .slider::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--color-card); border: 1.5px solid var(--color-ink); transition: transform 0.15s var(--ease-out-expo); }
 .slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--color-card); border: 1.5px solid var(--color-ink); }
 .slider:hover::-webkit-slider-thumb, .slider:focus-visible::-webkit-slider-thumb { transform: scale(1.2); }
+/* Touch screens: a thumb-sized handle and a taller hit area. */
+@media (pointer: coarse) {
+  .slider { height: 28px; }
+  .slider::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -10px; }
+  .slider::-moz-range-thumb { width: 20px; height: 20px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -210,4 +216,48 @@
   .cf-grow { animation: cf-grow 1.2s var(--ease-out-soft) .5s both; }
   .cf-wick { animation: cf-wick 1.2s var(--ease-out-soft) .5s both; }
   .cf-flame { animation: cf-flame .6s var(--ease-out-soft) 1.6s both; }
+}
+
+
+/* Guide charts: one blue ramp, ordered (validated: monotone lightness, light end ≥ 2:1 on paper).
+   Tone 1 is the strongest mark; dark mode re-steps the same ramp for the dark surface. */
+.viz { --viz-1: #0e3d7e; --viz-2: #2370cd; --viz-3: #6aabf1; }
+.viz-1 { --c: var(--viz-1); } .viz-2 { --c: var(--viz-2); } .viz-3 { --c: var(--viz-3); }
+.viz-line { stroke: var(--c); }
+.viz-dot { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--color-paper); transition: transform .15s; }
+.viz-hit:hover .viz-dot { transform: scale(1.4); }
+.viz-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+/* Worked-example cell in guide tables */
+.mark-cell { background: color-mix(in oklab, var(--color-accent) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); font-weight: 500; }
+
+/* ---------- Dark mode: follows the system setting ----------
+   The same ledger, inverted: warm near-black paper, warm off-white ink. Tokens are overridden here
+   (unlayered, so they beat the @theme layer); drawings that hardcode ink, white or rule colours as
+   SVG attributes are re-coloured with CSS, which outranks presentation attributes. The logo keeps
+   its own colours. Night sections stay dark and sit a step above the paper. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-ink: #f1eee8;
+    --color-coal: #d9d5cd;
+    --color-night: #1f1f1c;
+    --color-paper: #121211;
+    --color-card: #1a1a18;
+    --color-mist: #232320;
+    --color-line: #2e2d2a;
+    --color-rule: #403f3a;
+    --color-mute: #aaa69d;
+    --color-soft: #9d998f;
+    --color-alive: #3cc985;
+    --color-dead: #ff7462;
+  }
+  svg:not(.brand-mark) [stroke="#121212"] { stroke: var(--color-ink); }
+  svg:not(.brand-mark) [fill="#121212"] { fill: var(--color-ink); }
+  svg [stroke="#d6d1c6"] { stroke: var(--color-rule); }
+  svg [fill="#fff"] { fill: var(--color-card); }
+  svg [stroke="#fff"] { stroke: var(--color-card); }
+  svg [stroke="#e4e0d8"] { stroke: var(--color-line); }
+  .brand-mark > rect:first-of-type { stroke: var(--color-rule); stroke-width: 1; }
+  .viz { --viz-1: #b6d5f8; --viz-2: #519ced; --viz-3: #1b64be; }
+  img { color-scheme: normal; }
 }

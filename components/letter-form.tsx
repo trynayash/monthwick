@@ -30,7 +30,7 @@ export function LetterForm() {
     <>
       <div>
         <h3 className="text-[20px] font-medium tracking-[-0.015em]">The weekly letter</h3>
-        <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-paper' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>
+        <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-[#fbfaf7]' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>
         <p className="mt-1 text-[12px] text-white/55">Your email is used only for the letter. <a href="/privacy" className="underline decoration-white/30 underline-offset-2 hover:text-white/70">Privacy Policy</a></p>
       </div>
       <form onSubmit={onSubmit} noValidate className="flex items-center gap-2 border-b border-white/30 pb-2 transition-colors focus-within:border-white">

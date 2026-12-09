@@ -143,3 +143,130 @@ test('llms-full.txt quotes the same guide numbers as the article pages', async (
   const txt = llmsFullTxt();
   for (const s of ['/guides/runway-cost-of-a-hire', '/guides/growth-needed-to-be-default-alive', '/guides/when-to-start-fundraising', '| 50% of spending |', '7.7 months', '33%']) assert.ok(txt.includes(s), s);
 });
+
+test('the India runway guide uses the same maths as the runway tool and the raise timeline', async () => {
+  const R = await import('../lib/research.ts');
+  for (const cash of R.INDIA.cash) for (const net of R.INDIA.net) {
+    const p = { ...core.BLANK, cur: 'INR', cash, burn: net + 1e5, mrr: 1e5 }; core.store.P = p; core.store.S = {};
+    near(R.runwayMonths(cash, net), core.metrics(p, {}).flat, 1e-9, `runway ${cash}/${net}`);
+  }
+  const e = R.INDIA.example, net = e.spend - e.revenue;
+  assert.equal(R.runwayMonths(e.cash, net), 10);
+  assert.equal(R.inrWords(2e7), '₹2 crore'); assert.equal(R.inrWords(5e6), '₹50 lakh');
+  near(R.runwayShareLost(net, e.salary), 0.111, 1e-3, 'hire share in the example');
+});
+
+test('the SAFE dilution article uses the SAFE converter maths', async () => {
+  const R = await import('../lib/research.ts');
+  const t = tool('safe');
+  for (const amt of R.SAFE.amounts) for (const cap of R.SAFE.caps) for (const next of [cap * 0.5, cap, cap * 2]) {
+    core.store.P = P; core.store.S = { safe: { amt, cap, disc: 20, next } };
+    const want = t.calc(P).conv(next), got = R.safeStake(amt, cap, 0.2, next);
+    near(got.own, want.own, 1e-12, `own ${amt}/${cap}/${next}`); assert.equal(got.by, want.by, `set by ${amt}/${cap}/${next}`);
+  }
+  near(R.safeStake(500000, 10000000).own, 0.05, 1e-12, 'headline: $500k at $10M is 5%');
+  const total = R.SAFE.stack.reduce((s, [a, c]) => s + R.safeStake(a, c).own, 0);
+  near(total, 0.1667, 1e-4, 'stacked SAFEs');
+  const tt = R.SAFE.turn;
+  assert.equal(R.safeStake(tt.amount, tt.cap, tt.discount, 12.5e6).by, 'cap'); assert.equal(R.safeStake(tt.amount, tt.cap, tt.discount, 12e6).by, 'discount');
+});
+
+test('the burn multiple article uses the burn multiple tool maths and bands', async () => {
+  const R = await import('../lib/research.ts');
+  const M = await import('../lib/model.ts');
+  for (const net of R.BURN.burns) for (const added of R.BURN.added) {
+    const mrr = 50000, p = { ...core.BLANK, cash: 1e6, burn: net + mrr, mrr, growth: added / mrr * 100 };
+    core.store.P = p; core.store.S = {};
+    const o = core.metrics(p, {});
+    near(R.burnMultiple(net, added), o.bm, 1e-9, `bm ${net}/${added}`);
+    assert.equal(M.burnBand(o.bm), core.bmBand(o.bm));
+    near(R.burnMultiple(net, R.newMrrFor(net, 2)), 2, 1e-12, 'inverse');
+  }
+  const src = (await import('node:fs')).readFileSync(new URL('../web/js/tools.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("bands = ['Under 1×', '1–1.5×', '1.5–2×', '2–3×', 'Over 3×']"), 'tool still uses the Sacks bands the article quotes');
+  assert.deepEqual(R.BURN.bands.map(([m]) => m), [1, 1.5, 2, 3]);
+});
+
+test('the how-much-to-raise article uses the round size tool maths', async () => {
+  const R = await import('../lib/research.ts');
+  const t = tool('raiseamt');
+  const cases = [...R.ROUND.spends.map(s => [s, 0, 0]), ...R.ROUND.growth.rates.map(g => [R.ROUND.growth.spend, R.ROUND.growth.mrr, g])];
+  for (const [spend, mrr, g] of cases) for (const months of R.ROUND.months.concat([24])) {
+    const p = { ...core.BLANK, cash: 0, burn: spend, mrr, growth: g * 100, raise: 0 };
+    core.store.P = p; core.store.S = { raiseamt: { months, extra: 0, buf: 20 } };
+    near(R.raiseNeeded(spend, mrr, g, months, R.ROUND.buffer), t.calc(p, core.metrics(p, {})).rec, 1e-6, `${spend}/${mrr}/${g}/${months}`);
+  }
+  near(R.raiseNeeded(100000, 0, 0, 18), 2.16e6, 1e-6, 'headline');
+  near(R.raiseNeeded(150000, 30000, 0.1, 18), R.raiseNeeded(150000, 30000, 0.1, 24), 1e-6, 'past profit, months cost nothing');
+});
+
+test('the CAC payback article uses the unit economics tool maths', async () => {
+  const R = await import('../lib/research.ts');
+  for (const cac of R.UNIT.cacs) for (const arpa of R.UNIT.arpas) for (const churn of R.UNIT.churns) {
+    const p = { ...core.BLANK, mrr: arpa * 40, customers: 40, gm: R.UNIT.gm * 100, churn: churn * 100, cac };
+    core.store.P = p; core.store.S = {};
+    const o = core.metrics(p, {}), pay = R.cacPayback(cac, arpa, R.UNIT.gm);
+    near(pay, o.payback, 1e-9, `payback ${cac}/${arpa}`);
+    near(R.ltvToCac(churn, pay), o.ltvcac, 1e-9, `ltv:cac ${cac}/${arpa}/${churn}`);
+  }
+  const e = R.UNIT.example, pay = R.cacPayback(e.cac, e.arpa, R.UNIT.gm);
+  near(pay, 12.5, 1e-12, 'example payback'); near(R.ltvToCac(e.churn, pay), 2.67, 0.005, 'example ratio');
+  near(R.ltvToCac(1 / 36, 12), 3, 1e-12, '36-month lifetime gives 3x at 12 months');
+});
+
+test('llms-full.txt quotes the same numbers as the four newer guides', async () => {
+  const R = await import('../lib/research.ts');
+  const { guideFacts: F, llmsFullTxt } = await import('../server/render.js');
+  for (const a of R.SAFE.amounts) for (const c of R.SAFE.caps) near(F.safeOwn(a, c), R.safeStake(a, c).own, 1e-12, 'safe');
+  for (const b of R.BURN.burns) for (const n of R.BURN.added) near(F.burnMult(b, n), R.burnMultiple(b, n), 1e-12, 'bm');
+  for (const s of R.ROUND.spends) for (const m of R.ROUND.months) near(F.raise(s, 0, 0, m), R.raiseNeeded(s, 0, 0, m), 1e-6, 'raise');
+  for (const g of R.ROUND.growth.rates) near(F.raise(150000, 30000, g, 24), R.raiseNeeded(150000, 30000, g, 24), 1e-6, 'raise growth');
+  for (const c of R.UNIT.churns) for (const p of R.UNIT.paybacks) near(F.ltvCac(c, p), R.ltvToCac(c, p), 1e-12, 'ltv cac');
+  const txt = llmsFullTxt();
+  for (const s of ['/guides/safe-dilution', '/guides/good-burn-multiple', '/guides/how-much-to-raise', '/guides/cac-payback-period', '| $500k | 10.0% | 5.0%', '$2.16M', '2.8%']) assert.ok(txt.includes(s), s);
+});
+
+test('the break-even article uses the break-even tool maths', async () => {
+  const R = await import('../lib/research.ts');
+  const t = tool('breakeven'), text = (p, o) => t.out(p, o).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const spend of R.BREAK.spends) for (const arpa of R.BREAK.arpas) {
+    const p = { ...core.BLANK, cur: 'USD', burn: spend, mrr: arpa * 10, customers: 10, growth: 5 };
+    core.store.P = p; core.store.S = {};
+    assert.equal(Number(t.mini(p, core.metrics(p, {}))[0].replace(/,/g, '')), R.customersToBreakEven(spend, arpa), `${spend}/${arpa}`);
+  }
+  for (const c of R.BREAK.coverage) for (const g of R.BREAK.growths) {
+    const p = { ...core.BLANK, cur: 'USD', burn: 100000, mrr: 100000 * c, customers: 100, growth: g * 100 };
+    core.store.P = p; core.store.S = {};
+    const m = R.monthsToBreakEven(100000, 100000 * c, g);
+    assert.ok(text(p, core.metrics(p, {})).includes(`At current growth ${m.toFixed(1)} months`), `months ${c}/${g}: ${m.toFixed(1)}`);
+  }
+  const e = R.BREAK.example, p = { ...core.BLANK, cur: 'USD', burn: e.spend, mrr: e.customers * e.arpa, customers: e.customers, growth: e.growth * 100 };
+  core.store.P = p; core.store.S = {};
+  const out = text(p, core.metrics(p, {}));
+  for (const s of ['700 customers', 'Still to win 500', '25.7 months', `${R.customersToBreakEven(e.spend, e.arpa * 1.2)} customers`]) assert.ok(out.includes(s), s);
+  assert.ok(JSON.stringify(GUIDES.breakeven).includes('700'), 'tool guide example agrees');
+});
+
+test('the option pool article uses the round planner maths', async () => {
+  const R = await import('../lib/research.ts');
+  const t = tool('dilution');
+  for (const target of R.POOL.targets) for (const stake of R.POOL.stakes) for (const e of R.POOL.existing) {
+    const p = { ...core.BLANK, raise: stake * 1e7, pre: (1 - stake) * 1e7, own: (1 - e) * 100, esop: e * 100 };
+    core.store.P = p; core.store.S = { dilution: { pool: target * 100 } };
+    const want = t.calc(p), got = R.poolRound(stake * 1e7, (1 - stake) * 1e7, 1 - e, e, target);
+    near(got.founders, want.f, 1e-12, `founders ${target}/${stake}/${e}`);
+    if (e * (1 - stake) <= target) near(got.founders, 1 - stake - target, 1e-12, 'founders = 1 − stake − target');
+  }
+  const x = R.POOL.example, r = R.poolRound(x.raise, x.pre, x.own, x.esop, x.target);
+  near(r.investors, 0.1579, 1e-4, 'investors'); near(r.topUp, 0.0609, 1e-4, 'top-up'); near(r.founders, 0.664, 1e-3, 'founders');
+  near(R.effectivePre(x.raise, x.pre, r.topUp), 7.421e6, 1e3, 'effective pre-money');
+  const q = R.postMoneyPool(x.raise, x.pre, x.own, x.esop, x.target);
+  near(q.founders + q.investors + x.target, 1 - (1 - x.own - x.esop) * (1 - r.investors) * (1 - x.target) / (1 - x.esop * (1 - r.investors)), 1e-12, 'post-money pool: founders, investors and pool fill the company');
+  assert.ok(q.founders > r.founders, 'post-money pool costs founders less');
+  const { guideFacts: F, llmsFullTxt } = await import('../server/render.js');
+  for (const s of R.POOL.stakes) for (const e of R.POOL.existing) for (const tg of R.POOL.targets) near(F.poolTopUp(s, e, tg), R.poolRound(s, 1 - s, 1 - e, e, tg).topUp, 1e-12, 'llms top-up');
+  for (const sp of R.BREAK.spends) for (const a of R.BREAK.arpas) assert.equal(F.breakEven(sp, a), R.customersToBreakEven(sp, a));
+  for (const c of R.BREAK.coverage) for (const g of R.BREAK.growths) near(F.monthsToBreakEven(c, g), R.monthsToBreakEven(1, c, g), 1e-12, 'llms months');
+  const txt = llmsFullTxt();
+  for (const s of ['/guides/break-even-customers', '/guides/option-pool-shuffle', '$7.42M', '66.4%']) assert.ok(txt.includes(s), s);
+});

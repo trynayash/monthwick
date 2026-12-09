@@ -32,12 +32,14 @@ export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper">Skip to content</a>
-      <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent')}>
+      {/* Behind the open phone menu: dims the page so it does not read as more menu, and closes the menu on tap. */}
+      {open && <div aria-hidden="true" onClick={() => setOpen(false)} className="a-fade fixed inset-0 z-40 bg-black/45 md:hidden dark:bg-black/75" />}
+      <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper sm:bg-paper/90 sm:backdrop-blur-md' : 'border-transparent')}>
         {banner && <LaunchBanner {...banner} />}
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <a href="/" className="flex shrink-0 items-center gap-2 py-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-            {LINKS.map(l => <a key={l.href} href={l.href} className="text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
+            {LINKS.map(l => <a key={l.href} href={l.href} className="py-1.5 text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>
           <div className="flex shrink-0 items-center gap-1">
             <Button href="/app" size="sm" data-cta="nav"><span className="sm:hidden">Workbench</span><span className="hidden sm:inline">Open workbench</span> <Arrow className="max-[359px]:hidden" /></Button>

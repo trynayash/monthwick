@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ContentPage, Cta, Hero, Rows, Section, link } from '@/components/content';
+import { ContentPage, Cta, Hero, Rows, Section, Toc, link } from '@/components/content';
 import { ORG, SITE, ld, toolsWithGuides } from '@/lib/guides';
 
 const TITLE = 'Methodology: How Monthwick Calculates Runway and More';
@@ -49,6 +49,7 @@ export default function Page() {
         <p>This page lists the formula behind each of Monthwick&apos;s 24 free founder tools, the assumptions they share, and the sources they draw on. The worked examples on each tool page are recomputed by an automated test whenever the code changes, so the pages and the tools cannot drift apart.</p>
         <p>Monthwick is a planning tool, not financial, legal or tax advice. Have a professional check real documents before you sign them.</p>
       </Hero>
+      <Toc items={[['assumptions', 'Shared assumptions'], ...tools.map(t => [t.id, t.short] as [string, string]), ['sources', 'Sources']]} />
       <Section id="assumptions" title="Shared assumptions" intro="Every tool reads the same profile: cash, monthly spending, monthly revenue, growth, customers, churn, acquisition cost, gross margin and round terms.">
         <Rows rows={ASSUMPTIONS} />
       </Section>

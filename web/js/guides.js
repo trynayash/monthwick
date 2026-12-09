@@ -48,10 +48,12 @@ export const GUIDES = {
       ['How do I calculate startup runway?', 'Divide the cash in the bank by net burn, which is monthly spending minus monthly revenue. $600,000 of cash with $50,000 of net burn is 12 months of runway.'],
       ['Should runway include revenue growth?', 'Show both. Investors and careful founders plan on flat revenue, because growth is not guaranteed. Monthwick shows the flat figure first and the growth figure as upside.'],
       ['What is the difference between gross burn and net burn?', 'Gross burn is everything you spend in a month. Net burn is spending minus revenue: the amount the bank balance actually falls each month. Runway uses net burn.'],
-      ['Does the runway calculator work in Indian rupees?', 'Yes. Choose INR and amounts are shown in lakh and crore. USD, EUR and GBP are also supported.']
+      ['Does the runway calculator work in Indian rupees?', 'Yes. Choose INR and amounts are shown in lakh and crore. USD, EUR and GBP are also supported.'],
+      ['What is a zero-cash date?', 'The calendar date your bank balance reaches zero if nothing changes: today plus your runway in months. The calculator shows it for flat revenue and for your growth rate.']
     ],
     sources: [SEEDFORGE],
-    related: ['alive', 'timeline', 'hire', 'raiseamt']
+    related: ['alive', 'timeline', 'hire', 'raiseamt'],
+    reading: [['Startup runway in India: tables in lakh and crore', '/guides/startup-runway-india'], ['When should you start fundraising? Runway needed by round length', '/guides/when-to-start-fundraising']]
   },
 
   alive: {
@@ -116,7 +118,8 @@ export const GUIDES = {
       ['What if my churn is zero?', 'Lifetime is capped at 5 years so a few months of zero churn do not produce an infinite LTV.']
     ],
     sources: [SKOK],
-    related: ['pricing', 'burnmult', 'breakeven', 'funnel']
+    related: ['pricing', 'burnmult', 'breakeven', 'funnel'],
+    reading: [['CAC payback period and LTV:CAC: tables by price, churn and payback', '/guides/cac-payback-period']]
   },
 
   burnmult: {
@@ -144,7 +147,8 @@ export const GUIDES = {
       ['What if revenue is not growing?', 'With no new revenue the burn multiple is infinite: all burn, no growth to show for it.']
     ],
     sources: [SACKS],
-    related: ['alive', 'unit', 'runway', 'hire']
+    related: ['alive', 'unit', 'runway', 'hire'],
+    reading: [['What is a good burn multiple? The new MRR your burn has to buy', '/guides/good-burn-multiple']]
   },
 
   breakeven: {
@@ -173,7 +177,8 @@ export const GUIDES = {
       ['Does this work for a shop or agency?', 'Yes. Any business with monthly spending and paying customers can use it; treat "customer" as an order or client if that fits better.']
     ],
     sources: [],
-    related: ['pricing', 'alive', 'unit', 'goal']
+    related: ['pricing', 'alive', 'unit', 'goal'],
+    reading: [['How many customers do you need to break even? Tables by spending, price and growth', '/guides/break-even-customers']]
   },
 
   pricing: {
@@ -256,7 +261,8 @@ export const GUIDES = {
       ['Why add a buffer?', 'Plans slip and rounds take longer than expected. A 20% buffer is a common default; change it to suit.']
     ],
     sources: [],
-    related: ['dilution', 'timeline', 'runway', 'deck']
+    related: ['dilution', 'timeline', 'runway', 'deck'],
+    reading: [['How much to raise: round size by spending, runway and growth', '/guides/how-much-to-raise'], ['When should you start fundraising? Runway needed by round length', '/guides/when-to-start-fundraising']]
   },
 
   dilution: {
@@ -285,7 +291,8 @@ export const GUIDES = {
       ['Is this a cap table tool?', 'It is a planning calculator for one round. For legal records, use a cap table platform and have a lawyer check real documents.']
     ],
     sources: [],
-    related: ['safe', 'raiseamt', 'deck', 'passport']
+    related: ['safe', 'raiseamt', 'deck', 'passport'],
+    reading: [['The option pool shuffle: what a pool top-up costs founders', '/guides/option-pool-shuffle'], ['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
   },
 
   safe: {
@@ -312,10 +319,12 @@ export const GUIDES = {
     faq: [
       ['How does a post-money SAFE convert?', 'At the next priced round, the SAFE converts at the lower of the valuation cap price and the discounted round price. With a post-money cap, the holder\'s stake at the cap is roughly the amount invested divided by the cap, before the new round dilutes everyone.'],
       ['What is the difference between a valuation cap and a discount?', 'The cap is a maximum valuation for conversion; the discount is a percentage off the next round\'s price. The investor gets whichever gives the lower price.'],
+      ['How do multiple post-money SAFEs dilute founders?', 'Each post-money SAFE converts to roughly its amount divided by its own post-money cap (or the discounted price, if lower), and the stakes add up. A $250k SAFE at a $5M cap and a $500k SAFE at a $10M cap are about 5% each, 10% together, mostly from the founders. Run each SAFE through the converter and add the results.'],
       ['Does Monthwick replace a lawyer?', 'No. It is a planning tool to understand the numbers before a conversation, not legal advice.']
     ],
     sources: [YC],
-    related: ['dilution', 'raiseamt', 'timeline', 'passport']
+    related: ['dilution', 'raiseamt', 'timeline', 'passport'],
+    reading: [['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
   },
 
   timeline: {
