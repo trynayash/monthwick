@@ -137,7 +137,7 @@ export function Footer() {
           </div>
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>
-              <h4 className="text-[13px] text-soft">{title}</h4>
+              <h2 className="text-[13px] font-normal text-soft">{title}</h2>
               <ul className="mt-3 text-[14px] sm:mt-4 sm:space-y-2.5">
                 {links.map(([label, href]) => <li key={label}><a href={href} className="inline-block py-2 text-ink/80 transition-colors hover:text-ink sm:py-0">{label}</a></li>)}
               </ul>
@@ -146,7 +146,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:gap-8">
-          <h4 className="shrink-0 text-[13px] text-soft">Featured on</h4>
+          <h2 className="shrink-0 text-[13px] font-normal text-soft">Featured on</h2>
           <ul className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-2.5">
             {BADGES.map(([href, src, alt, rel, extra]) => (
               <li key={alt} className="min-w-0 max-w-full">

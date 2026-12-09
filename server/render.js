@@ -40,18 +40,31 @@ export function appPage({ path = '/', title, description, image = '/og/default.p
   if (title) h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`);
   if (description) h = h.replace(/(<meta name="description" content=")[^"]*/, `$1${esc(description)}`).replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`);
   if (path !== '/') {
-    // Workbench routes open straight into the app, so the old landing markup in index.html is hidden from the
-    // first paint (no flash before the script runs) and its headline is not this page's heading.
     // Workbench routes open straight into the app, so the old landing markup (#site) is left out entirely: no
-    // flash before the script runs, no duplicate copy of the landing page, a smaller page. The guide goes first,
-    // so readers without JavaScript meet the tool's content before anything else.
+    // flash before the script runs, no duplicate copy of the landing page, a smaller page. Until the script
+    // draws the workbench, #app holds a skeleton of it, so the first paint already has the final layout. The
+    // skeleton is hidden from screen readers and, without JavaScript, from everyone: those readers get the guide.
     const start = h.indexOf('<div id="site">'), end = h.indexOf('<div id="app" hidden></div>');
     if (start < 0 || end < start) throw new Error('index.html no longer has #site followed by #app');
-    h = h.slice(0, start) + body + '<div id="app"></div>' + h.slice(end + '<div id="app" hidden></div>'.length);
+    h = h.slice(0, start) + `<div id="app">${skeleton()}<noscript><style>.shell.boot{display:none}</style></noscript></div>` + body + h.slice(end + '<div id="app" hidden></div>'.length);
     h = h.replace('<a class="skip" href="#main">', '<a class="skip" href="#app">');
   }
   return h;
 }
+
+// The workbench's outline in grey blocks: sidebar, top bar, a heading, four figures and a chart. The script
+// replaces it on its first render (web/js/app.js renderApp). Widths vary so it reads as text, not a grid.
+let skel = '';
+const skeleton = () => skel || (skel = (() => {
+  const sk = (w, h = 10, x = '') => `<i class="sk${x}" style="width:${w};height:${h}px"></i>`;
+  const links = [62, 48, 70, 55, 66, 44, 58, 72, 50, 64, 46, 60].map(w => sk(w + '%', 10, ' sl')).join('');
+  return `<div class="shell boot" aria-hidden="true"><aside class="side"><div class="head"><span class="brand">${MARK_SVG}Monthwick</span></div>`
+    + `<div class="ws"><span class="av sk"></span><div>${sk('70%', 10)}${sk('45%', 8)}</div></div><nav>${links}</nav></aside>`
+    + `<div class="main"><div class="top">${sk('140px', 10)}</div><div class="page">`
+    + `<div class="ph"><div style="flex:1;width:100%">${sk('90px', 9)}${sk('min(380px,70%)', 26, ' gap')}${sk('min(520px,90%)', 11, ' gap')}</div></div>`
+    + `<div class="sk-grid">${('<div class="sk-card">' + sk('40%', 9) + sk('60%', 22, ' gap') + '</div>').repeat(4)}</div>`
+    + `<div class="sk-card sk-chart">${sk('30%', 10)}<i class="sk sk-area"></i></div></div></div></div>`;
+})());
 
 const cleanTitle = t => t.replace(/ · Monthwick$/, '');
 const p = s => `<p>${esc(s)}</p>`;

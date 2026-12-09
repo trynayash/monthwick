@@ -104,7 +104,7 @@ app.get('/w/:code', async c => {
 });
 // Short, sayable addresses used in posts, emails and ads.
 // Short addresses are permanent, so search engines pass their links on to the real page.
-for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/tools/burn-multiple', '/tools/burnmult'], ['/tools/default-alive', '/tools/alive'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
 // These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
 for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', ...EDGE(86400, 86400) }));
@@ -128,7 +128,8 @@ function cachedPng(key, make) {
 const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', ...EDGE(maxAge, maxAge) });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
 app.get('/icon.png', c => pngRes(c, cachedPng('icon', () => og.iconPng(512)), 604800));
-app.get('/favicon.ico', c => c.redirect('/icon.png', 302));
+// Browsers and crawlers ask for these by fixed names; the one icon serves them all.
+for (const f of ['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png']) app.get(f, c => c.redirect('/icon.png', 301));
 app.get('/og/w/:file', c => { const w = R.parseWick(c.req.param('file').replace(/\.png$/, '')); if (!w) return c.notFound(); return pngRes(c, cachedPng('w:' + w.code, () => og.wickPng(w.months, w.state)), 604800); });
 app.get('/og/tool/:file', c => { const t = tool(c.req.param('file').replace(/\.png$/, '')); if (!t) return c.notFound(); return pngRes(c, cachedPng('tool:' + t.id, () => og.toolPng(t, CATS[t.cat]))); });
 app.get('/og/p/:file', async c => {

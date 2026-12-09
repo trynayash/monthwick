@@ -147,11 +147,22 @@
 @keyframes streak { to { --streak-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .streak { animation: none; opacity: .5; } }
 
+/* ---------- Skeletons: grey blocks in the shape of content that is still loading, with a slow sheen ----------
+   Same look as the workbench's skeleton (web/css/site.css .sk). */
+.skel { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--color-line) 35%, #f4f1ea 50%, var(--color-line) 65%) 100% 0 / 300% 100%; }
+@keyframes skel { to { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) { .skel { animation: skel 1.6s cubic-bezier(.4, 0, .2, 1) infinite; } }
+
 /* ---------- CSS-only entrances for the content pages (components/content.tsx) ----------
    .rise: children of the page header lift in one after another on load.
    .sv: a section below the fold lifts in once as it scrolls into view (components/scroll-reveal.tsx). */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+/* Entrances start at a hair above zero opacity, not zero: the text is painted from the first frame, so the
+   browser counts it as shown at once (largest contentful paint) while it still reads as a fade-in. */
+@keyframes rise { from { opacity: .01; transform: translateY(10px); filter: blur(4px); } }
+@keyframes word-up { from { transform: translateY(110%); } }
 @media (prefers-reduced-motion: no-preference) {
+  .enter { animation: rise .6s cubic-bezier(.22, 1, .36, 1) var(--d, 0s) both; }
+  .word-up { animation: word-up .8s cubic-bezier(.22, 1, .36, 1) var(--d, 0s) both; }
   .rise > * { animation: rise .6s cubic-bezier(.22, 1, .36, 1) both; }
   .rise > :nth-child(2) { animation-delay: 60ms; } .rise > :nth-child(3) { animation-delay: 120ms; } .rise > :nth-child(4) { animation-delay: 180ms; }
   .sv { transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1), filter .6s cubic-bezier(.22, 1, .36, 1); }

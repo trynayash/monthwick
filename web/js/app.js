@@ -342,7 +342,7 @@ function shellHTML() {
 }
 function renderApp() {
   const app = $('#app');
-  if (!app.firstChild) app.innerHTML = shellHTML();
+  if (!app.querySelector('.shell:not(.boot)')) app.innerHTML = shellHTML(); // also replaces the server's skeleton
   const key = route.view === 'app' ? 'app' : 't-' + route.id;
   $$('.side nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   const hs = boot.sponsors.find(s => s.placement === 'headline');
@@ -381,7 +381,7 @@ function renderOverview() {
     <p class="say" id="ovSay"></p>
     <div class="tiles" id="ovTiles"></div>
     <div class="grid2">
-      <section class="card"><div class="ch"><h2>Cash, next 24 months</h2><div class="end"><div class="seg" role="tablist"><button type="button" data-act="chart" data-mode="g" class="${chartMode === 'g' ? 'on' : ''}">At your growth</button><button type="button" data-act="chart" data-mode="f" class="${chartMode === 'f' ? 'on' : ''}">Flat revenue</button></div></div></div><div class="cb"><div id="chart" class="chart"></div><div class="legend"><span><i></i>Cash at the start of each month</span><span><i class="d"></i>Zero</span></div></div></section>
+      <section class="card"><div class="ch"><h2>Cash, next 24 months</h2><div class="end"><div class="seg" role="group" aria-label="Chart view"><button type="button" data-act="chart" data-mode="g" aria-pressed="${chartMode === 'g'}" class="${chartMode === 'g' ? 'on' : ''}">At your growth</button><button type="button" data-act="chart" data-mode="f" aria-pressed="${chartMode === 'f'}" class="${chartMode === 'f' ? 'on' : ''}">Flat revenue</button></div></div></div><div class="cb"><div id="chart" class="chart"></div><div class="legend"><span><i></i>Cash at the start of each month</span><span><i class="d"></i>Zero</span></div></div></section>
       <section class="card"><div class="ch"><h2>Next moves</h2><div class="end"><span class="mono small mut">Ranked from your numbers</span></div></div><div class="cb" id="ovMoves" style="padding-top:6px;padding-bottom:6px"></div><div id="ovSpons"></div></section>
     </div>
     <section class="card" style="margin-bottom:16px"><div class="ch"><h2>Your numbers</h2><div class="end"><span class="mono small mut">Shared by all 24 tools · saved in this browser</span></div></div><div class="cb"><div class="fgrid four">${CORE.map(k => pField(k, 'ov')).join('')}</div><details class="more"><summary>More: round, team and positioning</summary><div class="fgrid four">${MORE.map(k => pField(k, 'ov')).join('')}</div></details>${keepHTML()}</div></section>
@@ -595,7 +595,7 @@ async function onAct(act, el, e) {
     case 'restore': pickBackup(); break;
     case 'device-link': copyText(deviceLink(SERVER ? location.origin + '/app' : location.href.split('#')[0])); toast('Link copied. Open it on your other device.'); break;
     case 'side-open': document.body.classList.add('side-open'); break;
-    case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => b.classList.toggle('on', b === el)); drawChart(); break;
+    case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', String(b === el)); }); drawChart(); break;
     case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2, founding: 4 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
     case 'pview-close': closePview(); break;
   }

@@ -38,7 +38,7 @@ function Bars({ data, unit, title }: { data: Point[]; unit: string; title: strin
   const total = data.reduce((s, d) => s + d.n, 0);
   const h = hover === null ? null : data[hover];
   return (
-    <figure className="rounded-xl border border-line bg-card p-5 sm:p-6">
+    <figure className="enter rounded-xl border border-line bg-card p-5 sm:p-6">
       <figcaption className="flex items-baseline justify-between gap-4">
         <span className="text-[14px] font-medium">{title}</span>
         <span className="tnum font-mono text-[13px] text-soft" aria-live="polite">{h ? `${dayLabel(h.day)}: ${int(h.n)} ${unit}` : `${int(total)} in ${data.length} days`}</span>
@@ -70,10 +70,28 @@ function Bars({ data, unit, title }: { data: Point[]; unit: string; title: strin
   );
 }
 
-function Tile({ value, label, note }: { value: string; label: string; note: string }) {
+/** The shape of a Bars chart while the numbers load, so nothing below it moves when they arrive. */
+function BarsSkeleton() {
+  return (
+    <div className="rounded-xl border border-line bg-card p-5 sm:p-6" aria-hidden="true">
+      <div className="flex items-center justify-between gap-4"><span className="skel h-3.5 w-40" /><span className="skel h-3 w-24" /></div>
+      <div className="mt-5 flex h-[150px] items-end gap-[3px] border-b border-rule">
+        {[34, 52, 41, 66, 48, 72, 58, 44, 80, 62, 55, 70, 46, 64, 76, 52, 60, 84, 68, 57, 73, 49, 66, 88, 61, 70, 54, 78, 65, 90].map((h, i) => (
+          <span key={i} className="skel flex-1 rounded-b-none rounded-t-[3px]" style={{ height: `${h}%`, animationDelay: `${i * 20}ms` }} />
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between"><span className="skel h-2.5 w-12" /><span className="skel h-2.5 w-10" /></div>
+      <div className="mt-4 py-2"><span className="skel h-3 w-28" /></div>
+    </div>
+  );
+}
+
+function Tile({ value, label, note }: { value: string | null; label: string; note: string }) {
   return (
     <div className="border-b border-line px-4 py-6 sm:px-6 [&:nth-child(2n+1)]:border-r lg:[&:not(:nth-child(4n))]:border-r">
-      <p className="tnum font-mono text-[clamp(28px,3.6vw,44px)] leading-none tracking-[-0.03em]">{value}</p>
+      <p className="tnum font-mono text-[clamp(28px,3.6vw,44px)] leading-none tracking-[-0.03em]">
+        {value ?? <><span className="skel inline-block h-[0.82em] w-[2.6ch] align-top" aria-hidden="true" /><span className="sr-only">Loading</span></>}
+      </p>
       <p className="mt-3 text-[14px] font-medium">{label}</p>
       <p className="mt-1 text-[13px] text-soft">{note}</p>
     </div>
@@ -111,22 +129,24 @@ export function StatsPage() {
           ) : (
             <>
               <div className="grid grid-cols-2 border-t border-ink lg:grid-cols-4">
-                <Tile value={s ? int(s.visitors) : '–'} label="Visitors, all time" note="Each browser counted once" />
-                <Tile value={s ? int(s.newVisitors) : '–'} label="New visitors" note={`Last ${s?.days ?? 30} days`} />
-                <Tile value={s ? int(s.returnVisits) : '–'} label="Return visits" note={`Last ${s?.days ?? 30} days`} />
-                <Tile value={s ? int(s.toolOpens) : '–'} label="Tools opened" note={`Last ${s?.days ?? 30} days`} />
-                <Tile value={s ? int(s.passports) : '–'} label="Passports published" note="All time" />
-                <Tile value={s ? int(s.passportViews) : '–'} label="Passport views" note="All time" />
-                <Tile value={s ? int(s.shares) : '–'} label="Shares" note={`Wick cards and passport links, last ${s?.days ?? 30} days`} />
-                <Tile value={s ? int(s.wickViews) : '–'} label="Shared wick views" note={`Last ${s?.days ?? 30} days`} />
+                <Tile value={s && int(s.visitors)} label="Visitors, all time" note="Each browser counted once" />
+                <Tile value={s && int(s.newVisitors)} label="New visitors" note={`Last ${s?.days ?? 30} days`} />
+                <Tile value={s && int(s.returnVisits)} label="Return visits" note={`Last ${s?.days ?? 30} days`} />
+                <Tile value={s && int(s.toolOpens)} label="Tools opened" note={`Last ${s?.days ?? 30} days`} />
+                <Tile value={s && int(s.passports)} label="Passports published" note="All time" />
+                <Tile value={s && int(s.passportViews)} label="Passport views" note="All time" />
+                <Tile value={s && int(s.shares)} label="Shares" note={`Wick cards and passport links, last ${s?.days ?? 30} days`} />
+                <Tile value={s && int(s.wickViews)} label="Shared wick views" note={`Last ${s?.days ?? 30} days`} />
               </div>
 
-              {s && (
-                <div className="mt-14 grid gap-6 lg:grid-cols-2">
-                  <Bars title="New visitors per day" unit="new visitors" data={fill(s.series.newVisitors, s.days)} />
-                  <Bars title="Tools opened per day" unit="tool opens" data={fill(s.series.toolOpens, s.days)} />
-                </div>
-              )}
+              <div className="mt-14 grid gap-6 lg:grid-cols-2">
+                {s ? (
+                  <>
+                    <Bars title="New visitors per day" unit="new visitors" data={fill(s.series.newVisitors, s.days)} />
+                    <Bars title="Tools opened per day" unit="tool opens" data={fill(s.series.toolOpens, s.days)} />
+                  </>
+                ) : <><BarsSkeleton /><BarsSkeleton /></>}
+              </div>
 
               {s && s.topTools.length > 0 && (
                 <div className="mt-14">

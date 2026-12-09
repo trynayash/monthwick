@@ -197,7 +197,7 @@ export function Instrument() {
           <div className="mr-1 flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
             {CURRENCIES.map(code => (
               <button key={code} type="button" aria-pressed={ready && c === code} onClick={() => setCurrency(code)}
-                className={cn('grid h-9 min-w-9 place-items-center rounded px-2 font-mono text-[12px] transition-colors sm:h-auto sm:min-w-0 sm:py-1 sm:text-[11px]', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
+                className={cn('grid h-9 min-w-9 place-items-center rounded px-2 font-mono text-[12px] transition-colors sm:h-7 sm:min-w-7 sm:text-[11px]', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
                 {SYMBOL[code]}
               </button>
             ))}

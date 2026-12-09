@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Closing, Faq, Footer } from '@/components/closing';
 import { Hero } from '@/components/hero';
 import { Nav } from '@/components/nav';
@@ -41,29 +42,31 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED).replace(/</g, '\\u003c') }} />
       <Nav banner={launchBanner()} />
+      {/* Each section is its own Suspense boundary, so React hydrates them one at a time and lets the
+          browser breathe in between: the same HTML, without one long block of script on a slow phone. */}
       <main id="main">
         <div className="rails">
-          <Hero />
+          <Suspense><Hero /></Suspense>
           <Rule />
-          <Try />
+          <Suspense><Try /></Suspense>
           <Rule />
-          <Story />
+          <Suspense><Story /></Suspense>
           <Rule />
-          <How />
+          <Suspense><How /></Suspense>
           <Rule />
-          <Tools />
+          <Suspense><Tools /></Suspense>
           <Rule />
-          <Passport />
+          <Suspense><Passport /></Suspense>
           <Rule />
-          <Companies />
+          <Suspense><Companies /></Suspense>
           <Rule />
-          <Faq />
+          <Suspense><Faq /></Suspense>
         </div>
-        <Closing />
+        <Suspense><Closing /></Suspense>
       </main>
-      <Footer />
-      <ShareDialog />
-      <WelcomeToast />
+      <Suspense><Footer /></Suspense>
+      <Suspense><ShareDialog /></Suspense>
+      <Suspense><WelcomeToast /></Suspense>
       <Toaster />
     </>
   );

@@ -1,19 +1,20 @@
-'use client';
-import { motion, useReducedMotion } from 'motion/react';
-import { track } from '@/lib/api';
+// A server component: nothing here runs in the browser except its client children (the figure and the
+// quick numbers). CTA clicks are counted by data-cta (components/arrival.tsx).
+import type { CSSProperties } from 'react';
 import { CandleFigure } from './candle-figure';
 import { QuickNumbers } from './instrument';
-import { Arrow, Button, EASE, Flame, Label, Streak } from './ui';
+import { Arrow, Button, Flame, Label, Streak } from './ui';
 
 const WORDS = ['How', 'many', 'months', 'are', 'left', 'on', 'your'];
 
+// The hero's entrances are CSS (globals.css: .word-up, .enter), so they start with the first paint
+// instead of waiting for the page's script; on a slow phone that is seconds sooner.
+const delay = (s: number) => ({ '--d': `${s}s` }) as CSSProperties;
+
 function Word({ children, i, className = '' }: { children: React.ReactNode; i: number; className?: string }) {
-  const reduce = useReducedMotion();
   return (
     <span className={`inline-block overflow-hidden pb-[0.1em] align-bottom ${className}`}>
-      <motion.span className="inline-block" initial={reduce ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.05 + i * 0.05, ease: EASE }}>
-        {children}
-      </motion.span>
+      <span className="word-up inline-block" style={delay(0.05 + i * 0.05)}>{children}</span>
     </span>
   );
 }
@@ -63,12 +64,6 @@ const SPEC: [string, string][] = [
 const CELL = ['pr-4', 'border-l pl-4', 'pr-4 sm:border-l sm:pl-4', 'border-l pl-4'];
 
 export function Hero() {
-  const reduce = useReducedMotion();
-  const fade = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 10 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: EASE },
-  });
   return (
     // On laptops and up the hero is one screen tall: content centred under the 64px bar, nothing past the fold.
     // Phones: headline, the four numbers, then the candle they redraw, all on the first screen; the rest follows.
@@ -76,7 +71,7 @@ export function Hero() {
     <section id="top" className="flex flex-col justify-center pb-16 pt-[calc(72px+var(--banner,0px))] sm:pt-[calc(7rem+var(--banner,0px))] lg:landscape:min-h-svh lg:pb-10 lg:pt-[calc(5rem+var(--banner,0px))]">
       <div className="wrap grid w-full items-center gap-5 sm:gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-x-14 lg:gap-y-0">
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-          <motion.div {...fade(0)} className="hidden sm:block"><Label>The free founder workbench</Label></motion.div>
+          <div className="enter hidden sm:block" style={delay(0)}><Label>The free founder workbench</Label></div>
           <h1 className="max-w-[19ch] text-[clamp(32px,8.6vw,42px)] font-medium leading-[0.98] tracking-[-0.045em] text-balance sm:mt-6 sm:text-[clamp(42px,4.6vw,70px)]">
             <span className="sr-only">How many months are left on your wick?</span>
             <span aria-hidden="true">
@@ -84,38 +79,38 @@ export function Hero() {
               <Word i={WORDS.length} className="-mt-[0.35em] pt-[0.35em] -mr-[0.12em] pr-[0.12em]"><Wick /></Word>
             </span>
           </h1>
-          <motion.p {...fade(0.5)} className="mt-6 hidden max-w-[48ch] text-[clamp(16.5px,1.3vw,18.5px)] leading-relaxed text-mute text-pretty sm:block">
+          <p className="enter mt-6 hidden max-w-[48ch] text-[clamp(16.5px,1.3vw,18.5px)] leading-relaxed text-mute text-pretty sm:block" style={delay(0.5)}>
             Four numbers give you the month your cash runs out, whether you are default alive, and the three moves that change it. Then 24 tools pick up the same numbers.
-          </motion.p>
-          <motion.div {...fade(0.4)} className="sm:hidden">
+          </p>
+          <div className="enter sm:hidden" style={delay(0.4)}>
             <Note arrow="down" className="mt-4 inline-flex pl-1">start here, it takes twenty seconds</Note>
             <QuickNumbers className="mt-2" />
-          </motion.div>
+          </div>
         </div>
         {/* The drawing is almost square, so its width is capped by the screen height as well: it never pushes the hero past the fold. */}
         <div className="mx-auto -mt-6 w-full max-w-[min(100%,max(270px,calc(100svh-400px)))] sm:order-3 sm:mt-0 sm:max-w-[480px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
           <CandleFigure />
         </div>
         <div className="sm:order-2 sm:-mt-4 lg:order-none lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
-          <motion.p {...fade(0.5)} className="max-w-[48ch] text-[16.5px] leading-relaxed text-mute text-pretty sm:hidden">
+          <p className="enter max-w-[48ch] text-[16.5px] leading-relaxed text-mute text-pretty sm:hidden" style={delay(0.5)}>
             Type your cash, spend, revenue and growth. You get the month your cash runs out, whether you are default alive, and 24 tools that pick up the same numbers.
-          </motion.p>
-          <motion.div {...fade(0.62)} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-0 lg:mt-8">
-            <Button href="#instrument" size="lg" className="relative" onClick={() => track('cta', 'hero')}><Streak />Measure your wick <Arrow /></Button>
+          </p>
+          <div className="enter mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-0 lg:mt-8" style={delay(0.62)}>
+            <Button href="#instrument" size="lg" className="relative" data-cta="hero"><Streak />Measure your wick <Arrow /></Button>
             {/* The link and its note wrap as one, so the arrow always has the link beside it. */}
             <span className="flex items-center gap-x-6">
-              <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
+              <Button href="/app" variant="text" data-cta="hero-workbench">Open the workbench</Button>
               <Note arrow="left" className="hidden min-[390px]:inline-flex sm:hidden xl:inline-flex">free, and no sign-up</Note>
             </span>
-          </motion.div>
-          <motion.dl {...fade(0.75)} className="mt-10 grid max-w-[640px] grid-cols-2 border-t border-line sm:grid-cols-4 lg:mt-12">
+          </div>
+          <dl className="enter mt-10 grid max-w-[640px] grid-cols-2 border-t border-line sm:grid-cols-4 lg:mt-12" style={delay(0.75)}>
             {SPEC.map(([k, v], i) => (
               <div key={k} className={`border-b border-line py-3 ${CELL[i]}`}>
                 <dt className="text-[12px] text-soft">{k}</dt>
                 <dd className="mt-0.5 text-[13.5px] font-medium leading-snug">{v}</dd>
               </div>
             ))}
-          </motion.dl>
+          </dl>
         </div>
       </div>
     </section>
