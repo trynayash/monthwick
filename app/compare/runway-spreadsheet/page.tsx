@@ -43,10 +43,11 @@ export default function Page() {
         <p>Use a spreadsheet when you need a full financial model that investors will open in diligence. Use Monthwick when you want the answers now: runway, whether you are default alive, the date to start raising and what to change, without building anything. Many founders use both: Monthwick to think, the spreadsheet for the data room.</p>
       </Hero>
       <Section title="Side by side">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left text-[15px]">
-            <thead><tr className="border-b border-ink"><th className="py-3 pr-4 font-medium" scope="col"> </th><th className="py-3 pr-4 font-medium" scope="col">Spreadsheet</th><th className="py-3 font-medium" scope="col">Monthwick</th></tr></thead>
-            <tbody>{TABLE.map(([k, a, b]) => <tr key={k} className="border-b border-line align-top"><th scope="row" className="py-3 pr-4 font-medium text-ink">{k}</th><td className="py-3 pr-4 text-coal">{a}</td><td className="py-3 text-coal">{b}</td></tr>)}</tbody>
+        {/* Phones: each row becomes a block, the two answers side by side under their own small labels. */}
+        <div className="sm:overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[15px] max-sm:block sm:min-w-[560px]">
+            <thead className="max-sm:hidden"><tr className="border-b border-ink"><th className="py-3 pr-4 font-medium" scope="col"><span className="sr-only">Question</span></th><th className="py-3 pr-4 font-medium" scope="col">Spreadsheet</th><th className="py-3 font-medium" scope="col">Monthwick</th></tr></thead>
+            <tbody className="max-sm:block max-sm:border-t max-sm:border-ink">{TABLE.map(([k, a, b]) => <tr key={k} className="border-b border-line align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:py-4"><th scope="row" className="py-3 pr-4 font-medium text-ink max-sm:col-span-2 max-sm:p-0 max-sm:pb-2">{k}</th><td data-label="Spreadsheet" className="py-3 pr-4 text-coal max-sm:p-0 before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:tracking-[0.06em] before:text-soft before:content-[attr(data-label)] sm:before:hidden">{a}</td><td data-label="Monthwick" className="py-3 text-coal max-sm:p-0 before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:tracking-[0.06em] before:text-soft before:content-[attr(data-label)] sm:before:hidden">{b}</td></tr>)}</tbody>
           </table>
         </div>
       </Section>
