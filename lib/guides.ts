@@ -16,5 +16,5 @@ export const toolsWithGuides = (): (Tool & { g: Guide })[] => TOOLS.flatMap(t =>
 export const SITE = (process.env.BASE_URL || 'https://www.monthwick.cv').replace(/\/$/, '');
 /** Official profiles for Organization.sameAs, comma-separated in SAME_AS. Empty until the profiles exist. */
 export const SAME_AS = (process.env.SAME_AS || '').split(',').map(s => s.trim()).filter(s => /^https:\/\//.test(s));
-export const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Monthwick', alternateName: 'monthwick.cv', url: `${SITE}/`, logo: `${SITE}/icon.png`, email: 'hello@monthwick.cv', description: 'Monthwick makes a free, no-sign-up workbench of 24 connected tools for startup founders: runway, default alive, fundraising and growth.', ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) };
+export const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Monthwick', alternateName: 'monthwick.cv', url: `${SITE}/`, logo: `${SITE}/icon.png`, email: 'yashsuthar.dev@gmail.com', description: 'Monthwick makes a free, no-sign-up workbench of 24 connected tools for startup founders: runway, default alive, fundraising and growth.', ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) };
 export const ld = (o: unknown): string => JSON.stringify(o).replace(/</g, '\\u003c');

@@ -2,7 +2,7 @@
 export const CONFIG = {
   brand: 'Monthwick',
   siteUrl: '',                                    // set to 'https://yourdomain.com' so offline passport links point at the live site
-  contactEmail: 'hello@monthwick.cv',              // shown when the site runs without the server (no API to post forms to)
+  contactEmail: 'yashsuthar.dev@gmail.com',              // shown when the site runs without the server (no API to post forms to)
   tiers: [
     { id: 'tool', n: 'Tool slot', p: 149, slots: 24, per: 'one per tool', items: ['Your name, one line and a link inside one tool', 'Pick the tool your buyer already uses', 'Shown every time that tool opens'] },
     { id: 'cat', n: 'Category slot', p: 299, slots: 4, per: 'one per category', items: ['Shown on every tool in one category', 'Money, Fundraising, Customers or You', 'Listed in the sidebar of the workbench'] },

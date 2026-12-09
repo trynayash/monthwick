@@ -19,7 +19,7 @@ const FACTS: [string, string][] = [
   ['Price', 'Free. Every tool, with no account, sign-up or trial.'],
   ['Currencies', 'US dollars, Indian rupees (in lakh and crore), euros and pounds.'],
   ['Data', 'Numbers stay in your browser. Nothing is uploaded unless you publish a Startup Passport, and then only the fields you switch on.'],
-  ['Contact', 'hello@monthwick.cv'],
+  ['Contact', 'yashsuthar.dev@gmail.com'],
 ];
 
 export default function Page() {

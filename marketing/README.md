@@ -57,7 +57,7 @@ The share step is built into the product: the **Share my wick** button under the
 | ☐ | Merge this branch to `main` so the live site has the share button and the new sections. |
 | ☑ | Connect a Turso database in Vercel (Storage → Create Database). Without it, passports, subscribers and leads are lost within minutes. |
 | ☑ | Set up buymeacoffee.com/monthwick and set `COFFEE_URL` in Vercel. Profile photo `assets/coffee-avatar-800.png`, cover `assets/coffee-cover-3000x750.png` (source `studio/coffee-cover.html`). |
-| ☐ | Create a mailbox or forwarding address for `hello@monthwick.cv` (shown in the footer and on the sponsor form). |
+| ☑ | Contact address: `yashsuthar.dev@gmail.com` (shown in the footer, legal pages and on the sponsor form). |
 | ☐ | Claim **@monthwick** on X, LinkedIn (company page), Instagram, Threads, Bluesky, YouTube and Product Hunt. Use `assets/logo-512.png` as the avatar and `assets/x-02-how-many-months.png` as the header. |
 | ☐ | Schedule the Product Hunt launch for 12:01 am Pacific on launch day + 2, with the five `ph-*.png` images in order. |
 | ☐ | Publish your own Startup Passport and your own wick card. Ask five founder friends to have theirs ready. |

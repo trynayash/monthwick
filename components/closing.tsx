@@ -15,7 +15,7 @@ export function Faq() {
           <Reveal><Label>Questions</Label></Reveal>
           <Heading className="mt-5">Plain answers.</Heading>
           <Reveal as="p" delay={0.1} className="mt-6 max-w-[36ch] text-[17px] leading-relaxed text-mute">
-            Something else? Write to <a className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. A person replies.
+            Something else? Write to <a className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink" href="mailto:yashsuthar.dev@gmail.com">yashsuthar.dev@gmail.com</a>. A person replies.
           </Reveal>
         </div>
         <Reveal delay={0.05} className="border-t border-ink">
@@ -61,7 +61,7 @@ export function Closing() {
 const COLUMNS: [string, [string, string][]][] = [
   ['Tools', [['All 24 tools', '/tools'], ['Runway calculator', '/tools/runway'], ['Default alive check', '/tools/alive'], ['SAFE calculator', '/tools/safe'], ['Dilution calculator', '/tools/dilution'], ['Startup Passport', '/tools/passport']]],
   ['Company', [['About', '/about'], ['Methodology', '/methodology'], ['Runway spreadsheet vs Monthwick', '/compare/runway-spreadsheet'], ['Guides', '/guides'], ['Glossary', '/glossary'], ['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Weekly letter', '/#letter']]],
-  ['Contact', [['hello@monthwick.cv', 'mailto:hello@monthwick.cv']]],
+  ['Contact', [['yashsuthar.dev@gmail.com', 'mailto:yashsuthar.dev@gmail.com']]],
 ];
 
 // Launch-directory badges, all shown at one height (h-9) so the row reads as one set.

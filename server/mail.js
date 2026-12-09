@@ -10,7 +10,10 @@ import { getDraft, getProspect, isSuppressed, setDraftStatus, setProspectStatus,
 
 const env = process.env;
 export const BASE_URL = (env.BASE_URL || 'http://localhost:8787').replace(/\/$/, '');
-const FROM = env.MAIL_FROM || 'Monthwick <hello@monthwick.local>';
+// One address for everything: shown on the site, receives the owner's alerts and gets replies.
+export const CONTACT = env.CONTACT_EMAIL || 'yashsuthar.dev@gmail.com';
+const OWNER = env.OWNER_EMAIL || CONTACT;
+const FROM = env.MAIL_FROM || `Monthwick <${CONTACT}>`;
 const DAILY_LIMIT = Number(env.OUTREACH_DAILY_LIMIT || 25);
 
 // Secret for signing unsubscribe links. Set APP_SECRET in production (required on Vercel, where the disk is
@@ -53,8 +56,8 @@ export function readUnsubToken(t) {
 }
 
 export async function notifyOwner(subject, text) {
-  if (!env.OWNER_EMAIL || !mailConfigured()) return false;
-  try { await tx().sendMail({ from: FROM, to: env.OWNER_EMAIL, subject: `[Monthwick] ${String(subject).replace(/\s+/g, ' ').slice(0, 200)}`, text }); return true; }
+  if (!mailConfigured()) return false;
+  try { await tx().sendMail({ from: FROM, to: OWNER, subject: `[Monthwick] ${String(subject).replace(/\s+/g, ' ').slice(0, 200)}`, text }); return true; }
   catch (e) { console.error('notifyOwner failed:', e.message); return false; }
 }
 
@@ -89,7 +92,7 @@ export async function sendDraft(id) {
   const subject = d.meta?.subject || d.title || 'Quick note from Monthwick';
   try {
     await tx().sendMail({
-      from: FROM, to, subject, text: d.body + footer(to), replyTo: env.MAIL_REPLY_TO || undefined,
+      from: FROM, to, subject, text: d.body + footer(to), replyTo: env.MAIL_REPLY_TO || CONTACT,
       list: { unsubscribe: { url: `${BASE_URL}/u/${unsubToken(to)}`, comment: 'Unsubscribe' } }
     });
   } catch (e) {

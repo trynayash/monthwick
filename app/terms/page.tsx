@@ -88,7 +88,7 @@ export default function Page() {
       </S>
 
       <S title="11. Contact">
-        <p>Questions, complaints or notices: <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. We aim to reply within a few working days.</p>
+        <p>Questions, complaints or notices: <a className={link} href="mailto:yashsuthar.dev@gmail.com">yashsuthar.dev@gmail.com</a>. We aim to reply within a few working days.</p>
         <p>Grievance Officer (India): <strong>{GRIEVANCE_OFFICER}</strong>, <a className={link} href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Complaints are acknowledged within 24 hours and resolved within 15 days, as described in the <a className={link} href="/privacy">Privacy Policy</a>.</p>
       </S>
     </ContentPage>

@@ -62,7 +62,7 @@ export default function Page() {
       ))}
       <Section id="sources" title="Sources">
         <Rows rows={SOURCES.map(([name, url, what]) => [<a key={url} className={link} href={url} rel="noopener">{name}</a>, what])} />
-        <p className="mt-6 text-[15px] text-mute">Found a mistake? Write to <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>.</p>
+        <p className="mt-6 text-[15px] text-mute">Found a mistake? Write to <a className={link} href="mailto:yashsuthar.dev@gmail.com">yashsuthar.dev@gmail.com</a>.</p>
       </Section>
       <Cta title="Run the numbers on your own startup" text="Free, no sign-up. Your numbers stay in your browser." />
     </ContentPage>

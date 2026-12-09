@@ -22,7 +22,7 @@ const SHORT: [string, string][] = [
   ['Cookies', 'None. No advertising or analytics cookies, and no tracking pixels.'],
   ['Selling data', 'Never. We do not sell, rent or trade personal data.'],
   ['Sign-up', 'None needed. We only get an email address if you type it into a form.'],
-  ['Questions or requests', 'hello@monthwick.cv'],
+  ['Questions or requests', 'yashsuthar.dev@gmail.com'],
 ];
 
 const COLLECTED: [string, string][] = [
@@ -81,7 +81,7 @@ export default function Page() {
       </S>
 
       <S title="Business outreach">
-        <p>We sometimes email people at companies that might want to sponsor a tool or partner with us, using work contact details that are publicly listed for that purpose. Each email says who we are, carries our postal address and has a one-click link that puts the address on our do-not-contact list for good. You can also reply &ldquo;unsubscribe&rdquo; or write to hello@monthwick.cv and we will remove you and stop all contact.</p>
+        <p>We sometimes email people at companies that might want to sponsor a tool or partner with us, using work contact details that are publicly listed for that purpose. Each email says who we are, carries our postal address and has a one-click link that puts the address on our do-not-contact list for good. You can also reply &ldquo;unsubscribe&rdquo; or write to yashsuthar.dev@gmail.com and we will remove you and stop all contact.</p>
       </S>
 
       <S title="Who processes it for us">
@@ -103,12 +103,12 @@ export default function Page() {
 
       <S title="Your rights">
         <p>Wherever you live, you can ask us to tell you what we hold about you, correct it, delete it, or stop using it, and you can withdraw consent (for example, by unsubscribing) at any time. Depending on where you are, laws such as India&apos;s Digital Personal Data Protection Act 2023, the EU and UK GDPR and the California Consumer Privacy Act give you these rights. We honour them for everyone.</p>
-        <p>Write to <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a> from the address the request is about, or tell us the passport link. We reply within 30 days and do not charge for it. If you are unhappy with our answer, you can complain to your data protection authority, such as the Data Protection Board of India or your EU or UK supervisory authority.</p>
+        <p>Write to <a className={link} href="mailto:yashsuthar.dev@gmail.com">yashsuthar.dev@gmail.com</a> from the address the request is about, or tell us the passport link. We reply within 30 days and do not charge for it. If you are unhappy with our answer, you can complain to your data protection authority, such as the Data Protection Board of India or your EU or UK supervisory authority.</p>
       </S>
 
       <S title="Security">
         <p>All traffic is encrypted with HTTPS (HSTS). Forms are rate-limited and protected by a web application firewall. The admin area needs a secret token and locks out repeated wrong attempts. Database queries are parameterised, and the database can only be reached with credentials held by our server. Each passport has a private edit key that only the publishing browser holds. No system is perfectly secure. If a breach ever affects your data, we will tell you and the relevant authorities as the law requires.</p>
-        <p>Found a security issue? Please email hello@monthwick.cv with the details and give us reasonable time to fix it before disclosing it. We will not take action against good-faith research that avoids harm to users and data.</p>
+        <p>Found a security issue? Please email yashsuthar.dev@gmail.com with the details and give us reasonable time to fix it before disclosing it. We will not take action against good-faith research that avoids harm to users and data.</p>
       </S>
 
       <S title="Children">
@@ -117,7 +117,7 @@ export default function Page() {
 
       <S title="Changes and contact">
         <p>If we change what we collect, we will update this page and the date at the top before the change takes effect. For a significant change, we will also tell letter subscribers by email.</p>
-        <p>Questions and requests: <a className={link} href="mailto:hello@monthwick.cv">hello@monthwick.cv</a>. See also our <a className={link} href="/terms">Terms of Use</a>.</p>
+        <p>Questions and requests: <a className={link} href="mailto:yashsuthar.dev@gmail.com">yashsuthar.dev@gmail.com</a>. See also our <a className={link} href="/terms">Terms of Use</a>.</p>
       </S>
 
       <S title="Grievance Officer">
