@@ -59,10 +59,18 @@ export function CandleFigure() {
           return (
             <motion.g key={i} {...fade(0.4 + i * 0.025)}>
               <line x1={X0 - (major ? 12 : 6)} x2={X0} y1={y} y2={y} stroke={major ? INK : LINE} strokeOpacity={major ? 0.5 : 1} />
-              {major && i > 0 && <text x={X0 - 18} y={y + 3.5} textAnchor="end" className={`${MONO} fill-soft text-[10.5px]`}>{i === SPAN ? '24 mo' : i}</text>}
+              {major && i > 0 && <text x={X0 - 18} y={y + 4} textAnchor="end" className={`${MONO} fill-soft text-[17px] sm:text-[10.5px]`}>{i === SPAN ? '24 mo' : i}</text>}
             </motion.g>
           );
         })}
+
+        {/* Before any numbers: say what the empty outline is for, instead of leaving a blank box. */}
+        {m.empty && (
+          <motion.g {...fade(0.9)}>
+            <text x={CX} y={BASE - 13 * MO} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>your candle,</text>
+            <text x={CX} y={BASE - 13 * MO + 21} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>to scale</text>
+          </motion.g>
+        )}
 
         {/* The candle */}
         <motion.rect x={X0} width={X1 - X0} fill="#fff" initial={reduce ? false : { y: BASE, height: 0 }} animate={{ y: top, height: BASE - top }} transition={{ ...glide, delay: reduce ? 0 : 0.5, duration: reduce ? 0 : 1.2 }} />
@@ -91,7 +99,7 @@ export function CandleFigure() {
           <motion.path initial={false} animate={{ d: `M${X1 + 40} ${top + 1}V${BASE - 1}M${X1 + 36} ${top + 8}L${X1 + 40} ${top + 1}L${X1 + 44} ${top + 8}M${X1 + 36} ${BASE - 8}L${X1 + 40} ${BASE - 1}L${X1 + 44} ${BASE - 8}` }} transition={glide} stroke={INK} strokeWidth="1.25" fill="none" />
           <motion.g initial={false} animate={{ y: (top + BASE) / 2 }} transition={glide}>
             <text x={X1 + 58} y="-2" className={`${MONO} fill-ink text-[22px] font-medium`} suppressHydrationWarning>{label}</text>
-            <text x={X1 + 58} y="17" className={`${MONO} fill-soft text-[11px]`}>{infinite ? 'revenue covers spend' : 'to zero cash'}</text>
+            <text x={X1 + 58} y="19" className={`${MONO} fill-soft text-[15px] sm:text-[11px]`}>{infinite ? 'revenue covers spend' : 'to zero cash'}</text>
           </motion.g>
         </motion.g>}
 
@@ -102,8 +110,8 @@ export function CandleFigure() {
             <motion.g initial={false} animate={{ y: raiseY }} transition={glide}>
               <circle cx={X0 - 4} cy="0" r="2.5" fill="#ff4f00" />
               <path d={`M${X0 - 8} 0L${X0 - 30} -26H${X0 - 160}`} stroke={INK} strokeOpacity="0.45" fill="none" />
-              <text x={X0 - 160} y="-33" className={`${MONO} fill-soft text-[10.5px] uppercase tracking-[0.08em]`}>Start raising by</text>
-              <text x={X0 - 160} y="-11" className="fill-ink text-[15px] font-medium" suppressHydrationWarning>{fullDate(m.startBy, profile.cur)}</text>
+              <text x={X0 - 160} y="-33" className={`${MONO} fill-soft text-[13px] uppercase tracking-[0.06em] sm:text-[10.5px] sm:tracking-[0.08em]`}>Start raising by</text>
+              <text x={X0 - 160} y="-11" className="fill-ink text-[17px] font-medium sm:text-[15px]" suppressHydrationWarning>{fullDate(m.startBy, profile.cur)}</text>
             </motion.g>
           </motion.g>
         )}

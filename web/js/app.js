@@ -408,7 +408,7 @@ function drawChart() {
   const s = chartMode === 'g' ? m.s : sim(P, 0);
   const pts = s.pts.slice(0, N + 1).map(p => p.c);
   let lo = Math.min(0, ...pts), hi = Math.max(...pts, 1);
-  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw || 1)), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(v => v >= raw) || raw;
+  const raw = (hi - lo) / 4, mag = 10 ** Math.max(0, Math.floor(Math.log10(raw || 1))), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(v => v >= raw) || raw;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const ticksN = Math.round((hi - lo) / step);
   const L = 58, R = 12, T = 14, B = 26, iw = W - L - R, ih = H - T - B;

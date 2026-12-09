@@ -18,16 +18,35 @@ function Word({ children, i }: { children: React.ReactNode; i: number }) {
   );
 }
 
-/** "wick", with the dot of the i replaced by a small flame. */
+/** "wick", in the hand-lettered face, with the dot of the i replaced by a small flame. */
 function Wick() {
   return (
-    <span className="whitespace-nowrap">
+    <span className="relative inline-block whitespace-nowrap pr-[0.16em] font-hand text-[1.32em] font-bold leading-[0.7] tracking-normal">
       w
       <span className="relative inline-block">
         ı
-        <Flame className="absolute bottom-[0.62em] left-[calc(50%+0.02em)] h-[0.28em] w-[0.19em] -translate-x-1/2" />
+        <Flame className="absolute bottom-[0.44em] left-[calc(50%+0.07em)] h-[0.22em] w-[0.15em] -translate-x-1/2" />
       </span>
       ck?
+    </span>
+  );
+}
+
+/** A pencil note in the margin, with a hand-drawn arrow. */
+function Note({ children, className, arrow }: { children: React.ReactNode; className?: string; arrow: 'down' | 'left' }) {
+  return (
+    <span className={`pointer-events-none inline-flex select-none items-end gap-1 font-hand text-[21px] font-medium leading-none text-mute ${className ?? ''}`} aria-hidden="true">
+      {arrow === 'left' && (
+        <svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="mb-1 shrink-0">
+          <path d="M33 4C24 15 13 16 3 12" /><path d="M8 7 3 12l6 3" />
+        </svg>
+      )}
+      <span className="-rotate-2">{children}</span>
+      {arrow === 'down' && (
+        <svg width="22" height="28" viewBox="0 0 22 28" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="-mb-3 shrink-0">
+          <path d="M3 2c10 2 15 10 12 24" /><path d="M10 21l5 5 4-6" />
+        </svg>
+      )}
     </span>
   );
 }
@@ -66,10 +85,13 @@ export function Hero() {
           <motion.p {...fade(0.5)} className="mt-6 hidden max-w-[48ch] text-[clamp(16.5px,1.3vw,18.5px)] leading-relaxed text-mute text-pretty sm:block">
             Four numbers give you the month your cash runs out, whether you are default alive, and the three moves that change it. Then 24 tools pick up the same numbers.
           </motion.p>
-          <motion.div {...fade(0.4)} className="sm:hidden"><QuickNumbers className="mt-5" /></motion.div>
+          <motion.div {...fade(0.4)} className="sm:hidden">
+            <Note arrow="down" className="mt-4 pl-1">start here, it takes twenty seconds</Note>
+            <QuickNumbers className="mt-2" />
+          </motion.div>
         </div>
         {/* The drawing is almost square, so its width is capped by the screen height as well: it never pushes the hero past the fold. */}
-        <div className="mx-auto w-full max-w-[min(100%,max(230px,calc(100svh-430px)))] sm:order-3 sm:max-w-[480px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
+        <div className="mx-auto w-full max-w-[min(100%,max(270px,calc(100svh-400px)))] sm:order-3 sm:max-w-[480px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
           <CandleFigure />
         </div>
         <div className="sm:order-2 sm:-mt-4 lg:order-none lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
@@ -79,6 +101,7 @@ export function Hero() {
           <motion.div {...fade(0.62)} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-0 lg:mt-8">
             <Button href="#instrument" size="lg" onClick={() => track('cta', 'hero')}>Measure your wick <Arrow /></Button>
             <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
+            <Note arrow="left" className="hidden xl:inline-flex">free, and no sign-up</Note>
           </motion.div>
           <motion.dl {...fade(0.75)} className="mt-10 grid max-w-[640px] grid-cols-2 border-t border-line sm:grid-cols-4 lg:mt-12">
             {SPEC.map(([k, v], i) => (
