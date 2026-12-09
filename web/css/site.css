@@ -964,6 +964,14 @@ body.app-mode { background: var(--bg); }
 .vtoast .vt-life { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(10,10,11,.7); transform-origin: left; animation: vt-life 7s linear forwards; }
 .vtoast:hover .vt-life, .vtoast:focus-within .vt-life { animation-play-state: paused; }
 @keyframes vt-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* Phones: one compact line, so the card covers as little of the first screen as possible. */
+@media (max-width: 639px) {
+  .vtoast { border-radius: 12px; }
+  .vtoast .vt-in { gap: 12px; padding: 10px 44px 10px 10px; }
+  .vtoast .vt-board i { width: 15px; height: 22px; font-size: 13px; line-height: 22px; }
+  .vtoast .vt-s { display: none; }
+  .vtoast .vt-x { top: 50%; right: 6px; transform: translateY(-50%); }
+}
 @media (prefers-reduced-motion: reduce) { .vtoast { transform: none; transition: opacity .2s; } .vtoast .vt-life { animation: none; } }
 
 /* Keeping the numbers: backup, restore and a link for another device */
