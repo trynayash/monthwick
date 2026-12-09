@@ -405,6 +405,8 @@ function refreshOverview() {
 function drawChart() {
   const el = $('#chart'); if (!el) return;
   const P = store.P, m = store.m, W = el.clientWidth || 600, H = 300, N = 24;
+  // No numbers yet: an empty frame with a way in, not a $0-to-$1 axis.
+  if (m.empty) { el.innerHTML = `<div class="chart-empty"><svg viewBox="0 0 240 60" aria-hidden="true"><path d="M2 12C60 14 110 30 150 44s70 14 86 14" /></svg><p>Your cash, month by month, draws here once you add cash, spend and revenue.</p><button class="btn sm ghost" type="button" data-act="edit">Add my numbers</button></div>`; return; }
   const s = chartMode === 'g' ? m.s : sim(P, 0);
   const pts = s.pts.slice(0, N + 1).map(p => p.c);
   let lo = Math.min(0, ...pts), hi = Math.max(...pts, 1);

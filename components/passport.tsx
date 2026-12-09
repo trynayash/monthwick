@@ -17,11 +17,12 @@ function slug(name: string): string {
 }
 
 function Card({ p, m }: { p: Profile; m: Metrics }) {
+  // Until numbers are added the card claims nothing: dashes, not "$0" and "Cash positive".
   const cells: [string, string][] = [
-    ['Monthly revenue', money(p.mrr, p.cur, true)],
-    ['Growth', `${p.growth >= 0 ? '+' : ''}${pct(p.growth, p.cur)}/mo`],
-    ['Paying customers', Math.round(p.customers).toLocaleString('en-US')],
-    ['Runway', m.net <= 0 ? 'Cash positive' : Number.isFinite(m.flat) ? `${m.flat.toFixed(1)} months` : '–'],
+    ['Monthly revenue', m.empty ? '–' : money(p.mrr, p.cur, true)],
+    ['Growth', m.empty ? '–' : `${p.growth >= 0 ? '+' : ''}${pct(p.growth, p.cur)}/mo`],
+    ['Paying customers', p.customers > 0 ? Math.round(p.customers).toLocaleString('en-US') : '–'],
+    ['Runway', m.empty ? '–' : m.net <= 0 ? 'Cash positive' : Number.isFinite(m.flat) ? `${m.flat.toFixed(1)} months` : '–'],
   ];
   return (
     <article className="rounded-xl border border-rule bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_80px_-50px_rgb(0_0_0/0.35)] sm:p-7">

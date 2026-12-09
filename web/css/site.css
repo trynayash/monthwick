@@ -1062,3 +1062,10 @@ body.app-mode { background: var(--bg); }
 }
 .ar.dn { transform: rotate(90deg); }
 body:has(.peek.on) .vtoast { opacity: 0; pointer-events: none; transition: opacity .2s; }
+/* Empty overview chart. */
+.chart-empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 0 24px; border: 1px dashed var(--line); border-radius: 10px; background: var(--alu); }
+.chart-empty svg { width: 200px; height: 50px; fill: none; stroke: #c9cace; stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
+.chart-empty p { max-width: 34ch; font-size: 14px; color: var(--mut); }
+/* A tool's headline figure scales with its column, not the window: the column is narrow beside the inputs on tablets. */
+.toolpage .out { container-type: inline-size; }
+@container (max-width: 460px) { .big { font-size: 34px; } .big small { font-size: 17px; } }
