@@ -87,7 +87,9 @@ app.use('/js/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({ 
 const EDGE = (browser = 0, cdn = 3600) => ({ 'Cache-Control': `public, max-age=${browser}, s-maxage=${cdn}, stale-while-revalidate=86400` });
 app.get('/', c => c.html(R.appPage({ path: '/' }), 200, EDGE()));
 app.get('/app', c => c.html(R.workbenchPage(), 200, EDGE()));
-app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t), 200, EDGE()) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
+// Spelled-out names people guess for tools whose id is short.
+const TOOL_ALIAS = { 'burn-multiple': 'burnmult', 'default-alive': 'alive' };
+app.get('/tools/:id', c => { const id = c.req.param('id'); if (TOOL_ALIAS[id]) return c.redirect('/tools/' + TOOL_ALIAS[id], 301); const t = tool(id); return t ? c.html(R.toolPage(t), 200, EDGE()) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
 app.get('/p/:slug', async c => {
   const p = await db.getPassport(c.req.param('slug'), true);
   if (!p) return c.html(R.noticePage('Passport not found', 'The link may be mistyped, or the founder took it down.', { status: 'err', cta: ['/tools/passport', 'Make your own passport'] }), 404);
@@ -104,7 +106,7 @@ app.get('/w/:code', async c => {
 });
 // Short, sayable addresses used in posts, emails and ads.
 // Short addresses are permanent, so search engines pass their links on to the real page.
-for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/tools/burn-multiple', '/tools/burnmult'], ['/tools/default-alive', '/tools/alive'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
 // These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
 for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', ...EDGE(86400, 86400) }));
