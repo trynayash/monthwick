@@ -39,14 +39,20 @@ function shell() {
   $('#root').innerHTML = `<div class="shell"><aside class="side"><div class="head"><a class="brand" href="/">${MARK}Monthwick</a><span class="tag">Admin</span></div><nav>${NAV.map(([id, l]) => `<a href="#${id}" data-nav="${id}">${l}<span class="v" id="badge-${id}"></span></a>`).join('')}</nav><div class="bottom"><a class="btn sm ghost" href="/" target="_blank">Open the site</a><button class="btn sm quiet" type="button" id="logout">Sign out</button></div></aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" id="sideBtn" aria-label="Menu">☰</button><div class="crumbs"><span>Admin</span><i>/</i><b id="crumb"></b></div><div class="end"><button class="btn sm ghost" type="button" id="refresh">Refresh</button></div></div><div class="page" id="page"></div></div></div>`;
   $('#logout').onclick = () => { sessionStorage.removeItem('mw.admin'); TOKEN = ''; login(); };
   $('#refresh').onclick = () => route();
-  $('#sideBtn').onclick = () => document.body.classList.toggle('side-open');
+  const side = open => { document.body.classList.toggle('side-open', open); $('#sideBtn').setAttribute('aria-expanded', String(open)); };
+  $('#sideBtn').setAttribute('aria-expanded', 'false');
+  $('#sideBtn').onclick = e => { e.stopPropagation(); side(!document.body.classList.contains('side-open')); };
+  if (!shell.wired) { shell.wired = true;
+  document.addEventListener('click', e => { if (document.body.classList.contains('side-open') && !e.target.closest('.side')) side(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) { side(false); $('#sideBtn').focus(); } });
+  }
 }
 async function route() {
   const id = (location.hash.slice(1) || 'overview');
   const view = VIEWS[id] ? id : 'overview';
   document.querySelectorAll('.side nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === view));
   $('#crumb').textContent = NAV.find(n => n[0] === view)[1];
-  document.body.classList.remove('side-open');
+  document.body.classList.remove('side-open'); $('#sideBtn')?.setAttribute('aria-expanded', 'false');
   $('#page').innerHTML = '<div class="empty">Loading…</div>';
   try { await VIEWS[view](); } catch (e) { if (e.message !== 'auth') $('#page').innerHTML = `<div class="banner"><span>${esc(e.message)}</span></div>`; }
 }

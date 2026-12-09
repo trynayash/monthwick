@@ -1088,3 +1088,4 @@ body.app-mode { background: var(--bg); }
   .tbl th { white-space: normal; vertical-align: bottom; }
   .tbl th, .tbl td { padding-right: 10px; }
 }
+@media (prefers-color-scheme: dark) and (max-width: 960px) { body.side-open::after { background: rgba(0,0,0,.6); } }
