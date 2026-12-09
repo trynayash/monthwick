@@ -39,6 +39,26 @@ export const ARTICLES: Article[] = [
     description: 'Runway and the latest safe date to start raising for Indian startups, in lakh and crore: tables by cash and net burn, a worked example and the formula.',
     published: '2026-12-08', updated: '2026-12-08', image: '/og/tool/runway.png', about: ['startup runway', 'India', 'burn rate', 'fundraising timeline'], tool: 'runway',
   },
+  {
+    path: '/guides/safe-dilution', title: 'SAFE Dilution Table: Ownership by Amount and Cap', short: 'SAFE dilution',
+    description: 'How much of your company a post-money SAFE buys: ownership by amount and cap, what stacked SAFEs add up to, and when the cap or the discount applies.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/safe.png', about: ['SAFE', 'dilution', 'valuation cap'], tool: 'safe',
+  },
+  {
+    path: '/guides/good-burn-multiple', title: 'What Is a Good Burn Multiple? Formula and Table', short: 'Good burn multiple',
+    description: 'Burn multiple is net burn ÷ net new ARR. David Sacks\'s bands, the new MRR your burn has to buy each month, and a table by burn and growth.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/burnmult.png', about: ['burn multiple', 'capital efficiency', 'ARR'], tool: 'burnmult',
+  },
+  {
+    path: '/guides/how-much-to-raise', title: 'How Much to Raise: Seed Round Size by Burn and Runway', short: 'How much to raise',
+    description: 'How much to raise for 12, 18 or 24 months of runway, by monthly spending and by revenue growth, with a 20% buffer. The formula and worked examples.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/raiseamt.png', about: ['seed round', 'round size', 'startup runway'], tool: 'raiseamt',
+  },
+  {
+    path: '/guides/cac-payback-period', title: 'CAC Payback Period and LTV:CAC: Tables and Formula', short: 'CAC payback period',
+    description: 'CAC payback = CAC ÷ (revenue per customer × gross margin). Tables of payback by CAC and price, LTV:CAC by churn and payback, and the churn 3× requires.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/unit.png', about: ['CAC payback', 'LTV to CAC ratio', 'unit economics'], tool: 'unit',
+  },
 ];
 
 export const article = (path: string): Article => {

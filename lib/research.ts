@@ -71,3 +71,76 @@ export const runwayMonths = (cash: number, netBurn: number): number => cash / ne
 
 /** Indian-style rupee label: ₹50 lakh, ₹1 crore, ₹2.5 crore. */
 export const inrWords = (v: number): string => (v >= CRORE ? `₹${+(v / CRORE).toFixed(2)} crore` : `₹${+(v / LAKH).toFixed(1)} lakh`);
+
+/* ---------- SAFE dilution (post-money SAFE) ---------- */
+/**
+ * What a post-money SAFE converts into, as the SAFE converter computes it: amount ÷ the lower of the
+ * post-money cap and the discounted next-round valuation. With no next round given, the cap sets it.
+ */
+export function safeStake(amount: number, cap: number, discount = 0, nextPre = 0): { v: number; by: 'cap' | 'discount'; own: number } {
+  const dv = nextPre * (1 - discount);
+  const v = cap > 0 ? Math.min(cap, dv || cap) : dv;
+  return { v, by: cap > 0 && (cap <= dv || !dv) ? 'cap' : 'discount', own: v > 0 ? amount / v : 0 };
+}
+
+export const SAFE = {
+  amounts: [250_000, 500_000, 1_000_000, 2_000_000],
+  caps: [5_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000],
+  /** Three SAFEs raised over a year; each converts on its own cap. */
+  stack: [[250_000, 5_000_000], [500_000, 10_000_000], [1_000_000, 15_000_000]] as [number, number][],
+  /** Cap or discount: a $500k SAFE with a $10M post-money cap and a 20% discount, by next-round pre-money. */
+  turn: { amount: 500_000, cap: 10_000_000, discount: 0.2, pres: [8_000_000, 10_000_000, 12_500_000, 15_000_000, 20_000_000] },
+} as const;
+
+/* ---------- Burn multiple ---------- */
+/** Burn multiple, as the burn multiple tool computes it: net burn ÷ (net new MRR × 12). */
+export const burnMultiple = (netBurn: number, netNewMrr: number): number => (netBurn <= 0 ? 0 : netNewMrr > 0 ? netBurn / (netNewMrr * 12) : Infinity);
+
+/** Net new MRR a month needed to reach a given burn multiple. */
+export const newMrrFor = (netBurn: number, multiple: number): number => netBurn / (12 * multiple);
+
+export const BURN = {
+  /** David Sacks, "The Burn Multiple" (2020): upper edge of each band. */
+  bands: [[1, 'Amazing'], [1.5, 'Great'], [2, 'Good'], [3, 'Suspect']] as [number, string][],
+  burns: [50_000, 100_000, 250_000, 500_000],
+  added: [5_000, 10_000, 20_000, 40_000],
+  example: { burn: 100_000, added: 5_000 },
+} as const;
+
+/* ---------- How much to raise ---------- */
+/**
+ * Cash a round has to provide, as the round size tool computes it: the sum over `months` of
+ * max(0, spend − revenue), with revenue growing `growth` a month, times (1 + buffer), minus cash in the bank.
+ */
+export function raiseNeeded(spend: number, mrr: number, growth: number, months: number, buffer = 0.2, cash = 0): number {
+  let need = 0, r = mrr;
+  for (let i = 0; i < months; i++) { need += Math.max(0, spend - r); r *= 1 + growth; }
+  return Math.max(0, need * (1 + buffer) - cash);
+}
+
+export const ROUND = {
+  buffer: 0.2,
+  spends: [50_000, 100_000, 200_000, 400_000],
+  months: [12, 18, 24],
+  /** Same spending, different growth: $150k a month of spending after the round, $30k MRR today. */
+  growth: { spend: 150_000, mrr: 30_000, rates: [0, 0.03, 0.05, 0.1, 0.15] },
+} as const;
+
+/* ---------- CAC payback and LTV:CAC ---------- */
+/** CAC payback in months, as the unit economics tool computes it: CAC ÷ (revenue per customer × gross margin). */
+export const cacPayback = (cac: number, arpa: number, gm: number): number => (arpa * gm > 0 ? cac / (arpa * gm) : Infinity);
+
+/** Customer lifetime in months: 1 ÷ monthly churn, capped at 60 as in the tool. */
+export const lifetime = (churn: number): number => (churn > 0 ? Math.min(1 / churn, 60) : 60);
+
+/** LTV:CAC from churn and payback alone: LTV ÷ CAC = lifetime ÷ payback, because both share revenue × margin. */
+export const ltvToCac = (churn: number, paybackMonths: number): number => lifetime(churn) / paybackMonths;
+
+export const UNIT = {
+  gm: 0.8,
+  cacs: [250, 500, 1_000, 2_500, 10_000],
+  arpas: [50, 100, 250, 1_000],
+  churns: [0.01, 0.02, 0.03, 0.05, 0.08],
+  paybacks: [3, 6, 12, 18, 24],
+  example: { cac: 1_000, arpa: 100, churn: 0.03 },
+} as const;

@@ -118,7 +118,8 @@ export const GUIDES = {
       ['What if my churn is zero?', 'Lifetime is capped at 5 years so a few months of zero churn do not produce an infinite LTV.']
     ],
     sources: [SKOK],
-    related: ['pricing', 'burnmult', 'breakeven', 'funnel']
+    related: ['pricing', 'burnmult', 'breakeven', 'funnel'],
+    reading: [['CAC payback period and LTV:CAC: tables by price, churn and payback', '/guides/cac-payback-period']]
   },
 
   burnmult: {
@@ -146,7 +147,8 @@ export const GUIDES = {
       ['What if revenue is not growing?', 'With no new revenue the burn multiple is infinite: all burn, no growth to show for it.']
     ],
     sources: [SACKS],
-    related: ['alive', 'unit', 'runway', 'hire']
+    related: ['alive', 'unit', 'runway', 'hire'],
+    reading: [['What is a good burn multiple? The new MRR your burn has to buy', '/guides/good-burn-multiple']]
   },
 
   breakeven: {
@@ -258,7 +260,8 @@ export const GUIDES = {
       ['Why add a buffer?', 'Plans slip and rounds take longer than expected. A 20% buffer is a common default; change it to suit.']
     ],
     sources: [],
-    related: ['dilution', 'timeline', 'runway', 'deck']
+    related: ['dilution', 'timeline', 'runway', 'deck'],
+    reading: [['How much to raise: round size by spending, runway and growth', '/guides/how-much-to-raise'], ['When should you start fundraising? Runway needed by round length', '/guides/when-to-start-fundraising']]
   },
 
   dilution: {
@@ -287,7 +290,8 @@ export const GUIDES = {
       ['Is this a cap table tool?', 'It is a planning calculator for one round. For legal records, use a cap table platform and have a lawyer check real documents.']
     ],
     sources: [],
-    related: ['safe', 'raiseamt', 'deck', 'passport']
+    related: ['safe', 'raiseamt', 'deck', 'passport'],
+    reading: [['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
   },
 
   safe: {
@@ -318,7 +322,8 @@ export const GUIDES = {
       ['Does Monthwick replace a lawyer?', 'No. It is a planning tool to understand the numbers before a conversation, not legal advice.']
     ],
     sources: [YC],
-    related: ['dilution', 'raiseamt', 'timeline', 'passport']
+    related: ['dilution', 'raiseamt', 'timeline', 'passport'],
+    reading: [['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
   },
 
   timeline: {
