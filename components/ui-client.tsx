@@ -1,32 +1,9 @@
 'use client';
-// The few shared pieces that need the browser: numbers that roll, text drawn from saved numbers, the toast.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// The few shared pieces that need the browser on the React pages: text drawn from saved numbers, the toast.
+import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { TOAST_HIDDEN, TOAST_SHOWN } from '@/lib/ui-classes';
 import { useWorkbench } from '@/lib/store';
-
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-
-/** A number that rolls to its new value instead of jumping. */
-export function Ticker({ value, format, className }: { value: number; format: (v: number) => string; className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const shown = useRef(value);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !Number.isFinite(value)) return;
-    const from = Number.isFinite(shown.current) ? shown.current : value;
-    if (from === value || reduced()) { shown.current = value; el.textContent = format(value); return; }
-    const t0 = performance.now(), dur = 550;
-    let raf = requestAnimationFrame(function step(now) {
-      const k = Math.min(1, (now - t0) / dur);
-      shown.current = from + (value - from) * easeOut(k);
-      el.textContent = format(shown.current);
-      if (k < 1) raf = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [value, format]);
-  return <span ref={ref} className={cn('tnum', className)} suppressHydrationWarning>{format(value)}</span>;
-}
 
 /**
  * Text that depends on today's date or on saved numbers. The server renders it with the empty
@@ -51,7 +28,7 @@ export function Toaster() {
   }, []);
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4">
-      <div className={cn('rounded-lg bg-ink px-4 py-2.5 text-sm text-paper shadow-lg transition-[opacity,transform] duration-300 ease-out-expo', text ? 'translate-y-0 opacity-100' : 'translate-y-2.5 opacity-0')}>
+      <div data-h="toast" className={cn('rounded-lg bg-ink px-4 py-2.5 text-sm text-paper shadow-lg transition-[opacity,transform] duration-300 ease-out-expo', text ? TOAST_SHOWN : TOAST_HIDDEN)}>
         {text ?? last}
       </div>
     </div>

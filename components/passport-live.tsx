@@ -1,49 +1,34 @@
-'use client';
-// The passport card and link on the homepage, drawn from the founder's own numbers.
-import { useMemo } from 'react';
+// The passport card and link on the homepage, drawn from the founder's own numbers. Server HTML for the empty
+// profile; the homepage's script (lib/home/main.ts) fills them in through their data-h hooks.
 import { cn } from '@/lib/cn';
-import { metrics, money, pct } from '@/lib/model';
-import { useWorkbench } from '@/lib/store';
+import { passportView } from '@/lib/home-view';
+import { BLANK, BLANK_SIDE } from '@/lib/model';
 import { Mark } from './ui';
 
-function slug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'your-startup';
-}
+const START = passportView(BLANK, BLANK_SIDE);
 
 export function PassportSlug() {
-  const { profile, ready } = useWorkbench();
-  return <span key={ready ? 'browser' : 'server'} suppressHydrationWarning>{slug(profile.name)}</span>;
+  return <span data-h="slug">{START.slug}</span>;
 }
 
 export function PassportCard() {
-  const { profile: p, side, ready } = useWorkbench();
-  const m = useMemo(() => metrics(p, side), [p, side]);
-  // Until numbers are added the card claims nothing: dashes, not "$0" and "Cash positive".
-  const cells: [string, string][] = [
-    ['Monthly revenue', m.empty ? '–' : money(p.mrr, p.cur, true)],
-    ['Growth', m.empty ? '–' : `${p.growth >= 0 ? '+' : ''}${pct(p.growth, p.cur)}/mo`],
-    ['Paying customers', p.customers > 0 ? Math.round(p.customers).toLocaleString('en-US') : '–'],
-    ['Runway', m.empty ? '–' : m.net <= 0 ? 'Cash positive' : Number.isFinite(m.flat) ? `${m.flat.toFixed(1)} months` : '–'],
-  ];
   return (
-    <article key={ready ? 'browser' : 'server'} className="rounded-xl border border-rule bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_80px_-50px_rgb(0_0_0/0.35)] sm:p-7" suppressHydrationWarning>
+    <article data-h="passport" className="rounded-xl border border-rule bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_40px_80px_-50px_rgb(0_0_0/0.35)] sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[12px] text-soft">{`${p.stage || 'Startup'} · Startup Passport`}</p>
-          <h3 className="mt-2 truncate text-[28px] font-medium tracking-[-0.03em]">{p.name || 'Your startup'}</h3>
-          <p className="mt-1 text-[14px] text-mute">{p.oneLiner || 'What you do, in one line'}</p>
+          <p className="text-[12px] text-soft" data-h="kicker">{START.kicker}</p>
+          <h3 className="mt-2 truncate text-[28px] font-medium tracking-[-0.03em]" data-h="name">{START.name}</h3>
+          <p className="mt-1 text-[14px] text-mute" data-h="line">{START.line}</p>
         </div>
-        {!m.empty && (
-          <span className={cn('mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium', m.alive ? 'border-alive/30 text-alive' : 'border-dead/30 text-dead')}>
-            <i className="size-1.5 rounded-full bg-current" />{m.alive ? 'Default alive' : 'Default dead'}
-          </span>
-        )}
+        <span data-h="badge" hidden={!START.badge} className={cn('mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium', START.alive ? 'border-alive/30 text-alive' : 'border-dead/30 text-dead')}>
+          <i className="size-1.5 rounded-full bg-current" /><span data-h="badge-text">{START.badge ?? ''}</span>
+        </span>
       </div>
       <dl className="mt-6 grid grid-cols-2 border-t border-line">
-        {cells.map(([k, v], i) => (
+        {START.cells.map(([k, v], i) => (
           <div key={k} className={cn('border-b border-line py-3.5', i % 2 ? 'pl-4' : 'border-r pr-4')}>
             <dt className="text-[11.5px] text-soft">{k}</dt>
-            <dd className="mt-1 font-mono text-[18px] tracking-tight">{v}</dd>
+            <dd className="mt-1 font-mono text-[18px] tracking-tight" data-h="cell">{v}</dd>
           </div>
         ))}
       </dl>

@@ -1,43 +1,27 @@
-'use client';
-import { useMemo, type CSSProperties } from 'react';
-import { fullDate, metrics, money } from '@/lib/model';
-import { useWorkbench } from '@/lib/store';
-import { INK, LINE, Live, rv } from './ui';
+// Fig. 1: the founder's runway drawn as a candle, the way an engineer would draw a part. Height is months of
+// cash at flat revenue; the hatched part is the time a seed round takes. Server HTML, drawn for the empty
+// profile; the homepage's script (lib/home/main.ts, candle) redraws it from the founder's numbers through the
+// data-h hooks. It draws itself in on load and glides to new numbers: all CSS (globals.css .a-fade, .a-draw, .cf-*).
+import type { CSSProperties } from 'react';
+import { CANDLE, candleView } from '@/lib/home-view';
+import { BLANK, BLANK_SIDE } from '@/lib/model';
+import { INK, LINE, rv } from './ui';
 
-// Drawing units. One month of runway is MO units of candle; the ghost outline is two years.
-const W = 520, H = 520, BASE = 448, MO = 13.5, SPAN = 24;
-const X0 = 190, X1 = 310, CX = (X0 + X1) / 2;
+const { W, H, BASE, MO, SPAN, X0, X1, CX } = CANDLE;
 const MONO = 'font-mono';
-const IDLE = 10; // months drawn while the numbers are empty
 
-/**
- * Fig. 1: the founder's runway drawn as a candle, the way an engineer would draw a part.
- * Height is months of cash at flat revenue; the hatched part is the time a seed round takes.
- * It draws itself in on load and glides to new numbers: all CSS (globals.css .a-fade, .a-draw, .cf-*).
- */
+const draw = (delay: number, duration = 1.1) => ({ pathLength: 1, className: 'a-draw', style: rv(delay, { '--dur': `${duration}s` }) });
+const fade = (delay: number) => ({ className: 'a-fade', style: rv(delay) });
+// Geometry set as CSS too, so a change of numbers glides (the attributes stay for browsers that cannot).
+const box = (y: number): { y: number; height: number; style: CSSProperties } => ({ y, height: BASE - y, style: { y, height: BASE - y } });
+const path = (d: string) => ({ d, style: { d: `path("${d}")` } as CSSProperties });
+const at = (y: number) => ({ style: { transform: `translateY(${y}px)` } as CSSProperties });
+
 export function CandleFigure() {
-  const { profile, side } = useWorkbench();
-  const m = useMemo(() => metrics(profile, side), [profile, side]);
-
-  const infinite = m.empty ? false : m.net <= 0;
-  // Before any numbers, a lit candle of a nominal length stands in, so the hero never shows a dead stub.
-  const months = m.empty ? IDLE : infinite ? SPAN : Math.min(m.flat, SPAN);
-  const top = BASE - Math.max(months, 0.35) * MO;
-  const raise = m.raiseDays / 30.4375 + m.buffer; // months a round needs, with the cushion
-  const raiseY = BASE - Math.min(raise, months) * MO;
-  const showRaise = !m.empty && !infinite;
-  const label = m.empty ? '–' : infinite ? 'No limit' : `${m.flat.toFixed(1)} mo`;
-
-  const draw = (delay: number, duration = 1.1) => ({ pathLength: 1, className: 'a-draw', style: rv(delay, { '--dur': `${duration}s` }) });
-  const fade = (delay: number) => ({ className: 'a-fade', style: rv(delay) });
-  // Geometry set as CSS too, so a change of numbers glides (the attributes stay for browsers that cannot).
-  const box = (y: number): { y: number; height: number; style: CSSProperties } => ({ y, height: BASE - y, style: { y, height: BASE - y } });
-  const path = (d: string) => ({ d, style: { d: `path("${d}")` } as CSSProperties });
-  const at = (y: number) => ({ style: { transform: `translateY(${y}px)` } as CSSProperties });
-
+  const v = candleView(BLANK, BLANK_SIDE);
   return (
-    <figure className="relative">
-      <svg viewBox={`24 56 ${W - 48} ${H - 56}`} className="h-auto w-full overflow-visible" role="img" aria-label={m.empty ? "A lit candle, waiting for your numbers" : `Runway drawn as a candle: ${label}`}>
+    <figure className="relative" data-h="candle">
+      <svg viewBox={`24 56 ${W - 48} ${H - 56}`} className="h-auto w-full overflow-visible" role="img" aria-label={v.aria} data-h="aria">
         <defs>
           <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="7" stroke={INK} strokeOpacity="0.32" strokeWidth="1" />
@@ -45,7 +29,7 @@ export function CandleFigure() {
           <pattern id="ground" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
             <line x1="0" y1="0" x2="0" y2="8" stroke={INK} strokeOpacity="0.22" strokeWidth="1" />
           </pattern>
-          <clipPath id="body"><rect className="cf-glide" x={X0} width={X1 - X0} {...box(top)} /></clipPath>
+          <clipPath id="body"><rect className="cf-glide" x={X0} width={X1 - X0} {...box(v.top)} data-h="top" /></clipPath>
         </defs>
 
         {/* Ground */}
@@ -66,23 +50,21 @@ export function CandleFigure() {
 
         {/* The candle */}
         <g className="cf-grow">
-          <rect className="cf-glide" x={X0} width={X1 - X0} fill="#fff" {...box(top)} />
+          <rect className="cf-glide" x={X0} width={X1 - X0} fill="#fff" {...box(v.top)} data-h="top" />
           <g clipPath="url(#body)">
-            {showRaise && <rect className="cf-glide" x={X0} width={X1 - X0} fill="url(#hatch)" {...box(raiseY)} />}
+            <rect className="cf-glide" x={X0} width={X1 - X0} fill="url(#hatch)" {...box(v.raiseY)} data-h="raise-box" display={v.showRaise ? undefined : 'none'} />
           </g>
-          <rect className="cf-glide" x={X0} width={X1 - X0} fill="none" stroke={INK} strokeWidth="1.5" {...box(top)} />
+          <rect className="cf-glide" x={X0} width={X1 - X0} fill="none" stroke={INK} strokeWidth="1.5" {...box(v.top)} data-h="top" />
         </g>
 
         {/* Before any numbers: say what the candle is waiting for, inside its body. */}
-        {m.empty && (
-          <g {...fade(1.4)}>
-            <text x={CX} y={BASE - 5.6 * MO} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>add your</text>
-            <text x={CX} y={BASE - 5.6 * MO + 20} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>numbers</text>
-          </g>
-        )}
+        <g {...fade(1.4)} data-h="waiting" display={v.empty ? undefined : 'none'}>
+          <text x={CX} y={BASE - 5.6 * MO} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>add your</text>
+          <text x={CX} y={BASE - 5.6 * MO + 20} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>numbers</text>
+        </g>
 
         {/* Wick and flame */}
-        <g className="cf-glide cf-wick" style={{ transform: `translateY(${top}px)`, '--from': `${BASE - top}px` } as CSSProperties}>
+        <g className="cf-glide cf-wick" style={{ transform: `translateY(${v.top}px)`, '--from': `${BASE - v.top}px` } as CSSProperties} data-h="wick">
           <path d={`M${CX} 0V-13`} stroke={INK} strokeWidth="1.75" strokeLinecap="round" />
           <g className="cf-flame">
             {/* Flame base sits over the wick tip (wick ends at -13; the flame's round base ends 29.7 units below its top). */}
@@ -96,38 +78,30 @@ export function CandleFigure() {
         </g>
 
         {/* Dimension: runway. Hidden until there are numbers: at zero height the arrows collapse into stray marks. */}
-        {!m.empty && <g {...fade(1.3)}>
-          <path className="cf-glide" {...path(`M${X1 + 8} ${top}H${X1 + 52}M${X1 + 8} ${BASE}H${X1 + 52}`)} stroke={INK} strokeOpacity="0.45" strokeWidth="1" />
-          <path className="cf-glide" {...path(`M${X1 + 40} ${top + 1}V${BASE - 1}M${X1 + 36} ${top + 8}L${X1 + 40} ${top + 1}L${X1 + 44} ${top + 8}M${X1 + 36} ${BASE - 8}L${X1 + 40} ${BASE - 1}L${X1 + 44} ${BASE - 8}`)} stroke={INK} strokeWidth="1.25" fill="none" />
-          <g className="cf-glide" {...at((top + BASE) / 2)}>
-            <text x={X1 + 58} y="-2" className={`${MONO} fill-ink text-[22px] font-medium`} suppressHydrationWarning>{label}</text>
-            <text x={X1 + 58} y="19" className={`${MONO} fill-soft text-[15px] sm:text-[11px]`}>{infinite ? 'revenue covers spend' : 'to zero cash'}</text>
+        <g {...fade(1.3)} data-h="dimension" display={v.empty ? 'none' : undefined}>
+          <path className="cf-glide" {...path(v.ticks)} stroke={INK} strokeOpacity="0.45" strokeWidth="1" data-h="ticks" />
+          <path className="cf-glide" {...path(v.arrow)} stroke={INK} strokeWidth="1.25" fill="none" data-h="arrow" />
+          <g className="cf-glide" {...at((v.top + BASE) / 2)} data-h="mid">
+            <text x={X1 + 58} y="-2" className={`${MONO} fill-ink text-[22px] font-medium`} data-h="label">{v.label}</text>
+            <text x={X1 + 58} y="19" className={`${MONO} fill-soft text-[15px] sm:text-[11px]`} data-h="sub">{v.sub}</text>
           </g>
-        </g>}
+        </g>
 
         {/* Callout: when to start raising */}
-        {showRaise && (
-          <g {...fade(1.6)}>
-            <path className="cf-glide" {...path(`M${X0 - 4} ${raiseY}H${X1}`)} stroke="#ff4f00" strokeWidth="1.25" strokeDasharray="4 3" />
-            <g className="cf-glide" {...at(raiseY)}>
-              <circle cx={X0 - 4} cy="0" r="2.5" fill="#ff4f00" />
-              <path d={`M${X0 - 8} 0L${X0 - 30} -26H${X0 - 160}`} stroke={INK} strokeOpacity="0.45" fill="none" />
-              <text x={X0 - 160} y="-33" className={`${MONO} fill-soft text-[13px] uppercase tracking-[0.06em] sm:text-[10.5px] sm:tracking-[0.08em]`}>Start raising by</text>
-              <text x={X0 - 160} y="-11" className="fill-ink text-[17px] font-medium sm:text-[15px]" suppressHydrationWarning>{fullDate(m.startBy, profile.cur)}</text>
-            </g>
+        <g {...fade(1.6)} data-h="raise" display={v.showRaise ? undefined : 'none'}>
+          <path className="cf-glide" {...path(v.raiseLine)} stroke="#ff4f00" strokeWidth="1.25" strokeDasharray="4 3" data-h="raise-line" />
+          <g className="cf-glide" {...at(v.raiseY)} data-h="raise-at">
+            <circle cx={X0 - 4} cy="0" r="2.5" fill="#ff4f00" />
+            <path d={`M${X0 - 8} 0L${X0 - 30} -26H${X0 - 160}`} stroke={INK} strokeOpacity="0.45" fill="none" />
+            <text x={X0 - 160} y="-33" className={`${MONO} fill-soft text-[13px] uppercase tracking-[0.06em] sm:text-[10.5px] sm:tracking-[0.08em]`}>Start raising by</text>
+            <text x={X0 - 160} y="-11" className="fill-ink text-[17px] font-medium sm:text-[15px]" data-h="start-by">{v.startBy}</text>
           </g>
-        )}
+        </g>
       </svg>
 
       <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-3 text-[13px] text-mute">
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-soft">Fig. 1</span>
-        <Live>
-          {m.empty
-            ? 'Add your numbers and the candle is drawn to scale.'
-            : infinite
-              ? `Revenue covers spend by ${money(-m.net, profile.cur)} a month, so the candle is not burning.`
-              : `Runway = cash ÷ (spend − revenue) = ${money(profile.cash, profile.cur)} ÷ ${money(m.net, profile.cur)}. Hatched: the ${m.raiseDays} days a seed round takes, plus ${m.buffer} months of cushion.`}
-        </Live>
+        <span data-h="caption">{v.caption}</span>
       </figcaption>
     </figure>
   );

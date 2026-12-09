@@ -3,8 +3,9 @@
 // that wait for the scroll carry data-rv, and components/scroll-reveal.tsx releases them in view.
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { TOAST_HIDDEN } from '@/lib/ui-classes';
 
-export { Live, Ticker, Toaster, toast } from './ui-client';
+export { Live, Toaster, toast } from './ui-client';
 export const INK = '#121212';
 export const LINE = '#d6d1c6';
 
@@ -121,3 +122,13 @@ export function Rule({ className, dark = false }: { className?: string; dark?: b
 
 /** Props for an SVG stroke that draws itself in when its section is revealed (CSS .dr in globals.css). */
 export const draw = (delay = 0, duration = 1.4) => ({ pathLength: 1, className: 'dr', style: rv(delay, { '--dur': `${duration}s` }) });
+
+/** The toast's box, empty and hidden, for the homepage: its script (lib/home/main.ts, toast) fills and shows it.
+ *  The React pages use Toaster (components/ui-client.tsx), which looks the same. */
+export function ToastBox() {
+  return (
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4">
+      <div data-h="toast" className={cn('rounded-lg bg-ink px-4 py-2.5 text-sm text-paper shadow-lg transition-[opacity,transform] duration-300 ease-out-expo', TOAST_HIDDEN)}>{' '}</div>
+    </div>
+  );
+}

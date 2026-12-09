@@ -1,8 +1,6 @@
-'use client';
-// This browser's visitor number ("You are the 1,284th visitor"), kept in its own storage so it never
+// This browser's visitor number ("You're our 1,284th visitor"), kept in its own storage so it never
 // changes, and the Buy Me a Coffee link if one is set. Fetched once per page load and shared by every
-// component that shows it.
-import { useSyncExternalStore } from 'react';
+// part of the homepage that shows it (lib/home/main.ts).
 import { visit } from './api.ts';
 
 /** fresh: this browser was given its number just now, on its very first visit. */
@@ -50,14 +48,13 @@ async function start(): Promise<void> {
   listeners.forEach(l => l());
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  if (!started) { started = true; void start(); }
-  return () => { listeners.delete(listener); };
-}
-
-export function useVisitor(): VisitorState {
-  return useSyncExternalStore(subscribe, () => state, () => EMPTY);
+/** Calls the listener with this browser's visitor state once it is known (and again if it changes).
+ *  The first subscriber starts the check-in. */
+export function onVisitor(listener: (s: VisitorState) => void): () => void {
+  const l = () => listener(state);
+  listeners.add(l);
+  if (!started) { started = true; void start(); } else if (state.ready) l();
+  return () => { listeners.delete(l); };
 }
 
 /** 1 → "1st", 12 → "12th", 1284 → "1,284th". */

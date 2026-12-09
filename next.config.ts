@@ -39,7 +39,7 @@ const config: NextConfig = {
       { source: '/guides/:path*', headers: security },
       { source: '/compare/:path*', headers: security },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      { source: '/(css|js)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
+      { source: '/(css|js|h)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
       // The admin's own files can be cached briefly; its API answers (leads, subscriber emails) never.
       { source: '/admin/:file((?!api/).*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
       { source: '/admin/api/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },

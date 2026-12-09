@@ -8,12 +8,12 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "predev": "node scripts/sync-public.js",
+    "predev": "node scripts/sync-public.js && node scripts/build-home.js",
     "dev": "next dev -p 8787",
-    "prebuild": "node scripts/sync-public.js",
+    "prebuild": "node scripts/sync-public.js && node scripts/build-home.js",
     "build": "next build",
     "start": "next start -p 8787",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/build-home.js && tsc --noEmit",
     "server": "node server/index.js",
     "agent:setup": "node agent/setup.js",
     "agent": "node agent/cli.js",
