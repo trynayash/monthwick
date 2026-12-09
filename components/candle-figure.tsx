@@ -9,6 +9,7 @@ import { EASE, INK, LINE, Live } from './ui';
 const W = 520, H = 520, BASE = 448, MO = 13.5, SPAN = 24;
 const X0 = 190, X1 = 310, CX = (X0 + X1) / 2;
 const MONO = 'font-mono';
+const IDLE = 10; // months drawn while the numbers are empty
 
 /**
  * Fig. 1: the founder's runway drawn as a candle, the way an engineer would draw a part.
@@ -20,7 +21,8 @@ export function CandleFigure() {
   const reduce = useReducedMotion();
 
   const infinite = m.empty ? false : m.net <= 0;
-  const months = m.empty ? 0 : infinite ? SPAN : Math.min(m.flat, SPAN);
+  // Before any numbers, a lit candle of a nominal length stands in, so the hero never shows a dead stub.
+  const months = m.empty ? IDLE : infinite ? SPAN : Math.min(m.flat, SPAN);
   const top = BASE - Math.max(months, 0.35) * MO;
   const raise = m.raiseDays / 30.4375 + m.buffer; // months a round needs, with the cushion
   const raiseY = BASE - Math.min(raise, months) * MO;
@@ -37,7 +39,7 @@ export function CandleFigure() {
 
   return (
     <figure className="relative">
-      <svg viewBox={`24 56 ${W - 48} ${H - 56}`} className="h-auto w-full overflow-visible" role="img" aria-label={`Runway drawn as a candle: ${label}`}>
+      <svg viewBox={`24 56 ${W - 48} ${H - 56}`} className="h-auto w-full overflow-visible" role="img" aria-label={m.empty ? "A lit candle, waiting for your numbers" : `Runway drawn as a candle: ${label}`}>
         <defs>
           <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="7" stroke={INK} strokeOpacity="0.32" strokeWidth="1" />
@@ -64,14 +66,6 @@ export function CandleFigure() {
           );
         })}
 
-        {/* Before any numbers: say what the empty outline is for, instead of leaving a blank box. */}
-        {m.empty && (
-          <motion.g {...fade(0.9)}>
-            <text x={CX} y={BASE - 13 * MO} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>your candle,</text>
-            <text x={CX} y={BASE - 13 * MO + 21} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>to scale</text>
-          </motion.g>
-        )}
-
         {/* The candle */}
         <motion.rect x={X0} width={X1 - X0} fill="#fff" initial={reduce ? false : { y: BASE, height: 0 }} animate={{ y: top, height: BASE - top }} transition={{ ...glide, delay: reduce ? 0 : 0.5, duration: reduce ? 0 : 1.2 }} />
         <g clipPath="url(#body)">
@@ -79,10 +73,18 @@ export function CandleFigure() {
         </g>
         <motion.rect x={X0} width={X1 - X0} fill="none" stroke={INK} strokeWidth="1.5" initial={reduce ? false : { y: BASE, height: 0 }} animate={{ y: top, height: BASE - top }} transition={{ ...glide, delay: reduce ? 0 : 0.5, duration: reduce ? 0 : 1.2 }} />
 
+        {/* Before any numbers: say what the candle is waiting for, inside its body. */}
+        {m.empty && (
+          <motion.g {...fade(1.4)}>
+            <text x={CX} y={BASE - 5.6 * MO} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>add your</text>
+            <text x={CX} y={BASE - 5.6 * MO + 20} textAnchor="middle" className={`${MONO} fill-soft text-[17px] sm:text-[12px]`}>numbers</text>
+          </motion.g>
+        )}
+
         {/* Wick and flame */}
         <motion.g initial={reduce ? false : { y: BASE }} animate={{ y: top }} transition={{ ...glide, delay: reduce ? 0 : 0.5, duration: reduce ? 0 : 1.2 }}>
           <path d={`M${CX} 0V-13`} stroke={INK} strokeWidth="1.75" strokeLinecap="round" />
-          <motion.g initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: m.empty ? 0 : 1, scale: 1 }} transition={{ duration: 0.6, delay: reduce ? 0 : 1.6, ease: EASE }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
+          <motion.g initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: reduce ? 0 : 1.6, ease: EASE }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
             {/* Flame base sits over the wick tip (wick ends at -13; the flame's round base ends 29.7 units below its top). */}
             <g transform={`translate(${CX - 11} -40) scale(1.1)`}>
               <g className="animate-flicker" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
