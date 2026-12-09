@@ -30,7 +30,7 @@ export default function Page() {
       <Hero crumbs={[['Monthwick', '/'], ['Glossary']]} label="Glossary" title="Startup finance, in plain words">
         <p>{TERMS.length} terms founders meet when planning cash and raising money. Each one has its formula and a link to the free tool that works it out on your numbers.</p>
         <nav aria-label="Terms" className="flex flex-wrap gap-x-4 gap-y-0 text-[14.5px]">
-          {sorted.map(t => <a key={t.id} className={`${link} inline-block py-1.5`} href={`#${t.id}`}>{t.term.replace(/ \(.*\)$/, '')}</a>)}
+          {sorted.map(t => <a key={t.id} className={`${link} -mx-1.5 inline-block px-1.5 py-1.5`} href={`#${t.id}`}>{t.term.replace(/ \(.*\)$/, '')}</a>)}
         </nav>
       </Hero>
       <Section title="Terms" intro={<>Formulas are the ones the tools use; see the <a className={link} href="/methodology">methodology</a> for sources.</>}>

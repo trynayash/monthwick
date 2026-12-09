@@ -132,19 +132,23 @@ Watch the replies. If a take draws more anger than argument, don't post its cous
 
 | Source | How | When | Realistic first goal |
 |---|---|---|---|
-| **Sponsor slots** | $149 tool, $299 category, $599 headline. The agent writes the outreach; you send it. | Week 2 onwards | 3 paying sponsors by day 45 (about $450–900 a month) |
+| **Founding sponsors** | The first 5 tool slots at $79 a month, locked in. Tick "Founding sponsor" when adding one in Admin → Sponsors; the offer disappears from the site once 5 are taken. Pitch with real numbers from Admin → Overview. | Weeks 2–6 | 5 founding sponsors ($395 a month) |
+| **Sponsor slots** | $149 tool, $299 category, $599 headline. The agent writes the outreach; you send it. | Month 2 onwards | 3 paying sponsors by day 45 (about $450–900 a month) |
+| **15-minute reviews** | "Need eyes on your numbers? Book a 15-min review" on Runway, Default alive, Deck outline and `/work`. | As soon as `BOOKING_URL` is set | Feeds the done-for-you work |
 | **Done-for-you work** | Investor deck sprint, model and data room, first 100 customers. Leads arrive with the founder's numbers. | From launch (`/work`) | 1 project a month |
 | **Buy Me a Coffee** | The link in the footer, beside the visitor board, and in the share dialog. | As soon as `COFFEE_URL` is set | Covers hosting. Don't plan the business on it. |
+
+**Turn on the booking link:** add `BOOKING_URL=https://cal.com/<you>/15min` (any https booking page) in Vercel → Settings → Environment Variables and redeploy. The review buttons stay hidden until then. Clicks are counted under `book`, by place.
 
 **Turn on the coffee button:** claim a page on buymeacoffee.com (ideally `buymeacoffee.com/monthwick`), then add `COFFEE_URL=https://buymeacoffee.com/<your-page>` in Vercel → Settings → Environment Variables and redeploy. The button stays hidden until then, so tips can never go to a page you don't own. Add a UPI option on the page for Indian supporters.
 
 ## Part 6: tracking every visitor
 
-Everything is in **Admin → Overview**, with no cookies and no personal data:
+Everything is in **Admin → Overview**, with no cookies and no personal data. When a sponsor asks about traction, send them a screenshot of it:
 
 | Number | Where it comes from |
 |---|---|
-| **Visitors (all time)** | The visitor counter. Each browser gets one number on its first visit and keeps it. Bots, and anyone requesting more than 20 new numbers an hour from one address, get none. |
+| **Visitors (all time)** | The visitor number. Each browser gets one number on its first visit and keeps it. Bots, and anyone requesting more than 20 new numbers an hour from one address, get none. |
 | **New visitors, return visits** (30 days) | Daily totals from the same counter |
 | **Tool opens, top tools** | As before |
 | **Shares, wick card views** | How far the card is travelling |

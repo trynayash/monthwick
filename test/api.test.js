@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'mw-api-'));
-Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example', INDEXNOW_KEY: 'test0123indexnowkey' });
+Object.assign(process.env, { DB_PATH: join(dir, 'test.db'), ADMIN_TOKEN: 'test-admin-token-0123456789', BASE_URL: 'https://monthwick.test', APP_SECRET: 'test-secret', NODE_ENV: 'test', COFFEE_URL: 'https://buymeacoffee.com/example', BOOKING_URL: 'https://cal.com/example/15min', INDEXNOW_KEY: 'test0123indexnowkey' });
 for (const k of ['SMTP_URL', 'SMTP_HOST', 'MAIL_TRANSPORT', 'OWNER_EMAIL']) delete process.env[k];
 
 let app, db, mail;
@@ -83,7 +83,8 @@ test('short addresses redirect, and the home page carries structured data and an
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 43); // 19 site pages and 24 tools
+  assert.equal((sm.match(/<url>/g) || []).length, 45); // 21 site pages and 24 tools
+  assert.doesNotMatch(sm, /\/stats</);
   const { ARTICLES } = await import('../lib/articles.ts');
   const llms = await (await req('/llms.txt')).text();
   for (const a of ARTICLES) { // server/render.js keeps its own list; it must not drift from lib/articles.ts
@@ -207,11 +208,16 @@ test('visitor numbers: a first visit takes the next number, a return keeps it, b
   assert.equal(made.n, second.n + 1); // a number higher than the total is not believed: treated as new
   const bot = await (await req('/api/visit', { method: 'POST', body: {}, headers: { 'user-agent': 'Googlebot/2.1' } })).json();
   assert.equal(bot.n, null);
+  const preview = await (await req('/api/visit', { method: 'POST', body: {}, headers: { host: 'monthwick-abc123-team.vercel.app' } })).json();
+  assert.equal(preview.n, null); // deployment URLs and post-deploy checks are not visitors
   assert.equal(await db.visitorTotal(), made.n);
   const o = await (await admin('/overview')).json();
   assert.equal(o.visitors, made.n);
   assert.equal(o.events30d.visitor_new, 3);
   assert.equal(o.events30d.visit_return, 1);
+  // Hammering the return path from one address keeps answering but stops counting after 60 an hour.
+  for (let i = 0; i < 70; i++) assert.equal((await (await req('/api/visit', { method: 'POST', body: { n: first.n } })).json()).n, first.n);
+  assert.equal((await (await admin('/overview')).json()).events30d.visit_return, 60);
 });
 
 test('the coffee link is served on boot and its clicks are counted by place', async () => {
@@ -289,6 +295,35 @@ test('unknown API paths return JSON 404, pages return HTML 404', async () => {
   assert.match(await p.text(), /Page not found/);
 });
 
+test('the old public stats address sends visitors home', async () => {
+  const r = await req('/stats');
+  assert.equal(r.status, 301);
+  assert.equal(new URL(r.headers.get('location'), 'http://x').pathname, '/');
+  assert.equal((await req('/api/stats')).status, 404);
+});
+
+test('booking link is served on boot and its clicks are counted', async () => {
+  const b = await (await req('/api/boot')).json();
+  assert.equal(b.booking, 'https://cal.com/example/15min');
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'book', key: 'tool-runway' } })).status, 204);
+});
+
+test('founding sponsors: tool slots only, five at most, counted on boot', async () => {
+  const add = over => admin('/sponsors', { method: 'POST', body: { name: 'Acme', line: 'A line', url: 'https://acme.test', placement: 'tool:runway', founding: true, ...over } });
+  assert.equal((await add({ placement: 'headline' })).status, 400);
+  const before = (await (await req('/api/boot')).json()).founding;
+  assert.deepEqual(before, { slots: 5, taken: 0 });
+  const ids = [];
+  for (const t of ['runway', 'alive', 'unit', 'burnmult', 'breakeven']) { const r = await add({ placement: 'tool:' + t }); assert.equal(r.status, 201); ids.push((await r.json()).id); }
+  assert.equal((await (await req('/api/boot')).json()).founding.taken, 5);
+  const sixth = await add({ placement: 'tool:pricing' });
+  assert.equal(sixth.status, 400);
+  assert.match((await sixth.json()).error, /founding slots are taken/);
+  assert.equal((await add({ placement: 'tool:pricing', founding: false })).status, 201); // the standard price still works
+  for (const id of ids) await admin('/sponsors/' + id, { method: 'DELETE' });
+  assert.equal((await (await req('/api/boot')).json()).founding.taken, 0);
+});
+
 test('traffic channels: only coarse channel labels are accepted, and the admin groups them', async () => {
   for (const key of ['search:google', 'ai:chatgpt', 'ad:g-runway']) await req('/api/events', { method: 'POST', body: { name: 'arrival', key } });
   await req('/api/events', { method: 'POST', body: { name: 'tool_open_by', key: 'ai:chatgpt' } });
@@ -308,6 +343,22 @@ test('IndexNow: the key file is served, other .txt names are not, and the ping l
   const { payload } = await import('../scripts/indexnow.js');
   const all = payload('https://monthwick.test', 'test0123indexnowkey', []);
   assert.equal(all.host, 'monthwick.test'); assert.equal(all.keyLocation, 'https://monthwick.test/test0123indexnowkey.txt');
-  assert.equal(all.urlList.length, 43); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
+  assert.equal(all.urlList.length, 45); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
   assert.deepEqual(payload('https://monthwick.test', 'k'.repeat(8), ['/guides']).urlList, ['https://monthwick.test/guides']);
+});
+
+test('cross-site writes are refused; same-site and server-to-server writes pass', async () => {
+  const lead = { kind: 'client', name: 'Ada', email: 'ada@example.com', message: 'hi' };
+  assert.equal((await req('/api/leads', { method: 'POST', body: lead, headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await req('/api/subscribe', { method: 'POST', body: { email: 'x@example.com' }, headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
+  assert.equal((await admin('/suppress', { method: 'POST', body: { email: 'x@example.com' }, headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'cta', key: 'x' }, headers: { origin: 'http://localhost', 'sec-fetch-site': 'same-origin' } })).status, 204);
+  assert.equal((await req('/api/events', { method: 'POST', body: { name: 'cta', key: 'x' } })).status, 204);
+  assert.equal((await req('/api/health')).status, 200); // reads are untouched
+});
+
+test('the subscriber export quotes cells and defuses spreadsheet formulas', async () => {
+  await req('/api/subscribe', { method: 'POST', body: { email: '=cmd@example.com' } });
+  const csv = await (await admin('/subscribers.csv')).text();
+  assert.match(csv, /"'=cmd@example\.com"/);
 });

@@ -40,18 +40,31 @@ export function appPage({ path = '/', title, description, image = '/og/default.p
   if (title) h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`);
   if (description) h = h.replace(/(<meta name="description" content=")[^"]*/, `$1${esc(description)}`).replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`);
   if (path !== '/') {
-    // Workbench routes open straight into the app, so the old landing markup in index.html is hidden from the
-    // first paint (no flash before the script runs) and its headline is not this page's heading.
     // Workbench routes open straight into the app, so the old landing markup (#site) is left out entirely: no
-    // flash before the script runs, no duplicate copy of the landing page, a smaller page. The guide goes first,
-    // so readers without JavaScript meet the tool's content before anything else.
+    // flash before the script runs, no duplicate copy of the landing page, a smaller page. Until the script
+    // draws the workbench, #app holds a skeleton of it, so the first paint already has the final layout. The
+    // skeleton is hidden from screen readers and, without JavaScript, from everyone: those readers get the guide.
     const start = h.indexOf('<div id="site">'), end = h.indexOf('<div id="app" hidden></div>');
     if (start < 0 || end < start) throw new Error('index.html no longer has #site followed by #app');
-    h = h.slice(0, start) + body + '<div id="app"></div>' + h.slice(end + '<div id="app" hidden></div>'.length);
+    h = h.slice(0, start) + `<div id="app">${skeleton()}<noscript><style>.shell.boot{display:none}</style></noscript></div>` + body + h.slice(end + '<div id="app" hidden></div>'.length);
     h = h.replace('<a class="skip" href="#main">', '<a class="skip" href="#app">');
   }
   return h;
 }
+
+// The workbench's outline in grey blocks: sidebar, top bar, a heading, four figures and a chart. The script
+// replaces it on its first render (web/js/app.js renderApp). Widths vary so it reads as text, not a grid.
+let skel = '';
+const skeleton = () => skel || (skel = (() => {
+  const sk = (w, h = 10, x = '') => `<i class="sk${x}" style="width:${w};height:${h}px"></i>`;
+  const links = [62, 48, 70, 55, 66, 44, 58, 72, 50, 64, 46, 60].map(w => sk(w + '%', 10, ' sl')).join('');
+  return `<div class="shell boot" aria-hidden="true"><aside class="side"><div class="head"><span class="brand">${MARK_SVG}Monthwick</span></div>`
+    + `<div class="ws"><span class="av sk"></span><div>${sk('70%', 10)}${sk('45%', 8)}</div></div><nav>${links}</nav></aside>`
+    + `<div class="main"><div class="top">${sk('140px', 10)}</div><div class="page">`
+    + `<div class="ph"><div style="flex:1;width:100%">${sk('90px', 9)}${sk('min(380px,70%)', 26, ' gap')}${sk('min(520px,90%)', 11, ' gap')}</div></div>`
+    + `<div class="sk-grid">${('<div class="sk-card">' + sk('40%', 9) + sk('60%', 22, ' gap') + '</div>').repeat(4)}</div>`
+    + `<div class="sk-card sk-chart">${sk('30%', 10)}<i class="sk sk-area"></i></div></div></div></div>`;
+})());
 
 const cleanTitle = t => t.replace(/ · Monthwick$/, '');
 const p = s => `<p>${esc(s)}</p>`;
@@ -71,10 +84,10 @@ ${sec('how', g.formula ? 'How it is calculated' : 'What you get', dl(g.formula |
 ${g.example ? sec('ex', 'Worked example', `<p class="g-setup"><b>${esc(EXAMPLE_LABEL)}:</b> ${esc(g.example.setup)}</p><ol>${g.example.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol><p class="g-take">${esc(g.example.takeaway)}</p>`) : ''}
 ${g.read && g.read.length ? sec('read', 'How to read the result', dl(g.read)) : ''}
 ${sec('faq', 'Questions', g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary>${p(a)}</details>`).join(''))}
-${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools →</a></p>`)}
+${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools <span class="ar">→</span></a></p>`)}
 ${g.reading ? sec('more', 'Further reading', `<ul>${g.reading.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ul>`) : ''}
 <footer class="g-foot">${g.sources.length ? `<p><b>Sources:</b> ${g.sources.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join('; ')}.</p>` : ''}
-<p>Monthwick is a free planning tool, not financial, legal or tax advice. Your numbers stay in your browser. <a href="/methodology#${esc(t.id)}">Methodology</a> · Reviewed ${esc(fmtDay(GUIDES_UPDATED))} · <a href="${esc(url)}">${esc(BASE().replace(/^https?:\/\//, '') + url)}</a></p></footer>
+<p>Monthwick is a free planning tool, not financial, legal or tax advice. Your numbers stay in your browser. <a href="/methodology#${esc(t.id)}">Methodology</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Reviewed ${esc(fmtDay(GUIDES_UPDATED))} · <a href="${esc(url)}">${esc(BASE().replace(/^https?:\/\//, '') + url)}</a></p></footer>
 </article>`;
 }
 const EXAMPLE_LABEL = 'Example';
@@ -106,7 +119,9 @@ function shell({ title, description = '', image, path, body, noindex = false }) 
 ${image ? `<meta property="og:image" content="${esc(BASE() + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}
 ${path ? `<meta property="og:url" content="${esc(BASE() + path)}"><link rel="canonical" href="${esc(BASE() + path)}">` : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M12 11.6v6.9M7.5 18.5h9' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Crect x='10.1' y='5.1' width='3.8' height='3.8' fill='%23ff4f00' transform='rotate(45 12 7)'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"></head><body><div class="pview" style="position:static;min-height:100vh"><div class="inner"><div class="row"><a class="brand" href="/">${MARK_SVG}Monthwick</a><a class="btn sm ghost" href="/app">Open the workbench</a></div>${body}</div></div></body></html>`;
+<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"></head><body class="sv-page"><header class="sv-top"><div class="sv-wrap"><a class="brand" href="/" aria-label="Monthwick home">${MARK_SVG}Monthwick</a><nav><a class="sv-link" href="/tools">Tools</a><a class="sv-link" href="/guides">Guides</a><a class="btn sm" href="/app">Open workbench <span class="ar">→</span></a></nav></div></header>
+<main class="pview sv-main"><div class="inner">${body}</div></main>
+<footer class="sv-foot"><div class="sv-wrap"><span>Monthwick, the free founder workbench.</span><span class="sv-legal"><a href="/tools">Tools</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Monthwick</span></span></div></footer></body></html>`;
 }
 
 export function passportPage(p) {
@@ -141,7 +156,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 /** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
-const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/guides/startup-runway-india', '2026-12-08'], ['/guides/safe-dilution', '2026-12-09'], ['/guides/good-burn-multiple', '2026-12-09'], ['/guides/how-much-to-raise', '2026-12-09'], ['/guides/cac-payback-period', '2026-12-09'], ['/guides/break-even-customers', '2026-12-09'], ['/guides/option-pool-shuffle', '2026-12-09'], ['/glossary', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08']];
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/guides/startup-runway-india', '2026-12-08'], ['/guides/safe-dilution', '2026-12-09'], ['/guides/good-burn-multiple', '2026-12-09'], ['/guides/how-much-to-raise', '2026-12-09'], ['/guides/cac-payback-period', '2026-12-09'], ['/guides/break-even-customers', '2026-12-09'], ['/guides/option-pool-shuffle', '2026-12-09'], ['/glossary', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/privacy', '2026-12-08'], ['/terms', '2026-12-08']];
 export function sitemap() {
   const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;

@@ -34,18 +34,51 @@ export const SAMPLE_S = {
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 
+// New visitors start with their own, empty profile. The Counterly sample appears only when someone asks for it,
+// and the first thing they change while it shows starts their own profile: sample fields are never mixed in.
+const KEEP = ['cash', 'burn', 'mrr', 'growth', 'cur'];
+/** One-time clean-up for browsers that saved sample fields as their own before this rule existed. */
+export function scrubSample() {
+  if (LS.get('v', 0) >= 2) return;
+  if (!LS.get('sample', false)) {
+    const p = LS.get('p', null);
+    if (p && p.name === SAMPLE.name && p.oneLiner === SAMPLE.oneLiner) {
+      for (const k of Object.keys(SAMPLE)) if (!KEEP.includes(k) && p[k] === SAMPLE[k]) p[k] = BLANK[k];
+      LS.set('p', p);
+    }
+    const s = LS.get('s', null);
+    if (s && typeof s === 'object') {
+      const deals = new Set(SAMPLE_S.crm.deals.map(d => d.n)), days = new Set(SAMPLE_S.pulse.hist.map(h => h.d));
+      if (Array.isArray(s.crm?.deals)) s.crm.deals = s.crm.deals.filter(d => !deals.has(d?.n));
+      if (Array.isArray(s.pulse?.hist)) s.pulse.hist = s.pulse.hist.filter(h => !days.has(h?.d));
+      LS.set('s', s);
+    }
+  }
+  LS.set('v', 2);
+}
+scrubSample();
+function loadP(sample) { const p = LS.get('p', null); return p ? Object.assign({}, BLANK, p) : clone(sample ? SAMPLE : BLANK); }
+function loadS(sample) { return LS.get('s', null) || (sample ? clone(SAMPLE_S) : {}); }
+const SAMPLE_ON = () => LS.get('sample', false) === true;
+
 export const store = {
-  P: Object.assign({}, SAMPLE, LS.get('p', {})),
-  S: LS.get('s', null) || clone(SAMPLE_S),
-  sample: LS.get('sample', true),
+  sample: SAMPLE_ON(),
+  P: loadP(SAMPLE_ON()),
+  S: loadS(SAMPLE_ON()),
   m: null,
   save() { LS.set('p', this.P); LS.set('s', this.S); LS.set('sample', this.sample); },
   recompute() { this.m = metrics(this.P); return this.m; },
   loadSample() { this.P = clone(SAMPLE); this.S = clone(SAMPLE_S); this.sample = true; this.save(); this.recompute(); },
   clear() { this.P = clone(BLANK); this.S = {}; this.sample = false; this.save(); this.recompute(); },
-  touch() { if (this.sample) { this.sample = false; } this.save(); },
+  /** Called before any edit. If the sample is showing, swap it for an empty profile (same currency) first. Returns true if it did. */
+  own() {
+    if (!this.sample) return false;
+    const cur = this.P.cur; this.P = clone(BLANK); this.P.cur = cur; this.S = {}; this.sample = false; this.save(); this.recompute();
+    return true;
+  },
+  touch() { this.own(); this.save(); },
   /** Take what another tab saved, so this tab never writes older numbers back over it. */
-  reload() { this.P = Object.assign({}, SAMPLE, LS.get('p', {})); this.S = LS.get('s', null) || clone(SAMPLE_S); this.sample = LS.get('sample', true); this.recompute(); },
+  reload() { this.sample = SAMPLE_ON(); this.P = loadP(this.sample); this.S = loadS(this.sample); this.recompute(); },
   /** Replace everything in this browser with a checked backup (see readBackup). */
   apply(b) { this.P = Object.assign({}, BLANK, b.p); this.S = b.s; this.sample = false; this.save(); if (b.pass) LS.set('pass', b.pass); this.recompute(); }
 };
@@ -236,7 +269,7 @@ export function nextMoves(p, o, S = store.S) {
 
 /* ---------- Profile fields ---------- */
 export const F = {
-  name: { l: 'Startup name', t: 'text', ph: 'Counterly', w: 1 },
+  name: { l: 'Startup name', t: 'text', ph: 'e.g. Acme Labs', w: 1 },
   oneLiner: { l: 'One-liner', t: 'text', ph: 'What you do, in one line', w: 1 },
   stage: { l: 'Stage', t: 'sel', o: ['Idea', 'Pre-seed', 'Seed', 'Series A', 'Bootstrapped'] },
   cur: { l: 'Currency', t: 'sel', o: CURS },
@@ -253,7 +286,7 @@ export const F = {
   pre: { l: 'Pre-money valuation', t: 'm' },
   own: { l: 'Founders own', t: 'p', u: '%' },
   esop: { l: 'Option pool now', t: 'p', u: '%' },
-  founder: { l: 'Your first name', t: 'text', ph: 'Asha' },
+  founder: { l: 'Your first name', t: 'text', ph: 'e.g. Priya' },
   icp: { l: 'Ideal customer (plural)', t: 'text', ph: 'independent hardware stores', w: 1 },
   problem: { l: 'Their problem (starts with a verb)', t: 'text', ph: 'lose sales to stock-outs', w: 1 },
   alt: { l: 'What they use today', t: 'text', ph: 'spreadsheets', w: 1 },
@@ -266,7 +299,7 @@ export function fmtIn(v, t) { if (t === 'm' || t === 'n') return num(v).toLocale
 export function inputHTML(id, attr, f, v) {
   if (f.t === 'sel') return `<select class="in" id="${id}" ${attr}>${f.o.map(o => `<option${o === String(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   if (f.t === 'text') return `<input class="in" id="${id}" ${attr} value="${esc(v)}" placeholder="${esc(f.ph || '')}" autocomplete="off">`;
-  if (f.t === 'area') return `<textarea class="in" id="${id}" ${attr}>${esc(v)}</textarea>`;
+  if (f.t === 'area') return `<textarea class="in" id="${id}" ${attr} placeholder="${esc(f.ph || '')}">${esc(v)}</textarea>`;
   const pre = f.t === 'm' ? (SYM[store.P.cur] || '') : '', suf = f.u || '';
   const style = `style="${pre ? 'padding-left:28px;' : ''}${suf ? `padding-right:${16 + suf.length * 7.5}px` : ''}"`;
   return `<div class="ig">${pre ? `<i class="pre">${pre}</i>` : ''}<input class="in" id="${id}" ${attr} inputmode="decimal" autocomplete="off" ${style} value="${esc(fmtIn(v, f.t))}">${suf ? `<i>${esc(suf)}</i>` : ''}</div>`;
@@ -284,11 +317,12 @@ export function readField(el) {
 export function passData(p, o, S = store.S) {
   const st = S.passport || {}, on = k => (st[k] ?? 'Yes') === 'Yes';
   const d = { v: 1, n: p.name, o: p.oneLiner, s: p.stage, c: p.cur, t: ymd(today()) };
-  if (on('rev')) d.r = p.mrr;
-  if (on('gr')) d.g = p.growth;
-  if (on('cu')) d.u = p.customers;
-  if (on('rw')) d.w = isFinite(o.flat) ? +o.flat.toFixed(1) : -1;
-  if (on('al')) d.a = o.alive ? 1 : 0;
+  if (on('rev') && !o.empty) d.r = p.mrr;
+  if (on('gr') && !o.empty) d.g = p.growth;
+  if (on('cu') && p.customers > 0) d.u = p.customers; // an empty field is not a claim of zero customers
+  // With no money numbers yet there is nothing to claim: no runway, no verdict (not "Cash positive, default alive").
+  if (on('rw') && !o.empty) d.w = isFinite(o.flat) ? +o.flat.toFixed(1) : -1;
+  if (on('al') && !o.empty) d.a = o.alive ? 1 : 0;
   if (on('ra') && p.raise > 0) d.ra = p.raise;
   return d;
 }
@@ -312,7 +346,8 @@ export function passCells(d) {
   if (d.u != null) cells.push(['Paying customers', num(d.u).toLocaleString(LOC(c))]);
   if (d.w != null) cells.push(['Runway', num(d.w) < 0 ? 'Cash positive' : num(d.w).toFixed(1) + ' months']);
   if (d.ra != null) cells.push(['Raising', money(num(d.ra), true, c)]);
-  if (cells.length % 2) cells.push(['Stage', esc(d.s || '–')]);
+  if (!cells.length) cells.push(['Stage', esc(d.s || '–')], ['Runway', '–']);
+  else if (cells.length % 2) cells.push(['Stage', esc(d.s || '–')]);
   return cells;
 }
 export const MARK = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>`;

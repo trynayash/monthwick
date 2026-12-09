@@ -54,7 +54,7 @@ export function readUnsubToken(t) {
 
 export async function notifyOwner(subject, text) {
   if (!env.OWNER_EMAIL || !mailConfigured()) return false;
-  try { await tx().sendMail({ from: FROM, to: env.OWNER_EMAIL, subject: `[Monthwick] ${subject}`, text }); return true; }
+  try { await tx().sendMail({ from: FROM, to: env.OWNER_EMAIL, subject: `[Monthwick] ${String(subject).replace(/\s+/g, ' ').slice(0, 200)}`, text }); return true; }
   catch (e) { console.error('notifyOwner failed:', e.message); return false; }
 }
 

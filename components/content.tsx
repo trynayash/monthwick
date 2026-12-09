@@ -1,5 +1,6 @@
 // Server-rendered building blocks for the content pages (/tools, /methodology, /about, /compare/*).
-// No motion wrappers: every word is in the first paint, for readers and for crawlers.
+// No motion wrappers: every word is in the first paint, for readers and for crawlers. Movement is CSS only
+// (globals.css: .rise on load; data-rv="up" as each section scrolls in, via components/scroll-reveal.tsx).
 import type { ReactNode } from 'react';
 import { Footer } from './closing';
 import { Nav } from './nav';
@@ -32,7 +33,7 @@ export function Crumbs({ items }: { items: [string, string?][] }) {
 export function Hero({ crumbs, label, title, children }: { crumbs: [string, string?][]; label: string; title: ReactNode; children?: ReactNode }) {
   return (
     <section className="pb-14 pt-28 sm:pt-36">
-      <div className="wrap">
+      <div className="wrap rise">
         <Crumbs items={crumbs} />
         <p className="mt-8 flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.06em] text-mute"><span className="size-1.5 rounded-[1px] bg-accent" />{label}</p>
         <h1 className="mt-5 max-w-[22ch] text-[clamp(36px,5vw,64px)] font-medium leading-[1.02] tracking-[-0.04em] text-balance">{title}</h1>
@@ -45,7 +46,7 @@ export function Hero({ crumbs, label, title, children }: { crumbs: [string, stri
 export function Section({ id, title, children, intro }: { id?: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-14 sm:py-20">
-      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
+      <div data-rv="up" className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
         <div>
           <h2 className="text-[clamp(22px,2.2vw,28px)] font-medium leading-tight tracking-[-0.025em] text-balance">{title}</h2>
           {intro && <div className="mt-3 text-[15px] leading-relaxed text-mute">{intro}</div>}

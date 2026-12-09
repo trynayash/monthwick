@@ -39,6 +39,21 @@ app.use('*', secureHeaders({
 if (!env.VERCEL && !env.MW_EMBEDDED) app.use('*', compress()); // Vercel and Next.js compress responses themselves
 app.use('/api/*', bodyLimit({ maxSize: 64 * 1024, onError: c => c.json({ error: 'That request is too large.' }, 413) }));
 app.use('/admin/api/*', bodyLimit({ maxSize: 2 * 1024 * 1024, onError: c => c.json({ error: 'That file is too large (2 MB max).' }, 413) }));
+// Cross-site requests: browsers send Origin (and Sec-Fetch-Site) with every POST/PUT/PATCH/DELETE. A
+// request that a browser marks as coming from another site is refused, so a hostile page cannot make its
+// visitors submit our forms, spend our rate limits or call the admin API. Server-to-server callers send
+// no Origin and are still covered by the rate limits and the admin token.
+const BASE_HOST = (() => { try { return new URL(mail.BASE_URL).host; } catch { return ''; } })();
+const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+app.use('*', async (c, next) => {
+  if (WRITE.has(c.req.method) && (c.req.path.startsWith('/api/') || c.req.path.startsWith('/admin/api/'))) {
+    const origin = c.req.header('origin'), site = c.req.header('sec-fetch-site');
+    let ok = site !== 'cross-site';
+    if (ok && origin) { try { const h = new URL(origin).host; ok = h === (c.req.header('host') || new URL(c.req.url).host) || (!!BASE_HOST && h === BASE_HOST); } catch { ok = false; } }
+    if (!ok) return c.json({ error: 'Cross-site requests are not accepted.' }, 403);
+  }
+  await next();
+});
 app.onError((e, c) => {
   if (e instanceof Bad) return c.json({ error: e.message }, e.status);
   console.error(e);
@@ -67,9 +82,14 @@ app.use('/css/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({
 app.use('/js/*', cache(env.NODE_ENV === 'production' ? 3600 : 0), serveStatic({ root: './web' }));
 
 /* ---------- Pages ---------- */
-app.get('/', c => c.html(R.appPage({ path: '/' })));
-app.get('/app', c => c.html(R.workbenchPage()));
-app.get('/tools/:id', c => { const t = tool(c.req.param('id')); return t ? c.html(R.toolPage(t)) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
+// Pages and files that are the same for every visitor are cached on Vercel's CDN (s-maxage), so a traffic
+// spike is served from the edge instead of running this function on every request. A new deploy clears it.
+const EDGE = (browser = 0, cdn = 3600) => ({ 'Cache-Control': `public, max-age=${browser}, s-maxage=${cdn}, stale-while-revalidate=86400` });
+app.get('/', c => c.html(R.appPage({ path: '/' }), 200, EDGE()));
+app.get('/app', c => c.html(R.workbenchPage(), 200, EDGE()));
+// Spelled-out names people guess for tools whose id is short.
+const TOOL_ALIAS = { 'burn-multiple': 'burnmult', 'default-alive': 'alive' };
+app.get('/tools/:id', c => { const id = c.req.param('id'); if (TOOL_ALIAS[id]) return c.redirect('/tools/' + TOOL_ALIAS[id], 301); const t = tool(id); return t ? c.html(R.toolPage(t), 200, EDGE()) : c.html(R.noticePage('That tool does not exist', 'It may have been renamed. All 24 tools are in the workbench.', { status: 'err' }), 404); });
 app.get('/p/:slug', async c => {
   const p = await db.getPassport(c.req.param('slug'), true);
   if (!p) return c.html(R.noticePage('Passport not found', 'The link may be mistyped, or the founder took it down.', { status: 'err', cta: ['/tools/passport', 'Make your own passport'] }), 404);
@@ -86,16 +106,16 @@ app.get('/w/:code', async c => {
 });
 // Short, sayable addresses used in posts, emails and ads.
 // Short addresses are permanent, so search engines pass their links on to the real page.
-for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/stats', '/'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
 // These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
 for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
-app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }));
-app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
-app.get('/robots.txt', c => c.text(R.robots()));
+app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', ...EDGE(86400, 86400) }));
+app.get('/sitemap.xml', c => c.body(R.sitemap(), 200, { 'Content-Type': 'application/xml; charset=utf-8', ...EDGE(3600) }));
+app.get('/robots.txt', c => c.text(R.robots(), 200, EDGE(3600)));
 // IndexNow ownership file: /<INDEXNOW_KEY>.txt returns the key (scripts/indexnow.js pings engines after a deploy).
 const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/.test(env.INDEXNOW_KEY || '') ? env.INDEXNOW_KEY : '';
 if (INDEXNOW_KEY) app.get(`/${INDEXNOW_KEY}.txt`, c => c.text(INDEXNOW_KEY));
-const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+const txt = body => c => c.body(body(), 200, { 'Content-Type': 'text/plain; charset=utf-8', ...EDGE(3600) });
 app.get('/llms.txt', txt(R.llmsTxt));
 app.get('/llms-full.txt', txt(R.llmsFullTxt));
 
@@ -107,10 +127,11 @@ function cachedPng(key, make) {
   if (pngCache.size > 400) pngCache.delete(pngCache.keys().next().value);
   pngCache.set(key, png); return png;
 }
-const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${maxAge}` });
+const pngRes = (c, buf, maxAge = 86400) => c.body(buf, 200, { 'Content-Type': 'image/png', ...EDGE(maxAge, maxAge) });
 app.get('/og/default.png', c => pngRes(c, cachedPng('default', og.defaultPng)));
 app.get('/icon.png', c => pngRes(c, cachedPng('icon', () => og.iconPng(512)), 604800));
-app.get('/favicon.ico', c => c.redirect('/icon.png', 302));
+// Browsers and crawlers ask for these by fixed names; the one icon serves them all.
+for (const f of ['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png']) app.get(f, c => c.redirect('/icon.png', 301));
 app.get('/og/w/:file', c => { const w = R.parseWick(c.req.param('file').replace(/\.png$/, '')); if (!w) return c.notFound(); return pngRes(c, cachedPng('w:' + w.code, () => og.wickPng(w.months, w.state)), 604800); });
 app.get('/og/tool/:file', c => { const t = tool(c.req.param('file').replace(/\.png$/, '')); if (!t) return c.notFound(); return pngRes(c, cachedPng('tool:' + t.id, () => og.toolPng(t, CATS[t.cat]))); });
 app.get('/og/p/:file', async c => {
@@ -123,7 +144,13 @@ app.get('/og/p/:file', async c => {
 app.get('/api/health', c => c.json({ ok: true, storage: db.STORAGE }));
 // The Buy Me a Coffee page (or any https tip page). Hidden on the site until it is set.
 const COFFEE_URL = /^https:\/\/\S+$/i.test(env.COFFEE_URL || '') ? env.COFFEE_URL : null;
-app.get('/api/boot', async c => { const [sponsors, stats] = await Promise.all([db.activeSponsors(), db.publicStats()]); return c.json({ sponsors, stats, coffee: COFFEE_URL }); });
+// A booking page (cal.com or similar) for 15-minute reviews. The buttons stay hidden until it is set.
+const BOOKING_URL = /^https:\/\/\S+$/i.test(env.BOOKING_URL || '') ? env.BOOKING_URL : null;
+app.get('/api/boot', async c => {
+  const [sponsors, stats, foundingTaken] = await Promise.all([db.activeSponsors(), db.publicStats(), db.foundingTaken()]);
+  // The same for everyone: one database round per minute at most, not one per page view.
+  return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } }, 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300' });
+});
 
 // "You are the 1,284th visitor." A browser's first visit takes the next number and keeps it in its own
 // storage; later visits send it back. The server stores only the running total.
@@ -133,15 +160,22 @@ app.post('/api/visit', async c => {
   let b = {}; try { b = JSON.parse(await c.req.text()); } catch { /* an empty body is a first visit */ }
   const total = await db.visitorTotal();
   const n = Number(b?.n);
-  if (Number.isInteger(n) && n > 0 && n <= total) { await db.track('visit_return'); return c.json({ n, total, coffee: COFFEE_URL }); }
+  if (Number.isInteger(n) && n > 0 && n <= total) {
+    let counted = true; try { limit(c, 'visitr', 60, 3600_000); } catch { counted = false; } // repeats from one address are answered, not counted
+    if (counted) await db.track('visit_return');
+    return c.json({ n, total, coffee: COFFEE_URL });
+  }
   if (BOT_UA.test(c.req.header('user-agent') || '')) return c.json({ n: null, total, coffee: COFFEE_URL });
+  // Deployment previews and Vercel's own post-deploy checks load *.vercel.app URLs: only the real site counts.
+  const host = c.req.header('host') || (() => { try { return new URL(c.req.url).host; } catch { return ''; } })();
+  if (/\.vercel\.app$/i.test(host.split(':')[0])) return c.json({ n: null, total, coffee: COFFEE_URL });
   try { limit(c, 'visit', 20, 3600_000); } catch { return c.json({ n: null, total, coffee: COFFEE_URL }); } // stops one address inflating the count
   const next = await db.nextVisitor();
   await db.track('visitor_new');
   return c.json({ n: next, total: next, coffee: COFFEE_URL }, 201);
 });
 
-const EVENTS = new Set(['tool_open', 'tool_open_by', 'passport_publish', 'publish_by', 'arrival', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee']);
+const EVENTS = new Set(['tool_open', 'tool_open_by', 'passport_publish', 'publish_by', 'arrival', 'passport_copy', 'cta', 'palette', 'sample', 'share', 'lead', 'subscribe', 'sponsor_view', 'coffee', 'book']);
 const BY_SOURCE = new Set(['arrival', 'tool_open_by', 'publish_by']); // keys are traffic channels (web/js/source.js)
 app.post('/api/events', async c => {
   limit(c, 'ev', 240, 60_000);
@@ -252,9 +286,11 @@ A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail
 A.get('/leads', async c => c.json(await db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
 A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); await db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
 A.get('/passports', async c => c.json(await db.listPassports(100)));
+// Quote every cell, and defuse cells a spreadsheet would run as a formula (=, +, -, @, tab, CR).
+const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
 A.get('/subscribers.csv', async c => {
   const rows = await db.listSubscribers({ confirmedOnly: c.req.query('confirmed') === '1' });
-  const csv = 'email,source,confirmed,created_at\r\n' + rows.map(r => [r.email, r.source || '', r.confirmed, r.created_at].join(',')).join('\r\n') + '\r\n';
+  const csv = 'email,source,confirmed,created_at\r\n' + rows.map(r => [r.email, r.source || '', r.confirmed, r.created_at].map(csvCell).join(',')).join('\r\n') + '\r\n';
   return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="monthwick-subscribers.csv"' });
 });
 
@@ -315,14 +351,20 @@ function cleanSponsor(b, partial) {
   const s = {};
   for (const k of ['name', 'line', 'url', 'placement', 'starts_on', 'ends_on']) if (b[k] !== undefined) s[k] = str(b[k], k === 'line' ? 140 : 300);
   if (b.active !== undefined) s.active = !!b.active;
+  if (b.founding !== undefined) s.founding = !!b.founding;
   if (!partial && (!s.name || !s.line || !s.url || !s.placement)) throw new Bad('Name, line, link and placement are required.');
   if (s.url && !/^https:\/\//i.test(s.url)) throw new Bad('The link must start with https://');
   if (s.placement && !/^(headline|cat:(money|raise|grow|you)|tool:[a-z0-9]+)$/.test(s.placement)) throw new Bad('Placement must be headline, cat:<money|raise|grow|you> or tool:<tool id>.');
   if (s.placement?.startsWith('tool:') && !tool(s.placement.slice(5))) throw new Bad('Unknown tool in placement.');
+  if (s.founding && s.placement && !s.placement.startsWith('tool:')) throw new Bad('Founding sponsors take a single tool slot.');
   for (const k of ['starts_on', 'ends_on']) if (s[k] && !/^\d{4}-\d{2}-\d{2}$/.test(s[k])) throw new Bad('Dates must look like 2027-01-31.');
   return s;
 }
-A.post('/sponsors', async c => c.json({ ok: true, id: await db.addSponsor(cleanSponsor(await body(c))) }, 201));
+A.post('/sponsors', async c => {
+  const s = cleanSponsor(await body(c));
+  if (s.founding && await db.foundingTaken() >= db.FOUNDING_SLOTS) throw new Bad(`All ${db.FOUNDING_SLOTS} founding slots are taken. Add this one at the standard price.`);
+  return c.json({ ok: true, id: await db.addSponsor(s) }, 201);
+});
 A.patch('/sponsors/:id', async c => c.json({ ok: await db.updateSponsor(Number(c.req.param('id')), cleanSponsor(await body(c), true)) }));
 A.delete('/sponsors/:id', async c => c.json({ ok: await db.deleteSponsor(Number(c.req.param('id'))) }));
 

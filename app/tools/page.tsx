@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ContentPage, Cta, Hero, Section, link } from '@/components/content';
 import { ORG, SITE, ld, toolsWithGuides } from '@/lib/guides';
 import { CATEGORIES, type Category } from '@/lib/tools';
+import { Arrow, Item, Stagger } from '@/components/ui';
 
 const TITLE = 'Free Startup Tools: 24 Founder Calculators, No Sign-Up';
 const DESCRIPTION = '24 free founder tools on one set of numbers: runway calculator, default alive check, burn multiple, SAFE and dilution calculators and more. No sign-up.';
@@ -39,17 +40,18 @@ export default function Page() {
       </Hero>
       {(Object.keys(CATEGORIES) as Category[]).map(cat => (
         <Section key={cat} id={cat} title={`${CATEGORIES[cat]} tools`} intro={INTRO[cat]}>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <Stagger as="ul" className="grid gap-3 sm:grid-cols-2">
             {tools.filter(t => t.cat === cat).map(t => (
-              <li key={t.id}>
-                <a href={`/tools/${t.id}`} className="group block h-full rounded-[10px] border border-line bg-card p-5 transition-colors hover:border-ink">
+              <Item as="li" key={t.id}>
+                <a href={`/tools/${t.id}`} className="group relative block h-full rounded-[10px] border border-line bg-card p-5 transition-[border-color,box-shadow,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-ink/60 hover:shadow-[0_12px_30px_-18px_rgb(0_0_0/0.25)]">
+                  <Arrow className="absolute right-5 top-5 text-soft opacity-0 transition-[opacity,translate] group-hover:opacity-100" />
                   <span className="font-mono text-[11.5px] text-soft">{t.n}</span>
                   <h3 className="mt-1 text-[17px] font-medium tracking-[-0.015em] text-ink">{t.g.h1}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-mute">{t.desc}</p>
                 </a>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </Section>
       ))}
       <Section title="Why one set of numbers">

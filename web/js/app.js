@@ -95,7 +95,7 @@ function renderInstrument(withInputs) {
   const P = store.P, m = store.m, v = verdict(P, m);
   $$('[data-sym]').forEach(el => el.textContent = SYM[P.cur] || '$');
   if (withInputs) $$('#inst [data-p]').forEach(el => { if (el !== document.activeElement) el.value = fmtIn(P[el.dataset.p], F[el.dataset.p].t); });
-  $('#instWho').textContent = store.sample ? 'Sample: Counterly, pre-seed. Type your numbers.' : `${or(P.name, 'Your numbers')} · saved in this browser`;
+  $('#instWho').textContent = store.sample ? 'Sample: Counterly, a made-up startup. Type to start your own.' : `${or(P.name, 'Your numbers')} · saved in this browser`;
   const set = (id, b, s, cls) => { const el = $(id), bel = el.querySelector('b'); if (bel.innerHTML !== b) { bel.innerHTML = b; if (instReady) bump(bel); } el.querySelector('span').textContent = s; if (cls !== undefined) el.className = cls; };
   set('#oVerdict', esc(v.t), m.empty ? 'Add cash, spend and revenue' : `Health ${m.health}/100 · ${healthLabel(m.health)}`, 'verdict ' + v.c);
   set('#oRunway', m.net <= 0 ? 'Not burning' : moS(m.flat), m.net <= 0 ? `revenue covers spend` : `net burn ${money(m.net, true)}/mo`);
@@ -219,6 +219,8 @@ function renderIndex() {
 }
 function tilesHTML(P, m, n = 6) {
   const v = verdict(P, m);
+  if (m.empty) return [['runway', 'Runway'], ['alive', 'Verdict'], ['timeline', 'Start raising'], ['alive', 'Health'], ['burnmult', 'Burn multiple'], ['unit', 'LTV : CAC']].slice(0, n === 3 ? 3 : 6)
+    .map(([id, l]) => `<a href="${toolHref(id)}"><small>${l}</small><b>–</b><span>add your numbers</span></a>`).join('');
   const all = [
     ['runway', 'Runway', m.net <= 0 ? 'Cash +' : moS(m.flat), m.net <= 0 ? 'revenue covers spend' : 'at flat revenue', ''],
     ['alive', 'Verdict', v.short, m.s.profit ? `profit in ${fMon(calMon(m.s.profit))}` : (m.alive ? 'already profitable' : 'cash runs out first'), v.c],
@@ -248,9 +250,12 @@ function renderPassDemo() {
   $('#spDemoDate').textContent = fDate(store.m.zeroFlat);
 }
 const slugish = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+const foundingLeft = () => boot.founding ? Math.max(0, boot.founding.slots - boot.founding.taken) : 0;
+const FOUNDING_TIER = { id: 'founding', n: 'Founding sponsor', p: 79, per: 'first 5 tool slots only', items: ['A tool slot at $79 a month instead of $149', 'Locked in for as long as you stay', 'Gone once five are booked'] };
 function renderTiers() {
-  const taken = t => boot.sponsors.filter(s => t.id === 'tool' ? s.placement.startsWith('tool:') : t.id === 'cat' ? s.placement.startsWith('cat:') : s.placement === 'headline').length;
-  $('#tiers').innerHTML = CONFIG.tiers.map(t => {
+  const taken = t => t.id === 'founding' ? boot.founding.taken : boot.sponsors.filter(s => t.id === 'tool' ? s.placement.startsWith('tool:') : t.id === 'cat' ? s.placement.startsWith('cat:') : s.placement === 'headline').length;
+  const tiers = foundingLeft() ? [{ ...FOUNDING_TIER, slots: boot.founding.slots }, ...CONFIG.tiers] : CONFIG.tiers;
+  $('#tiers').innerHTML = tiers.map(t => {
     const left = Math.max(0, t.slots - taken(t));
     return `<tr><td><b>${t.n}</b><span>${t.slots} ${t.slots === 1 ? 'slot' : 'slots'}, ${t.per}</span></td><td><span class="price">$${t.p}<small>/mo</small></span></td><td><ul>${t.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></td><td><span class="avail">${left ? `${left} of ${t.slots} open` : 'Waitlist'}</span><br><button class="btn sm ghost" type="button" data-act="pick-tier" data-tier="${t.id}" style="margin-top:12px">Book <span class="ar">→</span></button></td></tr>`;
   }).join('');
@@ -273,7 +278,7 @@ const fld = (name, label, type = 'text', opts = {}) => {
   return `<label class="f${opts.w ? ' w' : ''}" for="${id}"><span>${label}${opts.req ? '' : ' <span class="g">(optional)</span>'}</span>${input}</label>`;
 };
 function renderForms() {
-  const slots = ['Tool slot: pick a tool', 'Category slot', 'Headline partner', 'Not sure yet'];
+  const slots = ['Tool slot: pick a tool', 'Category slot', 'Headline partner', 'Not sure yet', 'Founding sponsor: $79/mo tool slot'];
   $('#sponsorForm').innerHTML = `<form class="formcard" id="fSponsor" novalidate><h3>Book a slot</h3><p>Tell us who you want to reach. We reply within two working days with open slots and dates.</p><div class="fgrid">
     ${fld('name', 'Your name', 'text', { req: 1, form: 's', ac: 'name' })}${fld('company', 'Company', 'text', { req: 1, form: 's', ac: 'organization' })}
     ${fld('email', 'Work email', 'email', { req: 1, form: 's', ac: 'email', w: 1 })}${fld('website', 'Website', 'url', { form: 's', ph: 'https://', w: 1 })}
@@ -337,7 +342,7 @@ function shellHTML() {
 }
 function renderApp() {
   const app = $('#app');
-  if (!app.firstChild) app.innerHTML = shellHTML();
+  if (!app.querySelector('.shell:not(.boot)')) app.innerHTML = shellHTML(); // also replaces the server's skeleton
   const key = route.view === 'app' ? 'app' : 't-' + route.id;
   $$('.side nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   const hs = boot.sponsors.find(s => s.placement === 'headline');
@@ -377,7 +382,7 @@ function renderOverview() {
     <p class="say" id="ovSay"></p>
     <div class="tiles" id="ovTiles"></div>
     <div class="grid2">
-      <section class="card"><div class="ch"><h2>Cash, next 24 months</h2><div class="end"><div class="seg" role="tablist"><button type="button" data-act="chart" data-mode="g" class="${chartMode === 'g' ? 'on' : ''}">At your growth</button><button type="button" data-act="chart" data-mode="f" class="${chartMode === 'f' ? 'on' : ''}">Flat revenue</button></div></div></div><div class="cb"><div id="chart" class="chart"></div><div class="legend"><span><i></i>Cash at the start of each month</span><span><i class="d"></i>Zero</span></div></div></section>
+      <section class="card"><div class="ch"><h2>Cash, next 24 months</h2><div class="end"><div class="seg" role="group" aria-label="Chart view"><button type="button" data-act="chart" data-mode="g" aria-pressed="${chartMode === 'g'}" class="${chartMode === 'g' ? 'on' : ''}">At your growth</button><button type="button" data-act="chart" data-mode="f" aria-pressed="${chartMode === 'f'}" class="${chartMode === 'f' ? 'on' : ''}">Flat revenue</button></div></div></div><div class="cb"><div id="chart" class="chart"></div><div class="legend"><span><i></i>Cash at the start of each month</span><span><i class="d"></i>Zero</span></div></div></section>
       <section class="card"><div class="ch"><h2>Next moves</h2><div class="end"><span class="mono small mut">Ranked from your numbers</span></div></div><div class="cb" id="ovMoves" style="padding-top:6px;padding-bottom:6px"></div><div id="ovSpons"></div></section>
     </div>
     <section class="card" style="margin-bottom:16px"><div class="ch"><h2>Your numbers</h2><div class="end"><span class="mono small mut">Shared by all 24 tools · saved in this browser</span></div></div><div class="cb"><div class="fgrid four">${CORE.map(k => pField(k, 'ov')).join('')}</div><details class="more"><summary>More: round, team and positioning</summary><div class="fgrid four">${MORE.map(k => pField(k, 'ov')).join('')}</div></details>${keepHTML()}</div></section>
@@ -401,10 +406,12 @@ function refreshOverview() {
 function drawChart() {
   const el = $('#chart'); if (!el) return;
   const P = store.P, m = store.m, W = el.clientWidth || 600, H = 300, N = 24;
+  // No numbers yet: an empty frame with a way in, not a $0-to-$1 axis.
+  if (m.empty) { el.innerHTML = `<div class="chart-empty"><svg viewBox="0 0 240 60" aria-hidden="true"><path d="M2 12C60 14 110 30 150 44s70 14 86 14" /></svg><p>Your cash, month by month, draws here once you add cash, spend and revenue.</p><button class="btn sm ghost" type="button" data-act="edit">Add my numbers</button></div>`; return; }
   const s = chartMode === 'g' ? m.s : sim(P, 0);
   const pts = s.pts.slice(0, N + 1).map(p => p.c);
   let lo = Math.min(0, ...pts), hi = Math.max(...pts, 1);
-  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw || 1)), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(v => v >= raw) || raw;
+  const raw = (hi - lo) / 4, mag = 10 ** Math.max(0, Math.floor(Math.log10(raw || 1))), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(v => v >= raw) || raw;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const ticksN = Math.round((hi - lo) / step);
   const L = 58, R = 12, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
@@ -424,15 +431,20 @@ function drawChart() {
 /* Tool page */
 function sField(t, l) {
   const kind = l.t === 'text' || l.t === 'area' || l.t === 'sel' ? 'text' : 'num';
-  return `<label class="f${l.w ? ' w' : ''}" for="s-${t.id}-${l.k}"><span>${l.l}</span>${inputHTML('s-' + t.id + '-' + l.k, `data-s="${l.k}" data-t="${t.id}" data-kind="${kind}"`, l, sVal(t, l))}</label>`;
+  const f = l.ex ? { ...l, ph: 'e.g. ' + l.ex } : l;
+  return `<label class="f${l.w ? ' w' : ''}" for="s-${t.id}-${l.k}"><span>${l.l}</span>${inputHTML('s-' + t.id + '-' + l.k, `data-s="${l.k}" data-t="${t.id}" data-kind="${kind}"`, f, sVal(t, l))}</label>`;
 }
 const seenSponsors = new Set();
 function sponsorLine(s) { if (!seenSponsors.has(s.id)) { seenSponsors.add(s.id); track('sponsor_view', String(s.id)); } return `<div class="sponsorline"><span class="tag acc">Sponsor</span><span><a class="s" href="${sponsorHref(s)}" target="_blank" rel="sponsored noopener">${esc(s.name)}</a> · ${esc(s.line)}</span></div>`; }
 function toolSponsor(t) {
   const s = boot.sponsors.find(x => x.placement === 'tool:' + t.id) || boot.sponsors.find(x => x.placement === 'cat:' + t.cat);
   if (s) return sponsorLine(s);
-  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, from $${CONFIG.tiers[0].p} a month.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool →</a></div>`;
+  const left = foundingLeft();
+  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, ${left ? `$${FOUNDING_TIER.p} a month for founding sponsors (${left} of ${boot.founding.slots} left)` : `from $${CONFIG.tiers[0].p} a month`}.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool <span class="ar">→</span></a></div>`;
 }
+// A short paid review, offered only where a founder is looking at the numbers that worry them most.
+const BOOK_TOOLS = new Set(['runway', 'alive', 'deck']);
+const bookLine = place => boot.booking ? `<div class="bookline"><span>Need eyes on your numbers?</span><a href="${esc(boot.booking)}" target="_blank" rel="noopener" data-track="book" data-key="${esc(place)}">Book a 15-min review <span class="ar">→</span></a></div>` : '';
 function renderTool(id) {
   const t = tool(id), i = TOOLS.indexOf(t), prev = TOOLS[(i - 1 + TOOLS.length) % TOOLS.length], next = TOOLS[(i + 1) % TOOLS.length];
   // Keep the server's search title for the tool this page was loaded for; other tools get a short one.
@@ -447,7 +459,7 @@ function renderTool(id) {
         ${t.f.length ? `<h3>Your numbers</h3><div class="fgrid">${t.f.map(k => pField(k, 'tp')).join('')}</div><p class="shared"><i></i>Shared with every tool</p>` : ''}
         ${t.l && t.l.length ? `<h3>${t.f.length ? 'This tool' : 'Settings'}</h3><div class="fgrid">${t.l.map(l => sField(t, l)).join('')}</div>` : ''}
       </div></section>` : ''}
-      <section class="card out"><div id="toolOut"></div>${toolSponsor(t)}</section>
+      <section class="card out"><div id="toolOut"></div>${BOOK_TOOLS.has(t.id) ? bookLine('tool-' + t.id) : ''}${toolSponsor(t)}</section>
     </div>
     <div class="related">${TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<a href="${toolHref(x.id)}">${esc(x.short)}<span>${esc((() => { try { return x.mini(store.P, store.m)[0]; } catch (e) { return ''; } })())}</span></a>`).join('')}</div>`;
   $('#mbar').innerHTML = `<a class="mb-nav" href="${toolHref(prev.id)}" aria-label="Previous tool: ${esc(prev.name)}">←</a><button class="mb-res" type="button" data-act="mb-result" aria-label="Jump to the result"><small>${esc(t.short)}</small><b id="mbV"></b><span id="mbS"></span></button><button class="mb-nav" type="button" data-act="palette" aria-label="Search tools">${ICON.search}</button><a class="mb-nav" href="${toolHref(next.id)}" aria-label="Next tool: ${esc(next.name)}">→</a>`;
@@ -487,24 +499,43 @@ function refresh(full) {
 let saveT;
 function changed(full) { clearTimeout(saveT); saveT = setTimeout(() => store.save(), 250); refresh(full); }
 
+// First edit while the sample is showing: drop the sample text from the field
+// and keep only what the person typed, so no sample content becomes their data.
+function dropSample(e) {
+  const el = e.target;
+  if (!store.sample || el.tagName === 'SELECT' || el.type === 'range' || el.type === 'checkbox') return;
+  const typed = String(e.inputType || '').startsWith('insert') ? (e.data ?? e.dataTransfer?.getData('text') ?? '') : '';
+  el.value = typed;
+}
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.dataset.p || el.dataset.s) dropSample(e);
   if (el.dataset.p) {
-    const k = el.dataset.p; store.P[k] = readField(el);
-    if (store.sample) { store.sample = false; }
-    changed(k === 'cur');
+    const k = el.dataset.p, v = readField(el), fresh = store.own();
+    store.P[k] = v;
+    if (fresh) { toast('Sample cleared. These are your own numbers now.'); keepFocus(el, () => changed(true)); if (route.view === 'landing') renderInstrument(true); }
+    else changed(k === 'cur');
     if (k === 'cur' && $('#sheet')) openSheet();
     if (k === 'cur') renderInstrument(true);
   } else if (el.dataset.s) {
     const id = el.dataset.t || route.id; if (!id) return;
+    const fresh = store.own();
     const st = store.S[id] = store.S[id] || {};
     st[el.dataset.s] = el.type === 'range' ? num(el.value) : readField(el);
     if (el.type === 'range') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = el.value; }
-    changed(false);
+    if (fresh) { toast('Sample cleared. These are your own numbers now.'); keepFocus(el, () => changed(true)); }
+    else changed(false);
   }
 });
 document.addEventListener('change', e => { if (e.target.dataset.p && F[e.target.dataset.p].t !== 'sel') syncInputsSoon(); });
 document.addEventListener('focusout', e => { if (e.target.dataset?.p) setTimeout(syncInputs, 0); });
+/** Re-render, then put the caret back in the field the person was typing in (same id after the re-render). */
+function keepFocus(el, fn) {
+  const id = el.id, pos = el.selectionStart;
+  fn();
+  const n = id && document.getElementById(id);
+  if (n && n !== el) { n.focus({ preventScroll: true }); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) { /* number and range inputs have no caret */ } }
+}
 function syncInputsSoon() { setTimeout(syncInputs, 0); }
 
 /* ---------- Clicks ---------- */
@@ -532,16 +563,16 @@ async function onAct(act, el, e) {
     case 'inst-clear': store.clear(); renderInstrument(true); refresh(); $('#inst [data-p="cash"]').focus(); break;
     case 'copy': copyText($('#' + el.dataset.id).textContent); break;
     case 'copytext': copyText(el.dataset.text); if (route.id === 'passport' || el.closest('.shortlink')) track('passport_copy'); break;
-    case 'tick': { const t = el.dataset.t, st = store.S[t] = store.S[t] || {}; st.done = st.done || {}; st.done[el.dataset.k] = el.checked; changed(false); break; }
+    case 'tick': { store.own(); const t = el.dataset.t, st = store.S[t] = store.S[t] || {}; st.done = st.done || {}; st.done[el.dataset.k] = el.checked; changed(false); break; }
     case 'crm-add': {
       const n = $('#crmN').value.trim(); if (!n) { $('#crmN').focus(); return; }
-      store.S.crm = store.S.crm || { deals: [] }; store.S.crm.deals = store.S.crm.deals || [];
+      store.own(); store.S.crm = store.S.crm || { deals: [] }; store.S.crm.deals = store.S.crm.deals || [];
       store.S.crm.deals.push({ n, v: num($('#crmV').value), st: 0, x: $('#crmX').value.trim() }); changed(false); toast('Deal added'); break;
     }
     case 'crm-mv': { const d = store.S.crm.deals[+el.dataset.i]; d.st = clamp(d.st + +el.dataset.d, 0, 4); changed(false); break; }
     case 'crm-del': store.S.crm.deals.splice(+el.dataset.i, 1); changed(false); break;
-    case 'use-one': P.oneLiner = el.dataset.text; store.sample = false; changed(false); toast('One-liner saved to your profile'); break;
-    case 'pulse-save': { const q = store.S.pulse = store.S.pulse || {}; q.hist = q.hist || []; const { pulseScore } = await import('./core.js'); const d = new Date().toISOString().slice(0, 10); q.hist = q.hist.filter(x => x.d !== d); q.hist.push({ d, v: pulseScore(q) }); changed(false); toast('Check-in saved'); break; }
+    case 'use-one': { const t = el.dataset.text; store.own(); store.P.oneLiner = t; changed(true); } toast('One-liner saved to your profile'); break;
+    case 'pulse-save': { store.own(); const q = store.S.pulse = store.S.pulse || {}; q.hist = q.hist || []; const { pulseScore } = await import('./core.js'); const d = new Date().toISOString().slice(0, 10); q.hist = q.hist.filter(x => x.d !== d); q.hist.push({ d, v: pulseScore(q) }); changed(false); toast('Check-in saved'); break; }
     case 'preview': showPassportView(null, passData(P, m)); break;
     case 'card': { const url = await drawCard(passData(P, m)); const pub = LS.get('pass', null); $('#cardOut').innerHTML = `<img src="${url}" alt="Passport card image" style="width:100%;border:1px solid var(--line);border-radius:8px"><p class="mut small" style="margin-top:8px">${SERVER ? `<a class="link" href="${url}" download="${esc(slugish(P.name) || 'passport')}-passport.png">Download PNG</a> · ` : ''}Right-click or long-press the image to save it.${pub?.slug ? ' Your published link already shows this card when shared.' : ''}</p>`; break; }
     case 'publish': await publishPassport(el); break;
@@ -555,8 +586,8 @@ async function onAct(act, el, e) {
     case 'restore': pickBackup(); break;
     case 'device-link': copyText(deviceLink(SERVER ? location.origin + '/app' : location.href.split('#')[0])); toast('Link copied. Open it on your other device.'); break;
     case 'side-open': document.body.classList.add('side-open'); break;
-    case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => b.classList.toggle('on', b === el)); drawChart(); break;
-    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
+    case 'chart': chartMode = el.dataset.mode; $$('[data-act="chart"]').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', String(b === el)); }); drawChart(); break;
+    case 'pick-tier': { const f = $('#fSponsor'); if (!f) return; const map = { tool: 0, cat: 1, headline: 2, founding: 4 }; f.topic.selectedIndex = map[el.dataset.tier] ?? 3; scrollToEl(f); setTimeout(() => f.name.focus({ preventScroll: true }), 400); break; }
     case 'pview-close': closePview(); break;
   }
 }
@@ -732,6 +763,7 @@ function init() {
   loadBoot().then(() => {
     footMail();
     if (route.view === 'landing' || route.view === 'pass') { renderTiers(); renderStats(); } else renderApp();
+    const svc = $('#work .svc'); if (svc && boot.booking && !$('#work .bookline')) svc.insertAdjacentHTML('afterend', bookLine('work'));
   });
   footMail();
 }

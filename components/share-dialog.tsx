@@ -29,8 +29,10 @@ export function ShareDialog() {
     open = () => {
       const next = wickCode(metrics(profile, side));
       if (sample || !next) {
-        toast('Type your own numbers first, then share');
-        document.getElementById('instrument')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast(sample ? 'These are sample numbers. Type your own, then share.' : 'Add your cash, spend and revenue first, then share.');
+        const box = document.getElementById('instrument');
+        box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => box?.querySelector<HTMLInputElement>('input[inputmode]')?.focus({ preventScroll: true }), 450);
         return;
       }
       setCode(next);

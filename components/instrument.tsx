@@ -1,6 +1,5 @@
 'use client';
-import { AnimatePresence, motion } from 'motion/react';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import {
@@ -9,7 +8,7 @@ import {
 } from '@/lib/model';
 import { loadSample, setCurrency, setNumber, startBlank, useWorkbench, type NumberField } from '@/lib/store';
 import { openShare } from './share-dialog';
-import { Arrow, Button, EASE, Live, Ticker } from './ui';
+import { Arrow, Button, Live, Ticker } from './ui';
 
 const FIELDS: { key: NumberField; label: string; hint: string; max: number; step: number; unit: 'money' | 'pct' }[] = [
   { key: 'cash', label: 'Cash in bank', hint: 'In the account today', max: 1_000_000, step: 5_000, unit: 'money' },
@@ -43,7 +42,7 @@ function Field({ field, profile }: { field: (typeof FIELDS)[number]; profile: Pr
           value={draft ?? grouped(value, profile.cur)}
           placeholder="0"
           suppressHydrationWarning
-          onFocus={e => { setDraft(value ? String(value) : ''); requestAnimationFrame(() => e.target.select()); }}
+          onFocus={e => { const start = value ? String(value) : ''; setDraft(start); const el = e.target; requestAnimationFrame(() => { if (el.value === start) el.select(); }); }}
           onChange={e => { setDraft(e.target.value); setNumber(field.key, num(e.target.value)); }}
           onBlur={() => setDraft(null)}
         />
@@ -56,6 +55,53 @@ function Field({ field, profile }: { field: (typeof FIELDS)[number]; profile: Pr
         suppressHydrationWarning
         onChange={e => setNumber(field.key, Number(e.target.value))}
       />
+    </div>
+  );
+}
+
+/** One compact number box for the phone hero. Same formatting and store as the instrument's fields. */
+function QuickField({ field, profile }: { field: (typeof FIELDS)[number]; profile: Profile }) {
+  const id = useId();
+  const value = profile[field.key];
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label htmlFor={id} className="flex min-w-0 flex-col gap-1 bg-card px-3 py-2.5 focus-within:shadow-[inset_0_-2px_0_var(--color-ink)]">
+      <span className="truncate text-[11.5px] text-soft">{field.label}</span>
+      <span className="flex items-baseline gap-0.5 font-mono">
+        {field.unit === 'money' && <Live className="text-[15px] text-soft">{SYMBOL[profile.cur]}</Live>}
+        <input
+          id={id} inputMode="decimal" autoComplete="off" enterKeyHint="next" placeholder="0" suppressHydrationWarning
+          className="tnum w-full min-w-0 bg-transparent text-[19px] font-medium tracking-tight text-ink outline-none placeholder:text-soft"
+          value={draft ?? grouped(value, profile.cur)}
+          onFocus={e => { const start = value ? String(value) : ''; setDraft(start); const el = e.target; requestAnimationFrame(() => { if (el.value === start) el.select(); }); }}
+          onChange={e => { setDraft(e.target.value); setNumber(field.key, num(e.target.value)); }}
+          onBlur={() => setDraft(null)}
+        />
+        {field.unit === 'pct' && <span className="shrink-0 text-[11px] text-soft">%/mo</span>}
+      </span>
+    </label>
+  );
+}
+
+/** The four numbers, compact, for phones: typing redraws the candle right below them. */
+export function QuickNumbers({ className }: { className?: string }) {
+  const { profile, ready } = useWorkbench();
+  return (
+    <div className={cn('overflow-hidden rounded-xl border border-rule bg-rule', className)}>
+      <div className="flex items-center justify-between gap-3 bg-card px-3 py-1.5">
+        <span className="text-[12px] text-mute">Your four numbers</span>
+        <div className="flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
+          {CURRENCIES.map(code => (
+            <button key={code} type="button" aria-pressed={ready && profile.cur === code} onClick={() => setCurrency(code)} suppressHydrationWarning
+              className={cn('grid h-8 min-w-9 place-items-center rounded px-2 font-mono text-[12px] transition-colors', profile.cur === code ? 'bg-card text-ink shadow-sm' : 'text-soft')}>
+              {SYMBOL[code]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-px grid grid-cols-2 gap-px">
+        {FIELDS.map(f => <QuickField key={f.key} field={f} profile={profile} />)}
+      </div>
     </div>
   );
 }
@@ -84,28 +130,38 @@ function CashChart({ profile, m }: { profile: Profile; m: Metrics }) {
     };
   }, [m, profile.cash, profile.cur]);
   const color = m.empty ? '#8f8c85' : m.alive ? '#0b7a4b' : '#c8301e';
-  const right = mark ? mark.x > W * 0.6 : false;
+  // Anchor the label so it stays inside the chart: it is set larger on phones, where the chart is narrow.
+  const anchor = !mark ? 'start' : mark.x < W * 0.35 ? 'start' : mark.x > W * 0.65 ? 'end' : 'middle';
+  const dx = anchor === 'start' ? 12 : anchor === 'end' ? -12 : 0;
+  // The first time the chart scrolls into view the line wipes in left to right, then the mark lands
+  // (globals.css .wipe, .wipe-mark). When the numbers change, the line and the mark glide to their new place.
+  const clip = `cash-clip-${useId().replace(/:/g, '')}`;
   return (
-    <figure className="relative">
+    <figure data-rv="wipe" className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" role="img" aria-label="Projected cash in the bank over the coming months">
         <defs>
           <linearGradient id="cash-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={color} stopOpacity="0.1" />
             <stop offset="1" stopColor={color} stopOpacity="0" />
           </linearGradient>
+          <clipPath id={clip}>
+            <rect className="wipe" x="0" y="-20" width={W} height={H + 40} />
+          </clipPath>
         </defs>
         {[0.25, 0.5, 0.75].map(f => <line key={f} x1={PAD.l} x2={W - PAD.r} y1={PAD.t + f * (H - PAD.t - PAD.b)} y2={PAD.t + f * (H - PAD.t - PAD.b)} stroke="#e4e0d8" strokeDasharray="2 5" />)}
         <line x1={PAD.l} x2={W - PAD.r} y1={zeroY} y2={zeroY} stroke="#121212" strokeOpacity="0.3" />
-        <motion.path initial={false} animate={{ d: area }} transition={{ duration: 0.6, ease: EASE }} fill="url(#cash-fill)" />
-        <motion.path initial={false} animate={{ d, stroke: color }} transition={{ duration: 0.6, ease: EASE }} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        <g clipPath={`url(#${clip})`}>
+        <path className="glide" d={area} style={{ d: `path("${area}")` }} fill="url(#cash-fill)" />
+        <path className="glide" d={d} style={{ d: `path("${d}")`, stroke: color }} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
         {mark && (
-          <motion.g initial={false} animate={{ x: mark.x, y: mark.y }} transition={{ duration: 0.6, ease: EASE }}>
-                        <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
-            <text x={right ? -12 : 12} y="-14" textAnchor={right ? 'end' : 'start'} className="fill-ink font-mono text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
-          </motion.g>
+          <g className="wipe-mark" style={{ transform: `translate(${mark.x}px, ${mark.y}px)` }}>
+            <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
+            <text x={dx} y="-14" textAnchor={anchor} className="fill-ink font-mono text-[20px] sm:text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
+          </g>
         )}
-        <text x={PAD.l} y={H - 6} className="fill-soft font-mono text-[10.5px]">Today</text>
-        <text x={W - PAD.r} y={H - 6} textAnchor="end" className="fill-soft font-mono text-[10.5px]" suppressHydrationWarning>{monthYear(calendarMonth(horizon), profile.cur)}</text>
+        <text x={PAD.l} y={H - 4} className="fill-soft font-mono text-[18px] sm:text-[10.5px]">Today</text>
+        <text x={W - PAD.r} y={H - 4} textAnchor="end" className="fill-soft font-mono text-[18px] sm:text-[10.5px]" suppressHydrationWarning>{monthYear(calendarMonth(horizon), profile.cur)}</text>
       </svg>
       <figcaption className="sr-only">Cash balance projected {horizon} months ahead, holding spend flat and growing revenue at the monthly rate entered.</figcaption>
     </figure>
@@ -127,24 +183,25 @@ export function Instrument() {
   const m = useMemo(() => metrics(profile, side), [profile, side]);
   const v = verdict(m), say = summary(profile, m), c = profile.cur;
   const tone = v.tone === 'alive' ? 'text-alive' : v.tone === 'dead' ? 'text-dead' : 'text-soft';
+  const firstTitle = useRef(v.title);
 
   return (
     <div id="instrument" className="relative overflow-hidden rounded-xl border border-rule bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_30px_60px_-40px_rgb(0_0_0/0.22)]">
       {/* Title bar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3 sm:px-6">
         <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /><i className="size-2.5 rounded-full border border-rule" /></span>
-        <Live className="text-[13px] text-mute">{sample ? 'Sample: Counterly, pre-seed' : profile.name && profile.name !== SAMPLE.name ? `${profile.name}, ${profile.stage.toLowerCase()}` : 'Your numbers'}</Live>
+        <Live className="text-[13px] text-mute">{sample ? 'Sample: Counterly, a made-up startup' : profile.name && profile.name !== SAMPLE.name ? `${profile.name}, ${profile.stage.toLowerCase()}` : 'Your numbers'}</Live>
         <div className="ml-auto flex items-center gap-1">
           <div className="mr-1 flex rounded-md bg-mist p-0.5" role="group" aria-label="Currency">
             {CURRENCIES.map(code => (
               <button key={code} type="button" aria-pressed={ready && c === code} onClick={() => setCurrency(code)}
-                className={cn('min-h-8 min-w-8 rounded px-2 py-1 font-mono text-[12px] transition-colors sm:min-h-7 sm:min-w-7', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
+                className={cn('grid h-9 min-w-9 place-items-center rounded px-2 font-mono text-[12px] transition-colors sm:h-7 sm:min-w-7 sm:text-[11px]', c === code ? 'bg-card text-ink shadow-sm' : 'text-soft hover:text-ink')} suppressHydrationWarning>
                 {SYMBOL[code]}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="min-h-9 rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink sm:min-h-7">Sample</button>
-          <button type="button" onClick={startBlank} className="min-h-9 rounded-md px-2.5 py-1 text-xs text-mute hover:bg-mist hover:text-ink sm:min-h-7">Start blank</button>
+          <button type="button" onClick={() => { loadSample(); track('sample'); }} className="h-9 rounded-md px-2.5 text-xs text-mute hover:bg-mist hover:text-ink sm:h-auto sm:py-1">Sample</button>
+          <button type="button" onClick={startBlank} className="h-9 rounded-md px-2.5 text-xs text-mute hover:bg-mist hover:text-ink sm:h-auto sm:py-1">Start blank</button>
         </div>
       </div>
 
@@ -159,16 +216,10 @@ export function Instrument() {
           <div className="flex items-center gap-5 px-5 pb-2 pt-6 sm:px-6">
             <div className="min-w-0">
               <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-soft">Verdict</div>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div
-                  key={v.title}
-                  initial={{ opacity: 0, y: 14, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -14, filter: 'blur(8px)' }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className={cn('text-[clamp(30px,4.4vw,44px)] font-medium leading-none tracking-[-0.035em]', tone)}
-                >
-                  <Live>{v.title}</Live>
-                </motion.div>
-              </AnimatePresence>
+              {/* A new verdict rises into place (globals.css .enter); the first one is simply there. */}
+              <div key={v.title} className={cn('text-[clamp(30px,4.4vw,44px)] font-medium leading-none tracking-[-0.035em]', v.title !== firstTitle.current && 'enter', tone)}>
+                <Live>{v.title}</Live>
+              </div>
             </div>
           </div>
 
