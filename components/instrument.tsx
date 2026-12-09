@@ -131,7 +131,9 @@ function CashChart({ profile, m }: { profile: Profile; m: Metrics }) {
     };
   }, [m, profile.cash, profile.cur]);
   const color = m.empty ? '#8f8c85' : m.alive ? '#0b7a4b' : '#c8301e';
-  const right = mark ? mark.x > W * 0.6 : false;
+  // Anchor the label so it stays inside the chart: it is set larger on phones, where the chart is narrow.
+  const anchor = !mark ? 'start' : mark.x < W * 0.35 ? 'start' : mark.x > W * 0.65 ? 'end' : 'middle';
+  const dx = anchor === 'start' ? 12 : anchor === 'end' ? -12 : 0;
   return (
     <figure className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" role="img" aria-label="Projected cash in the bank over the coming months">
@@ -148,11 +150,11 @@ function CashChart({ profile, m }: { profile: Profile; m: Metrics }) {
         {mark && (
           <motion.g initial={false} animate={{ x: mark.x, y: mark.y }} transition={{ duration: 0.6, ease: EASE }}>
                         <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
-            <text x={right ? -12 : 12} y="-14" textAnchor={right ? 'end' : 'start'} className="fill-ink font-mono text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
+            <text x={dx} y="-14" textAnchor={anchor} className="fill-ink font-mono text-[20px] sm:text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
           </motion.g>
         )}
-        <text x={PAD.l} y={H - 6} className="fill-soft font-mono text-[10.5px]">Today</text>
-        <text x={W - PAD.r} y={H - 6} textAnchor="end" className="fill-soft font-mono text-[10.5px]" suppressHydrationWarning>{monthYear(calendarMonth(horizon), profile.cur)}</text>
+        <text x={PAD.l} y={H - 4} className="fill-soft font-mono text-[18px] sm:text-[10.5px]">Today</text>
+        <text x={W - PAD.r} y={H - 4} textAnchor="end" className="fill-soft font-mono text-[18px] sm:text-[10.5px]" suppressHydrationWarning>{monthYear(calendarMonth(horizon), profile.cur)}</text>
       </svg>
       <figcaption className="sr-only">Cash balance projected {horizon} months ahead, holding spend flat and growing revenue at the monthly rate entered.</figcaption>
     </figure>

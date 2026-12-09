@@ -33,13 +33,13 @@ export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}
       <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent')}>
         {banner && <LaunchBanner {...banner} />}
         <div className="wrap flex h-16 items-center justify-between gap-4">
-          <a href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
+          <a href="/" className="flex shrink-0 items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
             {LINKS.map(l => <a key={l.href} href={l.href} className="text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>
-          <div className="flex items-center gap-1.5">
-            <Button href="/app" size="sm" onClick={() => track('cta', 'nav')}>Open workbench <Arrow /></Button>
-            <button type="button" className="grid size-9 place-items-center rounded-lg hover:bg-mist md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button href="/app" size="sm" onClick={() => track('cta', 'nav')}><span className="sm:hidden">Workbench</span><span className="hidden sm:inline">Open workbench</span> <Arrow className="max-[359px]:hidden" /></Button>
+            <button type="button" className="-mr-2 grid size-10 place-items-center rounded-lg hover:bg-mist md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d={open ? 'M3 3l10 10M13 3 3 13' : 'M2 5h12M2 11h12'} strokeLinecap="round" />
               </svg>

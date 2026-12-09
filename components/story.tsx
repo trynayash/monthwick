@@ -117,7 +117,7 @@ export function Story() {
               </motion.g>
               {/* Start-raising mark */}
               <path d={`M${X0 - 34} ${raiseY}H${X1 + 10}`} stroke="#ff4f00" strokeWidth="1.25" strokeDasharray="4 3" />
-              <text x={X1 + 16} y={raiseY + 4} className={cn('font-mono text-[11px] transition-colors', stage >= 2 ? 'fill-accent' : 'fill-soft')}>start raising</text>
+              <text x={X1 + 16} y={raiseY + 4} className={cn('font-mono text-[30px] transition-colors sm:text-[11px]', stage >= 2 ? 'fill-accent' : 'fill-soft')}>start raising</text>
               {/* Month scale */}
               {Array.from({ length: Math.floor(total) + 1 }, (_, i) => {
                 const yy = BASE - (1 - i / total) * H;
