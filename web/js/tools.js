@@ -169,7 +169,7 @@ T({ id: 'dilution', cat: 'raise', name: 'Round planner', short: 'Round planner',
   calc(p) { const inv = p.pre + p.raise > 0 ? p.raise / (p.pre + p.raise) : 0, tgt = num(S().dilution?.pool ?? 10) / 100, e = p.esop / 100, own = p.own / 100; let T0 = (tgt - e * (1 - inv)) / (1 - e || 1); T0 = Math.max(0, T0); const X = 1 - inv - T0; return { inv, T: T0, post: p.pre + p.raise, f: own * X, pool: e * X + T0, oth: Math.max(0, 1 - own - e) * X }; },
   mini(p) { const x = this.calc(p); return [pct(x.f * 100), 'founders own after']; },
   out(p) {
-    const x = this.calc(p), seg = (a, l, c) => a > 0.001 ? `<div style="width:${a * 100}%;background:${c}" title="${l} ${pct(a * 100, 1)}">${a >= 0.14 ? l + ' ' : ''}${a >= 0.05 ? pct(a * 100, 0) : ''}</div>` : '';
+    const x = this.calc(p), seg = (a, l, c) => a > 0.001 ? `<div style="width:${a * 100}%;background:${c}" title="${l} ${pct(a * 100, 1)}">${a >= 0.4 ? l + ' ' : ''}${a >= 0.05 ? pct(a * 100, 0) : ''}</div>` : '';
     const legend = a => `<div class="mut small" style="display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 0 14px">${a.filter(s => s[0] > 0.001).map(s => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s[2]};margin-right:6px"></i>${s[1]} ${pct(s[0] * 100, 1)}</span>`).join('')}</div>`;
     const before = [[p.own / 100, 'Founders', '#0a0a0b'], [p.esop / 100, 'Pool', '#66686f'], [Math.max(0, 1 - p.own / 100 - p.esop / 100), 'Others', '#9a9ca3']];
     const after = [[x.f, 'Founders', '#0a0a0b'], [x.pool, 'Pool', '#66686f'], [x.oth, 'Others', '#9a9ca3'], [x.inv, 'New investors', '#ff4f00']];
