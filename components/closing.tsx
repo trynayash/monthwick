@@ -138,8 +138,8 @@ export function Footer() {
           {COLUMNS.map(([title, links]) => (
             <nav key={title} aria-label={title}>
               <h4 className="text-[13px] text-soft">{title}</h4>
-              <ul className="mt-4 space-y-2.5 text-[14px]">
-                {links.map(([label, href]) => <li key={label}><a href={href} className="text-ink/80 transition-colors hover:text-ink">{label}</a></li>)}
+              <ul className="mt-3 text-[14px] sm:mt-4 sm:space-y-2.5">
+                {links.map(([label, href]) => <li key={label}><a href={href} className="inline-block py-2 text-ink/80 transition-colors hover:text-ink sm:py-0">{label}</a></li>)}
               </ul>
             </nav>
           ))}
@@ -147,10 +147,10 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:gap-8">
           <h4 className="shrink-0 text-[13px] text-soft">Featured on</h4>
-          <ul className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <ul className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-2.5">
             {BADGES.map(([href, src, alt, rel, extra]) => (
-              <li key={alt}>
-                <a href={href} target="_blank" rel={rel} title={alt} className="block rounded-md opacity-90 transition-opacity hover:opacity-100">
+              <li key={alt} className="min-w-0 max-w-full">
+                <a href={href} target="_blank" rel={rel} title={alt} className="block max-w-full rounded-md opacity-90 transition-opacity hover:opacity-100">
                   <img data-badge src={src} alt={alt} loading="lazy" decoding="async" onError={e => { const li = e.currentTarget.closest('li'); if (li) li.hidden = true; }} className={cn('block h-8 w-auto max-w-full sm:h-9', extra)} />
                 </a>
               </li>

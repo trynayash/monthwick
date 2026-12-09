@@ -60,7 +60,7 @@ function Bars({ data, unit, title }: { data: Point[]; unit: string; title: strin
       </svg>
       <div className="mt-2 flex justify-between font-mono text-[11px] text-soft"><span>{dayLabel(data[0]?.day ?? '')}</span><span>Today</span></div>
       <details className="mt-4 text-[13px] text-mute">
-        <summary className="cursor-pointer select-none text-soft hover:text-ink">Show as a table</summary>
+        <summary className="cursor-pointer select-none py-2 text-soft hover:text-ink">Show as a table</summary>
         <table className="mt-3 w-full tnum font-mono text-[12px]">
           <thead><tr className="text-left text-soft"><th className="py-1 font-normal">Day</th><th className="py-1 text-right font-normal">{unit}</th></tr></thead>
           <tbody>{[...data].reverse().map(d => <tr key={d.day} className="border-t border-line"><td className="py-1">{dayLabel(d.day)}</td><td className="py-1 text-right">{int(d.n)}</td></tr>)}</tbody>

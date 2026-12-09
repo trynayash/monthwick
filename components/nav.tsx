@@ -33,7 +33,7 @@ export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}
       <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent')}>
         {banner && <LaunchBanner {...banner} />}
         <div className="wrap flex h-16 items-center justify-between gap-4">
-          <a href="/" className="flex shrink-0 items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
+          <a href="/" className="flex shrink-0 items-center gap-2 py-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
             {LINKS.map(l => <a key={l.href} href={l.href} className="text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>

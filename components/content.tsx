@@ -45,7 +45,7 @@ export function Hero({ crumbs, label, title, children }: { crumbs: [string, stri
 export function Section({ id, title, children, intro }: { id?: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-14 sm:py-20">
-      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
+      <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
         <div>
           <h2 className="text-[clamp(22px,2.2vw,28px)] font-medium leading-tight tracking-[-0.025em] text-balance">{title}</h2>
           {intro && <div className="mt-3 text-[15px] leading-relaxed text-mute">{intro}</div>}
