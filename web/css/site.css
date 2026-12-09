@@ -1068,6 +1068,8 @@ body.app-mode { background: var(--bg); }
 .move.u .n { color: #0a0a0b; }
 /* Breadcrumb slashes: a fixed light grey vanished on the dark surface; follow the theme instead. */
 .crumbs i { color: var(--mut-2, var(--mut)); }
+/* Side-by-side fields: when one label wraps to two lines, the inputs still line up. */
+.fgrid > .f { align-content: end; }
 /* A keyboard shortcut hint means nothing on a touch screen. */
 @media (hover: none) { .side .find .kbd, .searchbtn .kbd, .pal .q .kbd, .pal .ft { display: none; } }
 @media (max-width: 960px) {
@@ -1079,4 +1081,9 @@ body.app-mode { background: var(--bg); }
   .deal .row button { width: 36px; height: 32px; font-size: 14px; }
   .tick input { width: 20px; height: 20px; margin-top: 0; }
   .tick { grid-template-columns: 24px 1fr; }
+}
+@media (max-width: 620px) {
+  /* Result tables: headers wrap so every column fits the screen instead of hiding past the edge. */
+  .tbl th { white-space: normal; vertical-align: bottom; }
+  .tbl th, .tbl td { padding-right: 10px; }
 }
