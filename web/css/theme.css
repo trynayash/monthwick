@@ -1,0 +1,105 @@
+/* The theme switch: a small candle (markup in web/js/theme.js, THEME_TOGGLE_HTML). Unlit by day; lit at
+   night. Shared by the Next.js pages (imported by app/globals.css) and the workbench and server pages
+   (linked next to site.css). Colours come from currentColor, so it sits in any header. */
+.theme-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s, transform .16s cubic-bezier(.3, 1.5, .6, 1);
+}
+.theme-toggle:hover { background: color-mix(in oklab, currentColor 8%, transparent); }
+.theme-toggle:active { transform: scale(.9); }
+.theme-toggle svg { position: relative; z-index: 1; width: 25px; height: 25px; overflow: visible; }
+.theme-toggle path { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .tt-flame path { stroke: none; }
+.theme-toggle .tt-shine { opacity: .35; }
+
+/* Wax: hollow by day, faintly solid once lit. */
+.theme-toggle .tt-body { fill: transparent; transition: fill .4s; }
+[data-theme="dark"] .theme-toggle .tt-body { fill: color-mix(in oklab, currentColor 14%, transparent); }
+.theme-toggle .tt-wick { transition: stroke .2s; }
+/* By day, hovering warms the wick: a hint of what pressing does. */
+:root:not([data-theme="dark"]) .theme-toggle:hover .tt-wick { stroke: #ff4f00; }
+
+/* The flame grows from the wick tip and springs past full size as it catches. */
+.theme-toggle .tt-flame {
+  transform-origin: 12px 9.3px;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform .2s cubic-bezier(.5, 0, .9, .4), opacity .16s;
+}
+[data-theme="dark"] .theme-toggle .tt-flame {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform .6s cubic-bezier(.3, 1.7, .55, 1) var(--tt-wait, 0s), opacity .15s var(--tt-wait, 0s);
+}
+[data-theme="dark"] .theme-toggle:hover .tt-flame { transform: scale(1.14); transition-delay: 0s; }
+[data-theme="dark"] .theme-toggle .tt-flame path { transform-origin: 12px 9.3px; animation: tt-flicker 2.3s ease-in-out infinite; }
+[data-theme="dark"] .theme-toggle .tt-flame path + path { animation-duration: 1.7s; animation-direction: reverse; }
+/* Going dark, the room's light is drawn into the candle first; the wick catches once it is dark. */
+[data-theme-switch="lit"] .theme-toggle { --tt-wait: .58s; }
+
+/* Its glow on the button. */
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 128 40 / .3), rgb(255 128 40 / 0) 62%);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+[data-theme="dark"] .theme-toggle::after { opacity: 1; transform: scale(1); }
+[data-theme-switch="lit"] .theme-toggle::after { animation: tt-flare 1s ease-out .58s both; }
+
+/* Snuffed: a curl of smoke rises from the wick and thins away. */
+.theme-toggle .tt-smoke { stroke-width: 1.2; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+[data-theme-switch="out"] .theme-toggle .tt-smoke { animation: tt-smoke 1.3s cubic-bezier(.2, .6, .3, 1) .08s both; }
+
+@keyframes tt-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+  35% { transform: scale(.94, 1.07) rotate(2deg); }
+  65% { transform: scale(1.04, .95) rotate(-.6deg); }
+}
+@keyframes tt-flare {
+  0% { opacity: 0; transform: scale(.3); }
+  35% { opacity: 1; transform: scale(1.45); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes tt-smoke {
+  0% { opacity: 0; stroke-dashoffset: 1; transform: translateY(0); }
+  15% { opacity: .85; }
+  55% { opacity: .6; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-4px); }
+}
+
+/* The page swap (web/js/theme.js): the script animates a circle on one of the two snapshots, so the
+   browser's own cross-fade is switched off. Going dark, the old page sits on top and shrinks away. */
+html[data-theme-vt]::view-transition-old(root),
+html[data-theme-vt]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-vt="dark"]::view-transition-old(root) { z-index: 2; }
+html[data-theme-vt="dark"]::view-transition-new(root) { z-index: 1; }
+/* While the colours change, nothing transitions its colour on its own (the candle still animates). */
+[data-theme-instant] *:not(.theme-toggle):not(.theme-toggle *),
+[data-theme-instant] *:not(.theme-toggle)::before,
+[data-theme-instant] *:not(.theme-toggle)::after { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .theme-toggle *, .theme-toggle::after { transition: none !important; animation: none !important; }
+}

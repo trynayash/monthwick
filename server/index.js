@@ -19,6 +19,7 @@ const R = await import('./render.js');
 const { CURS, today: todayDate } = await import('../web/js/core.js');
 const { SOURCE_KEY } = await import('../web/js/source.js');
 const { tool, CATS } = await import('../web/js/tools.js');
+const { THEME_BOOT } = await import('../web/js/theme.js');
 
 const env = process.env;
 const PORT = Number(env.PORT || 8787);
@@ -28,9 +29,12 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
 class Bad extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 
 /* ---------- Middleware ---------- */
+// The one inline script allowed is the theme boot (web/js/theme.js), by its hash: it has to run before the
+// first paint, so it cannot wait for a file. Everything else still has to come from our own origin.
+const THEME_HASH = `'sha256-${createHash('sha256').update(THEME_BOOT).digest('base64')}'`;
 app.use('*', secureHeaders({
   contentSecurityPolicy: {
-    defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'],
+    defaultSrc: ["'self'"], scriptSrc: ["'self'", THEME_HASH], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'],
     fontSrc: ["'self'"], connectSrc: ["'self'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], objectSrc: ["'none'"]
   },
   referrerPolicy: 'strict-origin-when-cross-origin',

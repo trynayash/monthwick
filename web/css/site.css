@@ -1108,33 +1108,31 @@ body:has(.shell.boot) { background: var(--alu); }
   body:has(.mbar:not([hidden])) .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 
-/* ---------- Dark mode: follows the system setting ----------
+/* ---------- Dark mode: <html data-theme="dark">, set by the theme switch (theme.js) or the system ----------
    Same ledger, inverted: warm near-black paper, warm off-white ink. Surfaces use --card, text on ink
    uses --on-ink, and night panels stay dark a step above the paper. All text pairs clear WCAG AA. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #121211; --app-bg: #121211; --card: #1a1a18; --on-ink: #121211;
-    --ink: #f1eee8; --ink-2: #d9d5cd; --mut: #aaa69d; --mut-2: #9d998f;
-    --line: #2e2d2a; --line-2: #262523; --rule: #403f3a;
-    --alu: #232320; --alu-2: #2a2a27; --acc-soft: #232320; --night: #1f1f1c;
-    --acc-ink: #ff8a4d;
-    --alive: #3cc985; --alive-soft: #12291e; --dead: #ff7462; --dead-soft: #2e1714;
-    --shadow-1: 0 1px 0 rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .3);
-    --shadow-2: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 32px -12px rgba(0, 0, 0, .7);
-  }
-  .btn.ghost:hover { background: var(--alu); }
-  .top { background: color-mix(in oklab, var(--bg) 88%, transparent); }
-  .nav.scrolled .wrap { background: color-mix(in oklab, var(--card) 82%, transparent); border-color: var(--line); }
-  .mbar:not([hidden]) { background: color-mix(in oklab, var(--card) 94%, transparent); }
-  /* Workbench charts draw with fixed colours; re-colour them for the dark surface. */
-  svg [stroke="#f0f0f2"] { stroke: var(--line); }
-  svg:not(.mark) [stroke="#0a0a0b"] { stroke: var(--ink); }
-  svg [stroke="#9a9ca3"] { stroke: var(--rule); }
-  svg:not(.mark) [stroke="#fff"] { stroke: var(--card); }
-  .own [style*="#0a0a0b"], .mut [style*="#0a0a0b"] { background: #5a5852 !important; }
-  select.in { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath stroke='%23aaa69d' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --app-bg: #121211; --card: #1a1a18; --on-ink: #121211;
+  --ink: #f1eee8; --ink-2: #d9d5cd; --mut: #aaa69d; --mut-2: #9d998f;
+  --line: #2e2d2a; --line-2: #262523; --rule: #403f3a;
+  --alu: #232320; --alu-2: #2a2a27; --acc-soft: #232320; --night: #1f1f1c;
+  --acc-ink: #ff8a4d;
+  --alive: #3cc985; --alive-soft: #12291e; --dead: #ff7462; --dead-soft: #2e1714;
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-2: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 32px -12px rgba(0, 0, 0, .7);
 }
+[data-theme="dark"] .btn.ghost:hover { background: var(--alu); }
+[data-theme="dark"] .top { background: color-mix(in oklab, var(--bg) 88%, transparent); }
+[data-theme="dark"] .nav.scrolled .wrap { background: color-mix(in oklab, var(--card) 82%, transparent); border-color: var(--line); }
+[data-theme="dark"] .mbar:not([hidden]) { background: color-mix(in oklab, var(--card) 94%, transparent); }
+/* Workbench charts draw with fixed colours; re-colour them for the dark surface. */
+[data-theme="dark"] svg [stroke="#f0f0f2"] { stroke: var(--line); }
+[data-theme="dark"] svg:not(.mark) [stroke="#0a0a0b"] { stroke: var(--ink); }
+[data-theme="dark"] svg [stroke="#9a9ca3"] { stroke: var(--rule); }
+[data-theme="dark"] svg:not(.mark) [stroke="#fff"] { stroke: var(--card); }
+[data-theme="dark"] .own [style*="#0a0a0b"], [data-theme="dark"] .mut [style*="#0a0a0b"] { background: #5a5852 !important; }
+[data-theme="dark"] select.in { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath stroke='%23aaa69d' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
 
 /* ---------- Phone fixes (light and dark) ---------- */
 /* Small labels on the light grey and orange ownership segments read in near-black; white failed contrast there. */
@@ -1148,8 +1146,8 @@ body:has(.shell.boot) { background: var(--alu); }
 @media (hover: none) { .side .find .kbd, .searchbtn .kbd, .pal .q .kbd, .pal .ft { display: none; } }
 @media (max-width: 960px) {
   /* Solid bars: see-through ones let the page's big type show behind the buttons as it scrolls. */
-  .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .mbar:not([hidden]) { background: var(--card); }
+  :root .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :root .mbar:not([hidden]) { background: var(--card); }
   /* Deal card buttons big enough to tap. */
   .deal .row { gap: 6px; margin-top: 6px; }
   .deal .row button { width: 36px; height: 32px; font-size: 14px; }
@@ -1161,12 +1159,10 @@ body:has(.shell.boot) { background: var(--alu); }
   .tbl th { white-space: normal; vertical-align: bottom; }
   .tbl th, .tbl td { padding-right: 10px; }
 }
-@media (prefers-color-scheme: dark) and (max-width: 960px) { body.side-open::after { background: rgba(0,0,0,.6); } }
-@media (prefers-color-scheme: dark) {
-  /* Server pages, skeletons and the empty chart: fixed light surfaces follow the theme. */
-  .sv-page { background-image: radial-gradient(circle, #34332f 1px, transparent 1.2px); }
-  .sv-top { background: var(--bg); }
-  .sv-foot, .sk-card { background: var(--card); }
-  .sk { background-image: linear-gradient(90deg, var(--alu-2) 35%, #34332f 50%, var(--alu-2) 65%); }
-  .chart-empty svg { stroke: var(--rule); }
-}
+@media (max-width: 960px) { [data-theme="dark"] body.side-open::after { background: rgba(0,0,0,.6); } }
+/* Server pages, skeletons and the empty chart: fixed light surfaces follow the theme. */
+[data-theme="dark"] .sv-page { background-image: radial-gradient(circle, #34332f 1px, transparent 1.2px); }
+[data-theme="dark"] .sv-top { background: var(--bg); }
+[data-theme="dark"] .sv-foot, [data-theme="dark"] .sk-card { background: var(--card); }
+[data-theme="dark"] .sk { background-image: linear-gradient(90deg, var(--alu-2) 35%, #34332f 50%, var(--alu-2) 65%); }
+[data-theme="dark"] .chart-empty svg { stroke: var(--rule); }

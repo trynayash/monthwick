@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { HEADER_CLEAR, HEADER_SOLID, MENU_ICON_OPEN, MENU_ICON_SHUT, MENU_OPEN, MENU_SHUT } from '@/lib/ui-classes';
+import { bindTheme, THEME_TOGGLE_HTML } from '@/web/js/theme.js';
 import { LaunchBanner } from './launch-banner';
 import { Arrow, Button, Mark } from './ui';
 
@@ -17,6 +18,7 @@ const LINKS = [
 export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  useEffect(() => bindTheme(), []);
   useEffect(() => {
     const on = () => setScrolled(scrollY > 12);
     on();
@@ -53,6 +55,8 @@ export function NavBar({ banner, scrolled = false, open = false, onToggle, onLin
             {LINKS.map(l => <a key={l.href} href={l.href} className="py-1.5 text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>
           <div className="flex shrink-0 items-center gap-1">
+            {/* The theme switch (web/js/theme.js): plain markup, so it also works on the homepage, which has no React. */}
+            <span className="contents text-ink" dangerouslySetInnerHTML={{ __html: THEME_TOGGLE_HTML }} />
             <Button href="/app" size="sm" data-cta="nav"><span className="sm:hidden">Workbench</span><span className="hidden sm:inline">Open workbench</span> <Arrow className="max-[359px]:hidden" /></Button>
             <button type="button" className="-mr-2 grid size-10 place-items-center rounded-lg hover:bg-mist md:hidden" data-h="menu-button" aria-label="Menu" aria-expanded={open} onClick={onToggle}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">

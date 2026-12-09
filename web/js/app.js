@@ -7,6 +7,7 @@ import {
 } from './core.js';
 import { TOOLS, CATS, tool, sVal, drawCard } from './tools.js';
 import { initVisitor } from './visitor.js';
+import { bindTheme, syncToggles, THEME_TOGGLE_HTML } from './theme.js';
 import { arrival, currentSource } from './source.js';
 import { initMotion, scrollToEl, scrollTop, lock, swap, bump, enter, wick, burnInfo } from './motion.js';
 
@@ -338,11 +339,11 @@ function shellHTML() {
     <button class="find" type="button" data-act="palette">${ICON.search}Search tools<span class="kbd">${isMac ? '⌘K' : 'Ctrl K'}</span></button>
     <nav><a href="${appHref}" data-nav="app">${ICON.home}Overview</a><a href="${toolHref('passport')}" data-nav="t-passport">${ICON.pass}Startup Passport</a>${cats}</nav>
     <div class="bottom"><div class="spons" id="sideSpons"></div><a class="btn sm ghost" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor a tool</a></div>
-  </aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" data-act="side-open" aria-label="Open navigation">${ICON.menu}</button><div class="crumbs" id="crumbs"></div><div class="end"><button class="btn sm ghost" type="button" data-act="edit">Edit numbers</button><a class="btn sm" href="${toolHref('passport')}">Share passport</a></div></div><div class="page" id="page"></div><nav class="mbar" id="mbar" aria-label="Tool navigation" hidden></nav></div></div>`;
+  </aside><div class="main"><div class="top"><button class="btn sm ghost sidebtn" type="button" data-act="side-open" aria-label="Open navigation">${ICON.menu}</button><div class="crumbs" id="crumbs"></div><div class="end">${THEME_TOGGLE_HTML}<button class="btn sm ghost" type="button" data-act="edit">Edit numbers</button><a class="btn sm" href="${toolHref('passport')}">Share passport</a></div></div><div class="page" id="page"></div><nav class="mbar" id="mbar" aria-label="Tool navigation" hidden></nav></div></div>`;
 }
 function renderApp() {
   const app = $('#app');
-  if (!app.querySelector('.shell:not(.boot)')) app.innerHTML = shellHTML(); // also replaces the server's skeleton
+  if (!app.querySelector('.shell:not(.boot)')) { app.innerHTML = shellHTML(); syncToggles(); } // also replaces the server's skeleton
   const key = route.view === 'app' ? 'app' : 't-' + route.id;
   $$('.side nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   const hs = boot.sponsors.find(s => s.placement === 'headline');
@@ -758,6 +759,7 @@ function init() {
   if (SERVER) arrival(track); // before the first render, so the first tool open is credited to the right channel
   render(false);
   initMotion();
+  bindTheme();
   if (SERVER) initVisitor();
   const footMail = () => { const f = $('#footMail'); if (f) f.innerHTML = `<a href="mailto:${esc(boot.contact)}">${esc(boot.contact)}</a>`; };
   loadBoot().then(() => {

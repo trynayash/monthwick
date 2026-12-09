@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "../web/css/theme.css";
+
+/* dark: follows the theme switch (web/js/theme.js), which starts from the system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
  * Monthwick, "ledger" system: warm paper, ink, hairline rules and line drawings.
@@ -230,34 +234,32 @@
 /* Worked-example cell in guide tables */
 .mark-cell { background: color-mix(in oklab, var(--color-accent) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); font-weight: 500; }
 
-/* ---------- Dark mode: follows the system setting ----------
+/* ---------- Dark mode: <html data-theme="dark">, set by the theme switch or the system setting ----------
    The same ledger, inverted: warm near-black paper, warm off-white ink. Tokens are overridden here
    (unlayered, so they beat the @theme layer); drawings that hardcode ink, white or rule colours as
    SVG attributes are re-coloured with CSS, which outranks presentation attributes. The logo keeps
    its own colours. Night sections stay dark and sit a step above the paper. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-ink: #f1eee8;
-    --color-coal: #d9d5cd;
-    --color-night: #1f1f1c;
-    --color-paper: #121211;
-    --color-card: #1a1a18;
-    --color-mist: #232320;
-    --color-line: #2e2d2a;
-    --color-rule: #403f3a;
-    --color-mute: #aaa69d;
-    --color-soft: #9d998f;
-    --color-alive: #3cc985;
-    --color-dead: #ff7462;
-  }
-  svg:not(.brand-mark) [stroke="#121212"] { stroke: var(--color-ink); }
-  svg:not(.brand-mark) [fill="#121212"] { fill: var(--color-ink); }
-  svg [stroke="#d6d1c6"] { stroke: var(--color-rule); }
-  svg [fill="#fff"] { fill: var(--color-card); }
-  svg [stroke="#fff"] { stroke: var(--color-card); }
-  svg [stroke="#e4e0d8"] { stroke: var(--color-line); }
-  .brand-mark > rect:first-of-type { stroke: var(--color-rule); stroke-width: 1; }
-  .viz { --viz-1: #b6d5f8; --viz-2: #519ced; --viz-3: #1b64be; }
-  img { color-scheme: normal; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #f1eee8;
+  --color-coal: #d9d5cd;
+  --color-night: #1f1f1c;
+  --color-paper: #121211;
+  --color-card: #1a1a18;
+  --color-mist: #232320;
+  --color-line: #2e2d2a;
+  --color-rule: #403f3a;
+  --color-mute: #aaa69d;
+  --color-soft: #9d998f;
+  --color-alive: #3cc985;
+  --color-dead: #ff7462;
 }
+[data-theme="dark"] svg:not(.brand-mark) [stroke="#121212"] { stroke: var(--color-ink); }
+[data-theme="dark"] svg:not(.brand-mark) [fill="#121212"] { fill: var(--color-ink); }
+[data-theme="dark"] svg [stroke="#d6d1c6"] { stroke: var(--color-rule); }
+[data-theme="dark"] svg [fill="#fff"] { fill: var(--color-card); }
+[data-theme="dark"] svg [stroke="#fff"] { stroke: var(--color-card); }
+[data-theme="dark"] svg [stroke="#e4e0d8"] { stroke: var(--color-line); }
+[data-theme="dark"] .brand-mark > rect:first-of-type { stroke: var(--color-rule); stroke-width: 1; }
+[data-theme="dark"] .viz { --viz-1: #b6d5f8; --viz-2: #519ced; --viz-3: #1b64be; }
+[data-theme="dark"] img { color-scheme: normal; }

@@ -4,6 +4,10 @@ import { resolve } from 'node:path';
 import { passCard, CONFIG, needG, BLANK, RAISE_DAYS_DEFAULT } from '../web/js/core.js';
 import { TOOLS, CATS } from '../web/js/tools.js';
 import { GUIDES } from '../web/js/guides.js';
+import { THEME_BOOT, THEME_TOGGLE_HTML } from '../web/js/theme.js';
+
+// Before anything paints: the saved or system theme on <html> (web/js/theme.js), and the switch's styles.
+const THEME_HEAD = `<script>${THEME_BOOT}</script>`;
 
 const WEB = resolve(/*turbopackIgnore: true*/ 'web') + '/'; // relative to the project root, so it also works when bundled
 const DEV = process.env.NODE_ENV !== 'production';
@@ -34,6 +38,7 @@ export const GUIDES_UPDATED = '2026-12-08';
 export function appPage({ path = '/', title, description, image = '/og/default.png', extra = '', robots = '', body = '' } = {}) {
   let h = indexHtml()
     .replace('<html lang="en">', `<html lang="en" data-server="1" data-contact="${esc(CONTACT())}">`)
+    .replace('<head>', '<head>' + THEME_HEAD)
     .replace(/(href|src)="(css|js|fonts)\//g, '$1="/$2/')
     .replace('<!--HEAD-->', `<link rel="canonical" href="${esc(BASE() + path)}">\n<meta property="og:url" content="${esc(BASE() + path)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n${robots ? `<meta name="robots" content="${robots}">\n` : ''}${path === '/' ? homeLd() : extra}`)
     .replace(/content="\/og\/default\.png"/, `content="${esc(BASE() + image)}"`);
@@ -119,7 +124,7 @@ function shell({ title, description = '', image, path, body, noindex = false }) 
 ${image ? `<meta property="og:image" content="${esc(BASE() + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}
 ${path ? `<meta property="og:url" content="${esc(BASE() + path)}"><link rel="canonical" href="${esc(BASE() + path)}">` : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M12 11.6v6.9M7.5 18.5h9' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Crect x='10.1' y='5.1' width='3.8' height='3.8' fill='%23ff4f00' transform='rotate(45 12 7)'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"></head><body class="sv-page"><header class="sv-top"><div class="sv-wrap"><a class="brand" href="/" aria-label="Monthwick home">${MARK_SVG}Monthwick</a><nav><a class="sv-link" href="/tools">Tools</a><a class="sv-link" href="/guides">Guides</a><a class="btn sm" href="/app">Open workbench <span class="ar">→</span></a></nav></div></header>
+<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/theme.css">${THEME_HEAD}<script type="module" src="/js/theme-init.js"></script></head><body class="sv-page"><header class="sv-top"><div class="sv-wrap"><a class="brand" href="/" aria-label="Monthwick home">${MARK_SVG}Monthwick</a><nav><a class="sv-link" href="/tools">Tools</a><a class="sv-link" href="/guides">Guides</a>${THEME_TOGGLE_HTML}<a class="btn sm" href="/app">Open workbench <span class="ar">→</span></a></nav></div></header>
 <main class="pview sv-main"><div class="inner">${body}</div></main>
 <footer class="sv-foot"><div class="sv-wrap"><span>Monthwick, the free founder workbench.</span><span class="sv-legal"><a href="/tools">Tools</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Monthwick</span></span></div></footer></body></html>`;
 }

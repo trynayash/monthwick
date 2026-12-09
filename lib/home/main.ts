@@ -4,6 +4,7 @@
 // of its types into plain browser modules at build time (scripts/build-home.js), and it draws with the same
 // functions as the server (lib/home-view.ts), so what the founder sees after typing matches the first HTML.
 import { arrival } from '../../web/js/source.js';
+import { bindTheme } from '../../web/js/theme.js';
 import { ApiError, EMAIL_RE, subscribe as subscribeLetter, track } from '../api.ts';
 import { CANDLE, candleView, FIELDS, fieldText, howView, instrumentView, passportView, shareText, slider, type View } from '../home-view.ts';
 import { BLANK, BLANK_SIDE, metrics, num, SYMBOL, wickCode } from '../model.ts';
@@ -354,7 +355,7 @@ function draw(w: Workbench): void {
 function start(): void {
   const first = snapshot();
   redrawStory = initStory(view(first));
-  bindNav(); bindReveal(); bindFields(); bindShare(); bindLetter(); bindVisitor(); bindArrival();
+  bindNav(); bindTheme(); bindReveal(); bindFields(); bindShare(); bindLetter(); bindVisitor(); bindArrival();
   // The server drew the page for the empty profile. Redraw only what this browser's saved numbers change:
   // a new visitor's page is already right, so it costs nothing.
   const blank = !first.sample && JSON.stringify(first.profile) === JSON.stringify(BLANK) && JSON.stringify(first.side) === JSON.stringify(BLANK_SIDE);

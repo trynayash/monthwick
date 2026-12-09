@@ -3,6 +3,7 @@ import './globals.css';
 import { Arrival } from '@/components/arrival';
 import { ScrollReveal } from '@/components/scroll-reveal';
 import { fontVars } from '@/lib/fonts';
+import { THEME_BOOT } from '@/web/js/theme.js';
 
 const SITE = (process.env.BASE_URL || 'https://www.monthwick.cv').replace(/\/$/, '');
 const TITLE = 'Monthwick: Free Startup Runway Calculator and Founder Tools';
@@ -43,7 +44,9 @@ export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVars}>
+    // The theme script sets data-theme on <html> before React loads, hence the warning is suppressed there.
+    <html lang="en" className={fontVars} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body className="font-sans">{children}<Arrival /><ScrollReveal /></body>
     </html>
   );
