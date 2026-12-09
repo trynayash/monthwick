@@ -106,7 +106,7 @@ app.get('/w/:code', async c => {
 });
 // Short, sayable addresses used in posts, emails and ads.
 // Short addresses are permanent, so search engines pass their links on to the real page.
-for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
+for (const [from, to] of [['/sponsor', '/sponsors'], ['/passport', '/tools/passport'], ['/runway', '/tools/runway'], ['/alive', '/tools/alive'], ['/default-alive', '/tools/alive'], ['/safe', '/tools/safe'], ['/burn-multiple', '/tools/burnmult'], ['/methodology/', '/methodology'], ['/stats', '/'], ['/tools/', '/tools']]) app.get(from, c => c.redirect(to, 301));
 // These point at a section of a page, so they stay temporary. (Under Next.js, /tools is its own page.)
 for (const [from, to] of [['/letter', '/#letter'], ['/tools', '/#tools']]) app.get(from, c => c.redirect(to, 302));
 app.get('/site.webmanifest', c => c.json({ name: 'Monthwick', short_name: 'Monthwick', description: 'The free founder workbench', start_url: '/app', display: 'standalone', background_color: '#ffffff', theme_color: '#0a0a0b', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, 200, { 'Content-Type': 'application/manifest+json', ...EDGE(86400, 86400) }));
@@ -151,8 +151,6 @@ app.get('/api/boot', async c => {
   // The same for everyone: one database round per minute at most, not one per page view.
   return c.json({ sponsors, stats, coffee: COFFEE_URL, booking: BOOKING_URL, founding: { slots: db.FOUNDING_SLOTS, taken: foundingTaken } }, 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300' });
 });
-// The public /stats page reads this. Totals only; cached for five minutes at the edge.
-app.get('/api/stats', async c => c.json(await db.statsPage(30), 200, { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' }));
 
 // "You are the 1,284th visitor." A browser's first visit takes the next number and keeps it in its own
 // storage; later visits send it back. The server stores only the running total.

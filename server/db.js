@@ -221,25 +221,6 @@ export async function publicStats() {
   return { passports, passportsWeek, passportViews, toolOpens30d, subscribers, visitors };
 }
 
-/* Everything on the public /stats page: daily totals only, no cookies, nothing about any one person. */
-export async function statsPage(days = 30) {
-  const since = `-${days} days`;
-  const [base, totals, newSeries, returnSeries, toolSeries, top] = await Promise.all([
-    publicStats(),
-    eventTotals(days),
-    eventSeries('visitor_new', days),
-    eventSeries('visit_return', days),
-    eventSeries('tool_open', days),
-    db.prepare(`SELECT key, SUM(count) AS n FROM events_daily WHERE name = 'tool_open' AND key <> '' AND day >= date('now', ?) GROUP BY key ORDER BY n DESC LIMIT 8`).all(since)
-  ]);
-  return {
-    ...base, days,
-    newVisitors: totals.visitor_new || 0, returnVisits: totals.visit_return || 0, toolOpens: totals.tool_open || 0,
-    shares: (totals.share || 0) + (totals.passport_copy || 0), wickViews: totals.wick_view || 0, passportViewsRecent: totals.passport_view || 0,
-    series: { newVisitors: newSeries, returnVisits: returnSeries, toolOpens: toolSeries }, topTools: top
-  };
-}
-
 /* ---------- Sponsors ---------- */
 // Founding sponsors: the first five tool slots, at a price locked in for as long as they stay.
 export const FOUNDING_SLOTS = 5;

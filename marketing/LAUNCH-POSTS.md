@@ -204,8 +204,6 @@ monthwick.cv/p/your-startup
 Free. No account. No tracking pixels.
 
 Works in $ ₹ € £, with rupees in lakh and crore.
-
-Even our own traffic is public: monthwick.cv/stats
 ```
 
 **7/** · attach your own wick card
@@ -270,13 +268,13 @@ Switch to ₹ and every number reads the Indian way: ₹15,00,000, not ₹1,500,
 Runway, default alive and 22 more tools. Free: monthwick.cv
 ```
 
-**Build in public** · attach a screenshot of monthwick.cv/stats
+**Build in public** · attach a screenshot of Admin → Overview (crop out anything private)
 ```
-Monthwick's traffic is public. No dashboards behind a login.
+Monthwick, in numbers. Counted on our own server, with no cookies.
 
-Visitors, tools opened, passports published, counted with no cookies.
+[visitors] visitors, [tools] tools opened, [passports] passports published.
 
-Today's numbers: monthwick.cv/stats
+Try it: monthwick.cv
 ```
 
 ---
@@ -530,10 +528,10 @@ Sticker: Link · "Check your runway" · https://www.monthwick.cv?ref=ig
 
 ### Stories: the day after
 
-**Frame 1** · screenshot of monthwick.cv/stats
+**Frame 1** · screenshot of Admin → Overview (crop out anything private)
 ```
 Text: Day 1, in public. Every number is real.
-Sticker: Link · "See the live numbers" · https://www.monthwick.cv/stats
+Sticker: Link · "Try it" · https://www.monthwick.cv?ref=ig
 ```
 
 **Frame 2** · reshare a founder's wick card (only ones they tagged you in)
@@ -652,7 +650,7 @@ Some decisions I made:
 
 - No accounts. You're using it within 10 seconds.
 - Your numbers are saved in your own browser. Nothing is uploaded unless you publish a Startup Passport, and then only the numbers you choose.
-- No cookies and no third-party analytics. The visitor counts are public at /stats.
+- No cookies and no third-party analytics. Visits are counted as daily totals on the server.
 - $, €, £ and ₹, with rupees shown in lakh and crore.
 
 Stack: Next.js 16, Hono, Turso (libSQL), on Vercel. Each tool page has its own server-rendered guide with the formula and a worked example, so the maths is out in the open.
@@ -775,7 +773,7 @@ https://www.monthwick.cv?ref=reddit
 
 Indie Hackers readers want the real decisions, the real numbers and what you're unsure about. Post in the main feed with the **Launch** tag, and add Monthwick to the Products directory the same day.
 
-Fill in the `[brackets]` with real numbers from monthwick.cv/stats on the morning you post. Zero is fine; Indie Hackers respects honest small numbers far more than vague big ones.
+Fill in the `[brackets]` with real numbers from Admin → Overview on the morning you post. Zero is fine; Indie Hackers respects honest small numbers far more than vague big ones.
 
 ### Title (pick one)
 ```
@@ -805,7 +803,7 @@ These sums usually live in separate spreadsheets that go stale the moment one nu
    - 15-minute reviews for founders who want a second pair of eyes on their numbers.
    - Hands-on work for a few founders each month, and a Buy Me a Coffee link.
 
-3. **Public traffic.** No cookies, no third-party analytics. I count daily totals myself and publish them at monthwick.cv/stats. Sponsors can see exactly what they're buying before they pay.
+3. **Honest traffic numbers.** No cookies, no third-party analytics. I count daily totals myself on the server and share them with any sponsor who asks, before they pay.
 
 **Growth loops I'm betting on**
 
@@ -819,9 +817,9 @@ Next.js 16 and Hono on Vercel, with Turso (libSQL) for passports, sponsors and t
 
 **Numbers so far** (it launched [day/date])
 
-- Visitors: [from /stats]
-- Tools opened: [from /stats]
-- Passports published: [from /stats]
+- Visitors: [from Admin → Overview]
+- Tools opened: [from Admin → Overview]
+- Passports published: [from Admin → Overview]
 - Revenue: $[real number]
 
 I'll post the numbers again in two weeks, good or bad.
@@ -840,12 +838,10 @@ Try it: https://www.monthwick.cv?ref=ih
 ```
 Monthwick, two weeks in: [visitors] visitors, [passports] passports, $[revenue]
 
-What worked: [the channel that drove most visits, from /stats or your referrer data]
+What worked: [the channel that drove most visits, from Admin → Overview or your referrer data]
 What didn't: [honest flop]
 What I changed: [one product change]
 Next two weeks: [one experiment]
-
-Live numbers, as always: monthwick.cv/stats
 ```
 
 ## Email
@@ -922,13 +918,11 @@ https://www.monthwick.cv/tools/hire?ref=email
 
 THE NUMBERS
 
-Monthwick's traffic is public. No cookies, no third-party analytics.
+Counted on our own server. No cookies, no third-party analytics.
 
-- Visitors so far: [from monthwick.cv/stats]
-- Tools opened: [from /stats]
-- Startup Passports published: [from /stats]
-
-Live, any time: https://www.monthwick.cv/stats
+- Visitors so far: [from Admin → Overview]
+- Tools opened: [from Admin → Overview]
+- Startup Passports published: [from Admin → Overview]
 
 
 ONE ASK
@@ -1022,7 +1016,7 @@ Some technical notes:
 
 - No accounts and no cookies. Inputs live in localStorage. The server only stores something if you publish a "Passport" page, and then only the fields you tick.
 - The workbench is plain JavaScript with no build step. The landing page is Next.js. Hono serves the API, libSQL (Turso) stores passports and daily counts, and preview images are SVG rendered to PNG with resvg.
-- No third-party scripts (the CSP is script-src 'self'). Analytics are daily totals counted on the server, and they're public at /stats.
+- No third-party scripts (the CSP is script-src 'self'). Analytics are daily totals counted on the server.
 - Each tool page has a server-rendered explanation with the formula, a worked example and sources. The worked examples are recomputed from the real model in the test suite, so the text can't drift from the code.
 
 The model is deliberately simple: flat spending, one compounding growth rate, no seasonality. I'd rather it be legible than clever, but I'd like to hear where that makes it wrong enough to mislead someone.
@@ -1104,7 +1098,7 @@ What I cared about most:
 → Real formulas, with sources: Paul Graham on default alive, David Sacks on burn multiple, Carta's 142-day median seed round. Every tool names where its maths comes from.
 → Four currencies: $, ₹, € and £. Rupees read in lakh and crore, because a lot of founders think that way.
 
-How it stays free: one clearly labelled sponsor line per tool (no tracking pixels, no visitor data shared), and we offer paid hands-on work for founders who want it. Our traffic is public at monthwick.cv/stats, so anyone can check the numbers.
+How it stays free: one clearly labelled sponsor line per tool (no tracking pixels, no visitor data shared), and we offer paid hands-on work for founders who want it. We share our traffic numbers with any sponsor who asks.
 
 Two questions I'd love your answers to:
 1. Which tool is missing for the stage you're at?
@@ -1144,7 +1138,7 @@ Yes. Runway, default alive, break-even, the price-rise test and the cost of a hi
 
 **"Can I sponsor a tool?"** (makers who build for founders will ask)
 ```
-Yes. The first five sponsors get a tool slot at $79 a month, locked in for as long as they stay. Details and live traffic are at monthwick.cv/sponsors and monthwick.cv/stats.
+Yes. The first five sponsors get a tool slot at $79 a month, locked in for as long as they stay. Details are at monthwick.cv/sponsors, and we share traffic numbers with any sponsor who asks.
 ```
 
 ---

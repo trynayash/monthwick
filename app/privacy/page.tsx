@@ -29,7 +29,7 @@ const COLLECTED: [string, string][] = [
   ['Startup Passport (only if you publish one)', 'The fields you switch on: startup name, one-line description, stage, currency, date, and any of revenue, growth, users, runway and amount raised. Anyone with the link can see a published passport. Passports are hidden from search engines (noindex).'],
   ['Sponsor and work enquiries', 'Your name, email, and anything you choose to add: company, website, topic, message, a snapshot of numbers you attach, and the campaign tag of the link you arrived from.'],
   ['Weekly letter', 'Your email address, where you signed up, and whether you confirmed and when you unsubscribed.'],
-  ['Visitor counter', 'Your browser gets a visitor number on its first visit and keeps it in its own storage. We store only the running total, not who holds which number.'],
+  ['Visitor number', 'Your browser gets a visitor number on its first visit and keeps it in its own storage, so we can say "you are our 1,284th visitor" once. We store only the running total, not who holds which number.'],
   ['Usage counts', 'Daily totals such as how many times a tool was opened, and a coarse traffic channel such as "search:google" or "social:x". No full referrer URLs, no IP addresses, nothing typed into a tool, and nothing that identifies a person.'],
   ['Technical data', 'Like every website, our host receives your IP address, browser type and the page requested in order to serve the page, block attacks and enforce rate limits. We do not combine this with anything else.'],
 ];

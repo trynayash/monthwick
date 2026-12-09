@@ -83,8 +83,8 @@ test('short addresses redirect, and the home page carries structured data and an
 
 test('sitemap lists the site pages and every tool, and robots keeps private paths out', async () => {
   const sm = await (await req('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 38); // 14 site pages and 24 tools
-  assert.match(sm, /\/stats</);
+  assert.equal((sm.match(/<url>/g) || []).length, 37); // 13 site pages and 24 tools
+  assert.doesNotMatch(sm, /\/stats</);
   const { ARTICLES } = await import('../lib/articles.ts');
   const llms = await (await req('/llms.txt')).text();
   for (const a of ARTICLES) { // server/render.js keeps its own list; it must not drift from lib/articles.ts
@@ -295,18 +295,11 @@ test('unknown API paths return JSON 404, pages return HTML 404', async () => {
   assert.match(await p.text(), /Page not found/);
 });
 
-test('public stats: totals and daily series, with nothing about any one visitor', async () => {
-  await req('/api/visit', { method: 'POST', body: {} });
-  await req('/api/events', { method: 'POST', body: { name: 'tool_open', key: 'runway' } });
-  const r = await req('/api/stats');
-  assert.equal(r.status, 200);
-  assert.match(r.headers.get('cache-control'), /s-maxage/);
-  const s = await r.json();
-  for (const k of ['visitors', 'newVisitors', 'returnVisits', 'toolOpens', 'passports', 'passportViews', 'shares', 'wickViews']) assert.equal(typeof s[k], 'number', k);
-  assert.ok(s.toolOpens >= 1);
-  assert.ok(s.topTools.some(t => t.key === 'runway'));
-  assert.ok(Array.isArray(s.series.newVisitors));
-  assert.doesNotMatch(JSON.stringify(s), /ip|email|user-agent/i);
+test('the old public stats address sends visitors home', async () => {
+  const r = await req('/stats');
+  assert.equal(r.status, 301);
+  assert.equal(new URL(r.headers.get('location'), 'http://x').pathname, '/');
+  assert.equal((await req('/api/stats')).status, 404);
 });
 
 test('booking link is served on boot and its clicks are counted', async () => {
@@ -350,7 +343,7 @@ test('IndexNow: the key file is served, other .txt names are not, and the ping l
   const { payload } = await import('../scripts/indexnow.js');
   const all = payload('https://monthwick.test', 'test0123indexnowkey', []);
   assert.equal(all.host, 'monthwick.test'); assert.equal(all.keyLocation, 'https://monthwick.test/test0123indexnowkey.txt');
-  assert.equal(all.urlList.length, 38); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
+  assert.equal(all.urlList.length, 37); assert.ok(all.urlList.includes('https://monthwick.test/guides/when-to-start-fundraising'));
   assert.deepEqual(payload('https://monthwick.test', 'k'.repeat(8), ['/guides']).urlList, ['https://monthwick.test/guides']);
 });
 

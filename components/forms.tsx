@@ -1,9 +1,8 @@
 'use client';
-import { AnimatePresence, motion } from 'motion/react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, EMAIL_RE, sendLead, track, type Lead } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { Arrow, Button, EASE } from './ui';
+import { Arrow, Button } from './ui';
 
 const INPUT = 'w-full rounded-lg border border-rule bg-card px-3.5 py-2.5 text-[15px] outline-none transition-[border-color,box-shadow] placeholder:text-soft focus:border-ink/60 focus:shadow-[0_0_0_3px_rgb(18_18_18/0.06)]';
 
@@ -51,17 +50,16 @@ export function LeadForm({ kind, title, intro, submit, note, done, extra, childr
 
   return (
     <div className="rounded-xl border border-rule bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-8">
-      <AnimatePresence mode="wait" initial={false}>
-        {state === 'sent' ? (
-          <motion.div key="sent" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="py-10 text-center" role="status">
+      {state === 'sent' ? (
+          <div key="sent" className="enter py-10 text-center" role="status">
             <span className="mx-auto grid size-12 place-items-center rounded-full bg-alive/10 text-alive">
               <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
             <h3 className="mt-5 text-[24px] font-medium tracking-[-0.02em]">Thanks{name ? `, ${name}` : ''}.</h3>
             <p className="mx-auto mt-2 max-w-[36ch] text-mute">{done}</p>
-          </motion.div>
+          </div>
         ) : (
-          <motion.form key="form" exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }} onSubmit={onSubmit} noValidate>
+          <form key="form" onSubmit={onSubmit} noValidate>
             <h3 className="text-[24px] font-medium tracking-[-0.02em]">{title}</h3>
             <p className="mt-1.5 text-[15px] text-mute">{intro}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">{children}</div>
@@ -71,9 +69,8 @@ export function LeadForm({ kind, title, intro, submit, note, done, extra, childr
               <span className={cn('text-sm', error ? 'text-dead' : 'text-soft')} role={error ? 'alert' : undefined}>{error || note}</span>
             </div>
             <p className="mt-4 text-[12px] text-soft">We use these details only to reply to you. See our <a href="/privacy" className="underline decoration-rule underline-offset-2 hover:text-ink">Privacy Policy</a>.</p>
-          </motion.form>
+          </form>
         )}
-      </AnimatePresence>
     </div>
   );
 }

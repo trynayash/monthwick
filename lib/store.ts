@@ -1,7 +1,7 @@
 'use client';
 // The founder's numbers, kept in this browser only. The landing page and the workbench read and
 // write the same localStorage keys, so numbers typed here are already filled in when a tool opens.
-import { useSyncExternalStore } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { BLANK, BLANK_SIDE, CURRENCIES, RAISE_DAYS_DEFAULT, SAMPLE, SAMPLE_SIDE, num, type Currency, type Profile, type Side } from './model.ts';
 
 export interface Workbench { profile: Profile; side: Side; sample: boolean; ready: boolean }
@@ -74,8 +74,19 @@ function subscribe(listener: () => void): () => void {
 }
 const snapshot = (): Workbench => (state ??= load());
 
+/**
+ * The founder's numbers. The first render (on the server, and while the page hydrates) uses the empty
+ * profile, so the HTML matches. The catch-up to this browser's saved numbers is a transition: React spreads
+ * that re-render over short tasks instead of one long one that would hold up a slow phone. Later changes
+ * (typing in a field, another tab saving) apply at once.
+ */
 export function useWorkbench(): Workbench {
-  return useSyncExternalStore(subscribe, snapshot, () => SERVER_STATE);
+  const [s, setS] = useState<Workbench>(SERVER_STATE);
+  useEffect(() => {
+    startTransition(() => setS(snapshot()));
+    return subscribe(() => setS(snapshot()));
+  }, []);
+  return s;
 }
 
 export type NumberField = 'cash' | 'burn' | 'mrr' | 'growth';

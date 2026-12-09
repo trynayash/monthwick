@@ -82,7 +82,7 @@ One of those tools is the [tool name]. A founder opens it when they're [the mome
 
 I'm offering the first five sponsors one line inside a tool: your name, one sentence and a link, clearly labelled as a sponsor. $79 a month instead of $149, locked in for as long as you stay. No tracking pixels and no visitor data shared.
 
-Our traffic is public, so you can judge the numbers before you pay: https://www.monthwick.cv/stats
+Happy to send our traffic numbers so you can judge them before you pay.
 
 Here's the tool: https://www.monthwick.cv/tools/[tool id]
 
@@ -110,7 +110,7 @@ Monthwick is a free founder workbench. Its SAFE converter and round planner are 
 I'd like [Company] to be the one sponsor line on the [SAFE converter / round planner]: your name, one sentence and a link, clearly labelled. As one of the first five sponsors it's $79 a month, locked in. No tracking and no visitor data shared.
 
 The tool: https://www.monthwick.cv/tools/[safe or dilution]
-Our traffic, live: https://www.monthwick.cv/stats
+Traffic numbers: happy to send them.
 
 Would you like the slot?
 
@@ -155,7 +155,7 @@ Your startup program fits one moment exactly: [the tool and moment]. Three ways 
 - The [category] category, across all its tools: $299 a month
 - Headline partner, next to every founder's next moves and named in the weekly letter: $599 a month
 
-Traffic is public: https://www.monthwick.cv/stats
+Traffic numbers on request.
 
 Who's the right person to talk to about this?
 

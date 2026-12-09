@@ -1,10 +1,8 @@
 'use client';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { LaunchBanner } from './launch-banner';
-import { Arrow, Button, EASE, Mark } from './ui';
+import { Arrow, Button, Mark } from './ui';
 
 const LINKS = [
   { href: '/#how', label: 'How it works' },
@@ -16,10 +14,14 @@ const LINKS = [
 
 /** The site header. On the homepage it can carry a launch announcement above the bar. */
 export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}) {
-  const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  useMotionValueEvent(scrollY, 'change', v => setScrolled(v > 12));
+  useEffect(() => {
+    const on = () => setScrolled(scrollY > 12);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -38,7 +40,7 @@ export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}
             {LINKS.map(l => <a key={l.href} href={l.href} className="text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>
           <div className="flex shrink-0 items-center gap-1">
-            <Button href="/app" size="sm" onClick={() => track('cta', 'nav')}><span className="sm:hidden">Workbench</span><span className="hidden sm:inline">Open workbench</span> <Arrow className="max-[359px]:hidden" /></Button>
+            <Button href="/app" size="sm" data-cta="nav"><span className="sm:hidden">Workbench</span><span className="hidden sm:inline">Open workbench</span> <Arrow className="max-[359px]:hidden" /></Button>
             <button type="button" className="-mr-2 grid size-10 place-items-center rounded-lg hover:bg-mist md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d={open ? 'M3 3l10 10M13 3 3 13' : 'M2 5h12M2 11h12'} strokeLinecap="round" />
@@ -46,24 +48,17 @@ export function Nav({ banner }: { banner?: { lead: string; text: string } } = {}
             </button>
           </div>
         </div>
-        {/* Reading progress: a hairline that fills as the page is read */}
-        <motion.div aria-hidden="true" style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 -bottom-px h-px origin-left bg-ink/60" />
-        <AnimatePresence>
-          {open && (
-            <motion.nav
-              aria-label="Mobile"
-              initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="overflow-hidden border-t border-line md:hidden"
-            >
-              <div className="wrap py-2">
-                {LINKS.map(l => (
-                  <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center justify-between border-b border-line py-4 text-[17px] last:border-b-0">{l.label}<Arrow className="text-soft" /></a>
-                ))}
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+        {/* Reading progress: a hairline that fills as the page is read (a CSS scroll timeline, globals.css .read-progress) */}
+        <div aria-hidden="true" className="read-progress absolute inset-x-0 -bottom-px h-px origin-left bg-ink/60" />
+        <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out-expo md:hidden', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+          <nav aria-label="Mobile" hidden={!open} className="overflow-hidden border-t border-line">
+            <div className="wrap py-2">
+              {LINKS.map(l => (
+                <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center justify-between border-b border-line py-4 text-[17px] last:border-b-0">{l.label}<Arrow className="text-soft" /></a>
+              ))}
+            </div>
+          </nav>
+        </div>
       </header>
     </>
   );

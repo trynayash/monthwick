@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
-import { Caveat } from 'next/font/google';
+import { Caveat, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Arrival } from '@/components/arrival';
 import { ScrollReveal } from '@/components/scroll-reveal';
@@ -11,9 +9,13 @@ const TITLE = 'Monthwick: Free Startup Runway Calculator and Founder Tools';
 const DESCRIPTION =
   'Free startup runway calculator and 24 connected founder tools: know the month your cash runs out, if you are default alive, and when to start raising. No sign-up.';
 
+// Fonts are served from this site in their Latin subsets only, which hold every character the pages use
+// (the dotless ı that the flame sits on in "wick" included); anything rarer falls back to the system face.
+// That keeps the preloaded fonts small, which matters most on a phone on a slow connection.
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 // The hand: a handwritten secondary face, used only in the hero, like a pencil note on the drawing.
-// latin-ext carries the dotless ı that the flame sits on in "wick".
-const hand = Caveat({ subsets: ['latin', 'latin-ext'], weight: ['500', '700'], variable: '--font-caveat', display: 'swap' });
+const hand = Caveat({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-caveat', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -49,7 +51,7 @@ export const viewport: Viewport = { themeColor: '#fbfaf7', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${hand.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${hand.variable}`}>
       <body className="font-sans">{children}<Arrival /><ScrollReveal /></body>
     </html>
   );

@@ -35,7 +35,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/', headers: security },
-      { source: '/(sponsors|work|tools|methodology|about|stats|guides|privacy|terms)', headers: security },
+      { source: '/(sponsors|work|tools|methodology|about|guides|privacy|terms)', headers: security },
       { source: '/guides/:path*', headers: security },
       { source: '/compare/:path*', headers: security },
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },

@@ -1,6 +1,6 @@
 // Server-rendered building blocks for the content pages (/tools, /methodology, /about, /compare/*).
 // No motion wrappers: every word is in the first paint, for readers and for crawlers. Movement is CSS only
-// (globals.css: .rise on load; .sv as each section scrolls in, via components/scroll-reveal.tsx).
+// (globals.css: .rise on load; data-rv="up" as each section scrolls in, via components/scroll-reveal.tsx).
 import type { ReactNode } from 'react';
 import { Footer } from './closing';
 import { Nav } from './nav';
@@ -46,7 +46,7 @@ export function Hero({ crumbs, label, title, children }: { crumbs: [string, stri
 export function Section({ id, title, children, intro }: { id?: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-14 sm:py-20">
-      <div className="sv wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
+      <div data-rv="up" className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-16">
         <div>
           <h2 className="text-[clamp(22px,2.2vw,28px)] font-medium leading-tight tracking-[-0.025em] text-balance">{title}</h2>
           {intro && <div className="mt-3 text-[15px] leading-relaxed text-mute">{intro}</div>}

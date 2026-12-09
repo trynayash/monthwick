@@ -66,5 +66,3 @@ export function ordinal(n: number): string {
   return n.toLocaleString('en-US') + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-/** Round numbers worth a screenshot: every 100 up to 1,000, then every 1,000. */
-export const isMilestone = (n: number): boolean => n === 1 || (n < 1000 ? n % 100 === 0 : n % 1000 === 0);
