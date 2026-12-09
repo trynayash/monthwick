@@ -381,3 +381,23 @@ test('full backup: admin only, and the SQL restores every table and row into an 
   assert.equal((await copy.execute("SELECT email FROM subscribers WHERE email LIKE 'backup.%'")).rows[0].email, "backup.o'reilly@example.com");
   copy.close();
 });
+
+test('backup by email: refused while email is off, then sent once with the SQL attached, and a repeat run is skipped', async () => {
+  const off = await admin('/backup/email', { method: 'POST', body: {} });
+  assert.equal(off.status, 503);
+  assert.match((await off.json()).error, /Email is not set up/);
+  process.env.MAIL_TRANSPORT = 'json';
+  try {
+    const r = await admin('/backup/email', { method: 'POST', body: {} });
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.sent, true);
+    assert.equal(j.to, 'yashsuthar.dev@gmail.com');
+    assert.match(j.file, /^monthwick-backup-\d{4}-\d{2}-\d{2}\.sql$/);
+    const { emailBackup } = await import('../server/backup.js');
+    assert.deepEqual(await emailBackup({ skipIfRecent: true }), { skipped: true }); // the schedule delivered twice
+    const o = await (await admin('/overview')).json();
+    assert.ok(o.backupSentAt > Date.now() / 1000 - 60);
+    assert.equal(o.backupTo, 'yashsuthar.dev@gmail.com');
+  } finally { delete process.env.MAIL_TRANSPORT; }
+});

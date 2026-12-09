@@ -286,7 +286,7 @@ app.use('/admin/*', serveStatic({ root: './web' }));
 
 const A = new Hono();
 const HOSTED = !!env.VERCEL; // serverless: agent runs are started from a computer, not from the admin
-A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail.mailConfigured(), agent: existsSync(/*turbopackIgnore: true*/ env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, storage: db.STORAGE }));
+A.get('/overview', async c => c.json({ ...(await db.adminOverview()), mail: mail.mailConfigured(), backupTo: mail.ownerAddress(), agent: existsSync(/*turbopackIgnore: true*/ env.AGENT_FILE || 'data/agent.json'), hosted: HOSTED, storage: db.STORAGE }));
 A.get('/leads', async c => c.json(await db.listLeads({ status: c.req.query('status'), kind: c.req.query('kind') })));
 A.patch('/leads/:id', async c => { const b = await body(c); if (!['new', 'contacted', 'won', 'lost', 'spam'].includes(b.status)) throw new Bad('Unknown status.'); await db.setLeadStatus(Number(c.req.param('id')), b.status); return c.json({ ok: true }); });
 A.get('/passports', async c => c.json(await db.listPassports(100)));
@@ -299,6 +299,11 @@ A.get('/subscribers.csv', async c => {
 });
 
 // One-click full backup: the whole database as a restorable SQL script.
+// The same backup by email, now (the weekly schedule sends it on Mondays: app/api/backup-weekly).
+A.post('/backup/email', async c => {
+  const { emailBackup } = await import('./backup.js');
+  try { return c.json(await emailBackup()); } catch (e) { throw new Bad(e.message, 503); }
+});
 A.get('/backup.sql', async c => {
   const { sql } = await db.backupSql();
   const day = new Date().toISOString().slice(0, 10);

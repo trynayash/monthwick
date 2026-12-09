@@ -3,5 +3,21 @@
   "framework": "nextjs",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "functions": {
+    "app/api/backup-weekly/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "weekly-backup": {
+      "schedule": "0 6 * * 1",
+      "timezone": "Asia/Kolkata",
+      "function": "api/backup-weekly"
+    }
+  }
 }

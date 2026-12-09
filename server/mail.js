@@ -55,6 +55,12 @@ export function readUnsubToken(t) {
   return Buffer.from(e, 'base64url').toString('utf8');
 }
 
+/** An email to the owner with files attached (the weekly backup). Throws when email is off or sending fails. */
+export const ownerAddress = () => OWNER;
+export async function mailOwner(subject, text, attachments = []) {
+  await tx().sendMail({ from: FROM, to: OWNER, subject: `[Monthwick] ${subject}`, text, attachments });
+}
+
 export async function notifyOwner(subject, text) {
   if (!mailConfigured()) return false;
   try { await tx().sendMail({ from: FROM, to: OWNER, subject: `[Monthwick] ${String(subject).replace(/\s+/g, ' ').slice(0, 200)}`, text }); return true; }

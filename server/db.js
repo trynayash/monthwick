@@ -335,7 +335,8 @@ export async function adminOverview() {
     topKeys('tool_open_by', 30, 40),
     topKeys('publish_by', 30, 40)
   ]);
-  return { ...stats, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace, sources: sourceTable(arrivals, opensBySource, publishBySource) };
+  const backupSentAt = await backupLastSent();
+  return { ...stats, backupSentAt, leadsNew, leadsTotal, draftsPending, emailsSentToday, prospects, sponsorsActive: sponsors.length, events30d, toolOpenSeries, passportSeries, topTools, visitorSeries, coffeeByPlace, sources: sourceTable(arrivals, opensBySource, publishBySource) };
 }
 
 /** Arrivals, tool opens and published passports per traffic channel, for the admin's "Where visitors come from". */
@@ -386,8 +387,10 @@ export async function backupSql() {
   const tables = objects.filter(o => o.type === 'table');
   const out = [`-- Monthwick full backup, ${new Date().toISOString()}`, `-- ${tables.length} tables. Restore into an empty database.`, 'PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;'];
   for (const t of tables) out.push(t.sql + ';');
+  const counts = {};
   for (const t of tables) {
     const r = await client.execute(`SELECT * FROM ${id(t.name)}`);
+    counts[t.name] = r.rows.length;
     if (!r.rows.length) continue;
     out.push(`-- ${t.name}: ${r.rows.length} rows`);
     const cols = r.columns.map(id).join(', ');
@@ -395,5 +398,9 @@ export async function backupSql() {
   }
   for (const o of objects.filter(o => o.type !== 'table')) out.push(o.sql + ';');
   out.push('COMMIT;', '');
-  return { sql: out.join('\n'), tables: tables.length };
+  return { sql: out.join('\n'), tables: tables.length, counts };
 }
+
+/** When the last backup email went out (unix seconds), kept in counters so the weekly run never doubles up. */
+export const backupLastSent = async () => Number((await db.prepare(`SELECT n FROM counters WHERE name = 'backup_sent_at'`).get())?.n || 0);
+export const markBackupSent = () => db.prepare(`INSERT INTO counters (name, n) VALUES ('backup_sent_at', ?) ON CONFLICT(name) DO UPDATE SET n = excluded.n`).run(Math.floor(Date.now() / 1000));
