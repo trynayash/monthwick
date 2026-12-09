@@ -91,7 +91,7 @@ export function Hero() {
           </motion.div>
         </div>
         {/* The drawing is almost square, so its width is capped by the screen height as well: it never pushes the hero past the fold. */}
-        <div className="mx-auto w-full max-w-[min(100%,max(270px,calc(100svh-400px)))] sm:order-3 sm:max-w-[480px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
+        <div className="mx-auto -mt-6 w-full max-w-[min(100%,max(270px,calc(100svh-400px)))] sm:order-3 sm:mt-0 sm:max-w-[480px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mr-0 lg:max-w-[min(100%,calc((100svh-210px)*0.92))]">
           <CandleFigure />
         </div>
         <div className="sm:order-2 sm:-mt-4 lg:order-none lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
