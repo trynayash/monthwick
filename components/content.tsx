@@ -21,8 +21,8 @@ export function Crumbs({ items }: { items: [string, string?][] }) {
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-soft">
       {items.map(([label, href], i) => (
         <span key={label} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden="true" className="text-rule">/</span>}
           {href ? <a href={href} className="hover:text-ink">{label}</a> : <span aria-current="page" className="text-ink">{label}</span>}
+          {i < items.length - 1 && <span aria-hidden="true" className="text-soft">/</span>}
         </span>
       ))}
     </nav>
@@ -90,9 +90,11 @@ export const link = 'text-ink underline decoration-rule underline-offset-4 hover
 export function Table({ caption, head, rows, min = 520, mark, note }: { caption: string; head: string[]; rows: [string, ...string[]][]; min?: number; mark?: [number, number]; note?: string }) {
   return (
     <>
+      {/* The visible caption sits outside the scroll area so it wraps to the screen, not to the table's width. */}
+      <p aria-hidden="true" className="mb-3 text-[14px] text-mute">{caption}</p>
       <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
         <table className="w-full border-collapse text-left text-[15px] tabular-nums" style={{ minWidth: min }}>
-          <caption className="mb-3 text-left text-[14px] text-mute">{caption}</caption>
+          <caption className="sr-only">{caption}</caption>
           <thead><tr className="border-b border-ink">{head.map((h, i) => <th key={h} scope="col" className={`py-2.5 pr-4 font-medium${i ? ' pl-2 text-right' : ' sticky left-0 z-[1] bg-paper'}`}>{h}</th>)}</tr></thead>
           <tbody>{rows.map(([r, ...cells], ri) => (
             <tr key={r} className="border-b border-line transition-colors hover:bg-mist/60"><th scope="row" className="sticky left-0 z-[1] bg-paper py-2.5 pr-4 font-medium text-ink">{r}</th>{cells.map((c, i) => {
