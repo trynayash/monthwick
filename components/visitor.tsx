@@ -64,18 +64,18 @@ export function WelcomeToast() {
           transition={{ duration: 0.5, ease: EASE }}
           className="group fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[75] overflow-hidden rounded-xl border border-line bg-card text-ink shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]"
         >
-          <div className="flex items-center gap-4 p-4 pr-12">
+          <div className="flex items-center gap-3 p-2.5 pr-11 sm:gap-4 sm:p-4 sm:pr-12">
             <span className="shrink-0 rounded-lg bg-night p-[5px]">
-              <FlapRow text={digits} run height={digits.length > 6 ? '20px' : '26px'} label={`Visitor ${digits}`} />
+              <FlapRow text={digits} run height={digits.length > 6 ? '18px' : '22px'} label={`Visitor ${digits}`} />
             </span>
             <div className="min-w-0">
               <p className="text-[14.5px] font-medium leading-snug tracking-tight">You&apos;re our {ordinal(n)} visitor.</p>
-              <p className="mt-0.5 text-[13px] leading-snug text-mute">
+              <p className="mt-0.5 hidden text-[13px] leading-snug text-mute sm:block">
                 {isMilestone(n) ? 'A round number. Worth a screenshot.' : 'Welcome to Monthwick. Thanks for stopping by.'}
               </p>
             </div>
           </div>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-md text-soft transition-colors hover:bg-mist hover:text-ink">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 sm:right-2.5 sm:top-2.5 sm:translate-y-0 place-items-center rounded-md text-soft transition-colors hover:bg-mist hover:text-ink">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" strokeLinecap="round" /></svg>
           </button>
           {!reduce && <span aria-hidden="true" onAnimationEnd={() => setOpen(false)} className="toast-life absolute inset-x-0 bottom-0 h-px bg-ink" />}
