@@ -7,10 +7,10 @@ import { Arrow, Button, EASE, Flame, Label, Streak } from './ui';
 
 const WORDS = ['How', 'many', 'months', 'are', 'left', 'on', 'your'];
 
-function Word({ children, i }: { children: React.ReactNode; i: number }) {
+function Word({ children, i, className = '' }: { children: React.ReactNode; i: number; className?: string }) {
   const reduce = useReducedMotion();
   return (
-    <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+    <span className={`inline-block overflow-hidden pb-[0.1em] align-bottom ${className}`}>
       <motion.span className="inline-block" initial={reduce ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.05 + i * 0.05, ease: EASE }}>
         {children}
       </motion.span>
@@ -32,19 +32,21 @@ function Wick() {
   );
 }
 
-/** A pencil note in the margin, with a hand-drawn arrow. */
+/** A pencil note in the margin, with a hand-drawn arrow. The caller sets its display, so it shows only where it fits. */
 function Note({ children, className, arrow }: { children: React.ReactNode; className?: string; arrow: 'down' | 'left' }) {
   return (
-    <span className={`pointer-events-none inline-flex select-none items-end gap-1 font-hand text-[21px] font-medium leading-none text-mute ${className ?? ''}`} aria-hidden="true">
+    <span className={`pointer-events-none select-none items-center gap-1.5 font-hand text-[21px] font-medium leading-none text-mute ${className ?? ''}`} aria-hidden="true">
       {arrow === 'left' && (
-        <svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="mb-1 shrink-0">
-          <path d="M33 4C24 15 13 16 3 12" /><path d="M8 7 3 12l6 3" />
+        // A pencil swoosh that ends pointing left, at the button; the head follows the curve's last direction.
+        <svg width="40" height="22" viewBox="0 0 40 22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mt-1 shrink-0">
+          <path d="M38 5C31 15 19 17 6 13" /><path d="M12.8 9.5 6 13l5.4 5.4" />
         </svg>
       )}
-      <span className="-rotate-2">{children}</span>
+      <span className="-rotate-2 pb-0.5">{children}</span>
       {arrow === 'down' && (
-        <svg width="22" height="28" viewBox="0 0 22 28" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="-mb-3 shrink-0">
-          <path d="M3 2c10 2 15 10 12 24" /><path d="M10 21l5 5 4-6" />
+        // Curls down and to the right, towards the fields below the note.
+        <svg width="24" height="30" viewBox="0 0 24 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="-mb-3 shrink-0 self-end">
+          <path d="M3 3c9 1 15 8 13 23" /><path d="M10.6 20.8 16 26l4.4-6" />
         </svg>
       )}
     </span>
@@ -79,14 +81,14 @@ export function Hero() {
             <span className="sr-only">How many months are left on your wick?</span>
             <span aria-hidden="true">
               {WORDS.map((w, i) => <Word key={w} i={i}>{w}&nbsp;</Word>)}
-              <Word i={WORDS.length}><Wick /></Word>
+              <Word i={WORDS.length} className="-mt-[0.35em] pt-[0.35em] -mr-[0.12em] pr-[0.12em]"><Wick /></Word>
             </span>
           </h1>
           <motion.p {...fade(0.5)} className="mt-6 hidden max-w-[48ch] text-[clamp(16.5px,1.3vw,18.5px)] leading-relaxed text-mute text-pretty sm:block">
             Four numbers give you the month your cash runs out, whether you are default alive, and the three moves that change it. Then 24 tools pick up the same numbers.
           </motion.p>
           <motion.div {...fade(0.4)} className="sm:hidden">
-            <Note arrow="down" className="mt-4 pl-1">start here, it takes twenty seconds</Note>
+            <Note arrow="down" className="mt-4 inline-flex pl-1">start here, it takes twenty seconds</Note>
             <QuickNumbers className="mt-2" />
           </motion.div>
         </div>
@@ -100,8 +102,11 @@ export function Hero() {
           </motion.p>
           <motion.div {...fade(0.62)} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-0 lg:mt-8">
             <Button href="#instrument" size="lg" className="relative" onClick={() => track('cta', 'hero')}><Streak />Measure your wick <Arrow /></Button>
-            <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
-            <Note arrow="left" className="hidden xl:inline-flex">free, and no sign-up</Note>
+            {/* The link and its note wrap as one, so the arrow always has the link beside it. */}
+            <span className="flex items-center gap-x-6">
+              <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
+              <Note arrow="left" className="hidden min-[390px]:inline-flex sm:hidden xl:inline-flex">free, and no sign-up</Note>
+            </span>
           </motion.div>
           <motion.dl {...fade(0.75)} className="mt-10 grid max-w-[640px] grid-cols-2 border-t border-line sm:grid-cols-4 lg:mt-12">
             {SPEC.map(([k, v], i) => (

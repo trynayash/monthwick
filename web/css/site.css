@@ -275,6 +275,8 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 /* Passport card */
 .pcard { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px 26px 0; box-shadow: var(--shadow-2); overflow: hidden; }
 .pcard .pc-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.pcard .pc-top > div { min-width: 0; } .pcard .pc-top .stamp { flex: none; }
+.pcard .eyebrow { white-space: nowrap; }
 .pcard .eyebrow { margin-bottom: 14px; }
 .pcard h3 { font-size: 34px; letter-spacing: -.045em; line-height: 1; }
 .pcard .one { margin-top: 10px; color: var(--mut); font-size: 15px; max-width: 40ch; }
@@ -283,7 +285,7 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 .pcard .pc-grid > div:nth-child(odd) { border-right: 1px solid var(--line); }
 .pcard .pc-grid small { display: block; font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
 .pcard .pc-grid b { display: block; margin-top: 6px; font-size: 26px; font-weight: 500; letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pcard .pc-foot { display: flex; justify-content: space-between; margin: 0 -26px; padding: 12px 26px; font: 500 11.5px var(--mono); color: var(--mut); background: var(--alu); }
+.pcard .pc-foot { display: flex; justify-content: space-between; align-items: center; margin: 0 -26px; padding: 12px 26px; font: 500 11.5px var(--mono); color: var(--mut); background: var(--alu); }
 .pcard .pc-foot .brand { font: 600 12.5px var(--sans); gap: 6px; }
 .pcard .pc-foot .mark { width: 14px; height: 14px; }
 .stamp { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 999px; font: 600 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; }
@@ -1044,3 +1046,19 @@ body.app-mode { background: var(--bg); }
 @media (max-width: 480px) { .banner { flex-wrap: wrap; } .banner .end { margin-left: 0; } }
 /* The keyboard hints in the search palette mean nothing without a keyboard. */
 @media (hover: none) and (pointer: coarse) { .pal .ft { display: none; } }
+/* Narrow cards: the verdict stamp goes above the name, so the eyebrow and the name get the full width. */
+@media (max-width: 480px) { .pcard .pc-top { flex-direction: column-reverse; gap: 12px; } .pcard { padding: 20px 20px 0; } .pcard .pc-grid, .pcard .pc-foot { margin-left: -20px; margin-right: -20px; } .pcard .pc-grid > div, .pcard .pc-foot { padding-left: 20px; padding-right: 20px; } .pcard h3 { font-size: 30px; } }
+/* The result peek on tool pages (phones and small tablets only). */
+.peek { display: none; }
+@media (max-width: 960px) {
+  .peek { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; border-radius: 14px; background: var(--ink); color: #fff; box-shadow: 0 12px 30px -12px rgba(10,10,11,.55); text-align: left;
+    opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .3s var(--ee), transform .4s var(--ee); }
+  .peek.on { opacity: 1; transform: none; pointer-events: auto; }
+  .peek .pk-l { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .peek b { font-size: 17px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+  .peek .pk-s { flex: 1; min-width: 0; font-size: 13px; color: rgba(255,255,255,.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .peek .ar { margin-left: auto; }
+  body.side-open .peek { opacity: 0; pointer-events: none; }
+}
+.ar.dn { transform: rotate(90deg); }
+body:has(.peek.on) .vtoast { opacity: 0; pointer-events: none; transition: opacity .2s; }

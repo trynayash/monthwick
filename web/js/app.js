@@ -458,8 +458,20 @@ function renderTool(id) {
       </div></section>` : ''}
       <section class="card out"><div id="toolOut"></div>${BOOK_TOOLS.has(t.id) ? bookLine('tool-' + t.id) : ''}${toolSponsor(t)}</section>
     </div>
-    <div class="related">${TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<a href="${toolHref(x.id)}">${esc(x.short)}<span>${esc((() => { try { return x.mini(store.P, store.m)[0]; } catch (e) { return ''; } })())}</span></a>`).join('')}</div>`;
+    <div class="related">${TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<a href="${toolHref(x.id)}">${esc(x.short)}<span>${esc((() => { try { return x.mini(store.P, store.m)[0]; } catch (e) { return ''; } })())}</span></a>`).join('')}</div>
+    ${hasIn ? `<button class="peek" type="button" data-act="peek" aria-label="Jump to the result"><span class="pk-l">Result</span><b id="peekV">–</b><span class="pk-s" id="peekS"></span><span class="ar dn">→</span></button>` : ''}`;
+  watchPeek();
   refreshTool();
+}
+/* On phones the inputs come first and the result sits below them. While the result is still below the
+   screen, a small bar at the bottom shows its headline figure live, and a tap scrolls down to it. */
+let peekIO = null;
+function watchPeek() {
+  peekIO?.disconnect(); peekIO = null;
+  const pk = $('.peek'), out = $('#toolOut')?.closest('section');
+  if (!pk || !out || !('IntersectionObserver' in window)) return;
+  peekIO = new IntersectionObserver(([e]) => pk.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top > 0), { rootMargin: '0px 0px -25% 0px' });
+  peekIO.observe(out);
 }
 function refreshTool() {
   const t = tool(route.id); if (!t) return;
@@ -467,6 +479,7 @@ function refreshTool() {
   const y = window.scrollY;
   out.innerHTML = t.out(store.P, store.m);
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  if ($('#peekV')) { let mi = ['–', '']; try { mi = t.mini(store.P, store.m) || mi; } catch (e) {} $('#peekV').textContent = mi[0] ?? '–'; $('#peekS').textContent = mi[1] ?? ''; }
 }
 
 /* ---------- Data changes ---------- */
@@ -572,6 +585,7 @@ async function onAct(act, el, e) {
     case 'edit': openSheet(); break;
     case 'copy-pass': copyText(passportUrl(passData(P, m))); track('passport_copy'); break;
     case 'start-own': store.clear(); refresh(true); openSheet(); break;
+    case 'peek': { const out = $('#toolOut')?.closest('section'); if (out) scrollToEl(out); break; }
     case 'sample-load': store.loadSample(); refresh(true); closeLayer(); toast('Sample numbers loaded'); break;
     case 'clear': if (confirmClear()) { store.clear(); refresh(true); openSheet(); } break;
     case 'close': closeLayer(); break;

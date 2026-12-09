@@ -317,11 +317,12 @@ export function readField(el) {
 export function passData(p, o, S = store.S) {
   const st = S.passport || {}, on = k => (st[k] ?? 'Yes') === 'Yes';
   const d = { v: 1, n: p.name, o: p.oneLiner, s: p.stage, c: p.cur, t: ymd(today()) };
-  if (on('rev')) d.r = p.mrr;
-  if (on('gr')) d.g = p.growth;
+  if (on('rev') && !o.empty) d.r = p.mrr;
+  if (on('gr') && !o.empty) d.g = p.growth;
   if (on('cu') && p.customers > 0) d.u = p.customers; // an empty field is not a claim of zero customers
-  if (on('rw')) d.w = isFinite(o.flat) ? +o.flat.toFixed(1) : -1;
-  if (on('al')) d.a = o.alive ? 1 : 0;
+  // With no money numbers yet there is nothing to claim: no runway, no verdict (not "Cash positive, default alive").
+  if (on('rw') && !o.empty) d.w = isFinite(o.flat) ? +o.flat.toFixed(1) : -1;
+  if (on('al') && !o.empty) d.a = o.alive ? 1 : 0;
   if (on('ra') && p.raise > 0) d.ra = p.raise;
   return d;
 }
@@ -345,7 +346,8 @@ export function passCells(d) {
   if (d.u != null) cells.push(['Paying customers', num(d.u).toLocaleString(LOC(c))]);
   if (d.w != null) cells.push(['Runway', num(d.w) < 0 ? 'Cash positive' : num(d.w).toFixed(1) + ' months']);
   if (d.ra != null) cells.push(['Raising', money(num(d.ra), true, c)]);
-  if (cells.length % 2) cells.push(['Stage', esc(d.s || '–')]);
+  if (!cells.length) cells.push(['Stage', esc(d.s || '–')], ['Runway', '–']);
+  else if (cells.length % 2) cells.push(['Stage', esc(d.s || '–')]);
   return cells;
 }
 export const MARK = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0a0a0b"/><path d="M12 11.6v6.9M7.5 18.5h9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="square"/><rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)"/></svg>`;
