@@ -177,7 +177,8 @@ export const GUIDES = {
       ['Does this work for a shop or agency?', 'Yes. Any business with monthly spending and paying customers can use it; treat "customer" as an order or client if that fits better.']
     ],
     sources: [],
-    related: ['pricing', 'alive', 'unit', 'goal']
+    related: ['pricing', 'alive', 'unit', 'goal'],
+    reading: [['How many customers do you need to break even? Tables by spending, price and growth', '/guides/break-even-customers']]
   },
 
   pricing: {
@@ -291,7 +292,7 @@ export const GUIDES = {
     ],
     sources: [],
     related: ['safe', 'raiseamt', 'deck', 'passport'],
-    reading: [['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
+    reading: [['The option pool shuffle: what a pool top-up costs founders', '/guides/option-pool-shuffle'], ['SAFE dilution table: ownership by amount and cap', '/guides/safe-dilution']]
   },
 
   safe: {

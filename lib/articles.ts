@@ -59,6 +59,16 @@ export const ARTICLES: Article[] = [
     description: 'CAC payback = CAC ÷ (revenue per customer × gross margin). Tables of payback by CAC and price, LTV:CAC by churn and payback, and the churn 3× requires.',
     published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/unit.png', about: ['CAC payback', 'LTV to CAC ratio', 'unit economics'], tool: 'unit',
   },
+  {
+    path: '/guides/break-even-customers', title: 'How Many Customers Do You Need to Break Even? Tables', short: 'Customers to break even',
+    description: 'Customers to break even = monthly spending ÷ revenue per customer. Tables of customers needed by spending and price, and months to break even by growth.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/breakeven.png', about: ['break-even point', 'startup profitability', 'customers needed'], tool: 'breakeven',
+  },
+  {
+    path: '/guides/option-pool-shuffle', title: 'Option Pool Shuffle: What a Pool Top-Up Costs Founders', short: 'Option pool shuffle',
+    description: 'How a pre-money option pool top-up dilutes founders: the formula, tables of top-up and founder ownership by pool and stake, and the effective valuation.',
+    published: '2026-12-09', updated: '2026-12-09', image: '/og/tool/dilution.png', about: ['option pool shuffle', 'employee option pool', 'dilution'], tool: 'dilution',
+  },
 ];
 
 export const article = (path: string): Article => {

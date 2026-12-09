@@ -1,6 +1,6 @@
 // Data for the /guides articles, computed at build time from the same formulas the tools use.
 // test/guides.test.js checks these against the workbench's own tools.
-import { BLANK, RAISE_DAYS_DEFAULT, neededGrowth, type Profile } from './model.ts';
+import { BLANK, RAISE_DAYS_DEFAULT, neededGrowth, round, type Profile } from './model.ts';
 
 /** Fully loaded monthly cost of one hire. */
 export const loadedMonthly = (salary: number, onCostPct = 25): number => (salary * (1 + onCostPct / 100)) / 12;
@@ -144,3 +144,44 @@ export const UNIT = {
   paybacks: [3, 6, 12, 18, 24],
   example: { cac: 1_000, arpa: 100, churn: 0.03 },
 } as const;
+
+/* ---------- Break-even ---------- */
+/** Paying customers needed for revenue to cover monthly spending, as the break-even tool computes it. */
+export const customersToBreakEven = (spend: number, arpa: number): number => (arpa > 0 ? Math.ceil(spend / arpa) : Infinity);
+
+/** Months until revenue covers spending if revenue compounds monthly and spending holds still, as in the tool. */
+export const monthsToBreakEven = (spend: number, mrr: number, growth: number): number =>
+  mrr >= spend ? 0 : mrr > 0 && growth > 0 ? Math.log(spend / mrr) / Math.log(1 + growth) : Infinity;
+
+export const BREAK = {
+  spends: [20_000, 50_000, 100_000, 200_000],
+  arpas: [25, 50, 100, 250, 1_000],
+  /** Revenue today as a share of spending. */
+  coverage: [0.1, 0.25, 0.5, 0.75],
+  growths: [0.03, 0.05, 0.1, 0.15, 0.2],
+  priceRise: 0.2,
+  example: { customers: 200, arpa: 100, spend: 70_000, growth: 0.05 },
+} as const;
+
+/* ---------- Option pool ---------- */
+/** The round planner's maths: investors buy in, and the pool is topped up before the money so it is `target` of the company after. */
+export const poolRound = (raise: number, pre: number, own: number, esop: number, target: number) =>
+  round({ ...BLANK, raise, pre, own: own * 100, esop: esop * 100 }, target * 100);
+
+export const POOL = {
+  targets: [0.05, 0.1, 0.15, 0.2],
+  /** Investor stake from raise ÷ post-money. */
+  stakes: [0.1, 0.15, 0.2, 0.25],
+  existing: [0, 0.05, 0.1],
+  /** Founders own everything not in the existing pool, in the tables. */
+  example: { raise: 1_500_000, pre: 8_000_000, own: 0.85, esop: 0.05, target: 0.1 },
+} as const;
+
+/** For comparison: the same pool added after the money, so investors are diluted by the top-up too. Not what the planner models. */
+export function postMoneyPool(raise: number, pre: number, own: number, esop: number, target: number): { founders: number; investors: number } {
+  const inv = raise / (pre + raise), pool = esop * (1 - inv), d = pool < target ? (1 - target) / (1 - pool) : 1;
+  return { founders: own * (1 - inv) * d, investors: inv * d };
+}
+
+/** Pre-money valuation existing holders effectively get once the top-up is counted against them. */
+export const effectivePre = (raise: number, pre: number, topUp: number): number => pre - topUp * (pre + raise);
