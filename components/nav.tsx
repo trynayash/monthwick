@@ -28,7 +28,17 @@ export function Nav() {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper">Skip to content</a>
-      <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent')}>
+      {/* Behind the open phone menu: dims the page so it does not read as more menu, and closes the menu on tap. */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            aria-hidden="true" onClick={() => setOpen(false)}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-40 bg-black/45 md:hidden dark:bg-black/75"
+          />
+        )}
+      </AnimatePresence>
+      <header className={cn('fixed inset-x-0 top-0 z-50 border-b transition-[background,border-color] duration-300', scrolled || open ? 'border-line bg-paper sm:bg-paper/90 sm:backdrop-blur-md' : 'border-transparent')}>
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
