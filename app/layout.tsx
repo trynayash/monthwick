@@ -4,6 +4,7 @@ import { GeistMono } from 'geist/font/mono';
 import { Caveat } from 'next/font/google';
 import './globals.css';
 import { Arrival } from '@/components/arrival';
+import { ScrollReveal } from '@/components/scroll-reveal';
 
 const SITE = (process.env.BASE_URL || 'https://www.monthwick.cv').replace(/\/$/, '');
 const TITLE = 'Monthwick: Free Startup Runway Calculator and Founder Tools';
@@ -49,7 +50,7 @@ export const viewport: Viewport = { themeColor: '#fbfaf7', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${hand.variable}`}>
-      <body className="font-sans">{children}<Arrival /></body>
+      <body className="font-sans">{children}<Arrival /><ScrollReveal /></body>
     </html>
   );
 }

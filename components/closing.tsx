@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError, EMAIL_RE, subscribe, track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { FAQ } from '@/lib/faq';
-import { Arrow, Button, EASE, Flame, Heading, Label, Mark, Reveal } from './ui';
+import { Arrow, Button, EASE, Flame, Heading, Label, Mark, Reveal, Streak } from './ui';
 import { VisitorCounter } from './visitor';
 
 export function Faq() {
@@ -82,7 +82,7 @@ export function Closing() {
         </div>
         <Heading className="mt-10 max-w-[18ch] text-[clamp(38px,6vw,84px)] leading-[0.98]">Find out how many months you have.</Heading>
         <Reveal delay={0.1} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Button href="#instrument" variant="light" size="lg" onClick={() => track('cta', 'closing')}>Measure your wick <Arrow /></Button>
+          <Button href="#instrument" variant="light" size="lg" className="relative" onClick={() => track('cta', 'closing')}><Streak />Measure your wick <Arrow /></Button>
           <Button href="/app" variant="dark" size="lg" onClick={() => track('cta', 'closing-workbench')}>Open the workbench</Button>
         </Reveal>
 

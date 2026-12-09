@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { cn } from '@/lib/cn';
 import { useWorkbench } from '@/lib/store';
 
-export const EASE = [0.16, 1, 0.3, 1] as const;
+// One curve for every entrance: fast out, long gentle settle.
+export const EASE = [0.22, 1, 0.36, 1] as const;
 export const INK = '#121212';
 export const LINE = '#d6d1c6';
 
@@ -21,7 +22,7 @@ export function Mark({ invert = false, className }: { invert?: boolean; classNam
 
 export function Arrow({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={cn('size-3.5 shrink-0 transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-0.5', className)}>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={cn('size-3.5 shrink-0 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5 group-hover/btn:translate-x-0.5 group-hover/link:translate-x-0.5', className)}>
       <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -84,7 +85,7 @@ export function Heading({ children, as: Tag = 'h2', className, delay = 0 }: { ch
         whileInView="shown"
         viewport={{ once: true, margin: '0px 0px -8% 0px' }}
       >
-        <motion.span className="block" variants={{ hidden: { y: '105%' }, shown: { y: 0 } }} transition={{ duration: 1, delay, ease: EASE }}>
+        <motion.span className="block" variants={{ hidden: { y: '105%' }, shown: { y: 0 } }} transition={{ duration: 0.75, delay, ease: EASE }}>
           {children}
         </motion.span>
       </motion.span>
@@ -94,20 +95,46 @@ export function Heading({ children, as: Tag = 'h2', className, delay = 0 }: { ch
 
 /* ---------- Motion helpers ---------- */
 /** Fades and lifts its content into place the first time it scrolls into view. */
-export function Reveal({ children, delay = 0, className, as = 'div', y = 18 }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'li' | 'section' | 'p'; y?: number }) {
+export function Reveal({ children, delay = 0, className, as = 'div', y = 10 }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'li' | 'section' | 'p'; y?: number }) {
   const reduce = useReducedMotion();
   const Tag = motion[as];
   return (
     <Tag
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { opacity: 0, y, filter: 'blur(4px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      transition={{ duration: 0.6, delay, ease: EASE }}
     >
       {children}
     </Tag>
   );
+}
+
+/** Children rise into place one after another, 60ms apart, the first time the group scrolls into view. */
+export function Stagger({ children, className, as = 'div', gap = 0.06, delay = 0 }: { children: ReactNode; className?: string; as?: 'div' | 'ul' | 'ol' | 'dl'; gap?: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  return (
+    <Tag className={className} initial={reduce ? false : 'hidden'} whileInView="shown" viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+      variants={{ hidden: {}, shown: { transition: { staggerChildren: gap, delayChildren: delay } } }}>
+      {children}
+    </Tag>
+  );
+}
+/** One item of a Stagger group. */
+export function Item({ children, className, as = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'li' | 'a' | 'article' }) {
+  const Tag = motion[as];
+  return (
+    <Tag className={className} variants={{ hidden: { opacity: 0, y: 10, filter: 'blur(4px)' }, shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.55, ease: EASE } } }}>
+      {children}
+    </Tag>
+  );
+}
+
+/** A light that runs around a button's border, like a lit fuse. Put it inside a relatively positioned, rounded element. */
+export function Streak() {
+  return <span aria-hidden="true" className="streak" />;
 }
 
 /** A full-width hairline that draws itself from the left, with registration marks where it meets the rails. */
@@ -121,7 +148,7 @@ export function Rule({ className, dark = false }: { className?: string; dark?: b
         initial={reduce ? false : { scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
-        transition={{ duration: 1.4, ease: EASE }}
+        transition={{ duration: 1.1, ease: EASE }}
       />
       {(['left-0', 'right-0'] as const).map(side => (
         <span key={side} className={cn('absolute top-0 hidden size-[11px] -translate-y-1/2 xl:block', side === 'left-0' ? '-translate-x-1/2' : 'translate-x-1/2', side)}>

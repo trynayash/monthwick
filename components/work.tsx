@@ -4,7 +4,7 @@ import { boot, track } from '@/lib/api';
 import { metrics, money, monthsShort, pct, verdict } from '@/lib/model';
 import { useWorkbench } from '@/lib/store';
 import { Field, LeadForm } from './forms';
-import { Heading, Label, Reveal, Rule } from './ui';
+import { Arrow, Heading, Label, Reveal, Rule } from './ui';
 
 const SERVICES: [string, string][] = [
   ['Fundraise prep', 'Financial model, deck, investor list and data room, ready for the first meeting.'],
@@ -53,7 +53,7 @@ export function WorkPage() {
             {booking && (
               <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-6 text-[15px]">
                 <span className="text-mute">Need eyes on your numbers first?</span>
-                <a href={booking} target="_blank" rel="noopener" onClick={() => track('book', 'work')} className="font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">Book a 15-min review →</a>
+                <a href={booking} target="_blank" rel="noopener" onClick={() => track('book', 'work')} className="group/link font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink">Book a 15-min review <Arrow className="ml-1 inline-block align-[-2px]" /></a>
               </li>
             )}
           </ol>

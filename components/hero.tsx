@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { track } from '@/lib/api';
 import { CandleFigure } from './candle-figure';
 import { QuickNumbers } from './instrument';
-import { Arrow, Button, EASE, Flame, Label } from './ui';
+import { Arrow, Button, EASE, Flame, Label, Streak } from './ui';
 
 const WORDS = ['How', 'many', 'months', 'are', 'left', 'on', 'your'];
 
@@ -11,7 +11,7 @@ function Word({ children, i }: { children: React.ReactNode; i: number }) {
   const reduce = useReducedMotion();
   return (
     <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
-      <motion.span className="inline-block" initial={reduce ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.05 + i * 0.055, ease: EASE }}>
+      <motion.span className="inline-block" initial={reduce ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.05 + i * 0.05, ease: EASE }}>
         {children}
       </motion.span>
     </span>
@@ -63,9 +63,9 @@ const CELL = ['pr-4', 'border-l pl-4', 'pr-4 sm:border-l sm:pl-4', 'border-l pl-
 export function Hero() {
   const reduce = useReducedMotion();
   const fade = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 12 },
+    initial: reduce ? false : { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.9, delay, ease: EASE },
+    transition: { duration: 0.6, delay, ease: EASE },
   });
   return (
     // On laptops and up the hero is one screen tall: content centred under the 64px bar, nothing past the fold.
@@ -99,7 +99,7 @@ export function Hero() {
             Type your cash, spend, revenue and growth. You get the month your cash runs out, whether you are default alive, and 24 tools that pick up the same numbers.
           </motion.p>
           <motion.div {...fade(0.62)} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-0 lg:mt-8">
-            <Button href="#instrument" size="lg" onClick={() => track('cta', 'hero')}>Measure your wick <Arrow /></Button>
+            <Button href="#instrument" size="lg" className="relative" onClick={() => track('cta', 'hero')}><Streak />Measure your wick <Arrow /></Button>
             <Button href="/app" variant="text" onClick={() => track('cta', 'hero-workbench')}>Open the workbench</Button>
             <Note arrow="left" className="hidden xl:inline-flex">free, and no sign-up</Note>
           </motion.div>

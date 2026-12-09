@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ContentPage, Cta, Hero, Section, link } from '@/components/content';
 import { ARTICLES } from '@/lib/articles';
 import { ORG, SITE, ld } from '@/lib/guides';
+import { Arrow, Item, Stagger } from '@/components/ui';
 
 const TITLE = 'Startup Finance Guides: Runway, Hiring and Fundraising';
 const DESCRIPTION = 'Original analysis for founders, computed from the same model as Monthwick\'s free tools: the runway cost of a hire, growth to be default alive, when to raise.';
@@ -27,15 +28,15 @@ export default function Page() {
         <p>Each guide answers one question with tables you can read off, computed from the same model as the <a className={link} href="/tools">free tools</a>. The numbers are checked by tests against the tools, so a guide never says something the tool does not.</p>
       </Hero>
       <Section title="All guides">
-        <ul className="border-t border-line">
+        <Stagger as="ul" className="border-t border-line">
           {ARTICLES.map(a => (
-            <li key={a.path} className="border-b border-line py-5">
-              <h2 className="text-[19px] font-medium tracking-[-0.015em] text-ink"><a className="hover:underline" href={a.path}>{a.short}</a></h2>
+            <Item as="li" key={a.path} className="border-b border-line py-5">
+              <h2 className="text-[19px] font-medium tracking-[-0.015em] text-ink"><a className="group/link inline-flex items-center gap-2 hover:underline hover:decoration-rule hover:underline-offset-4" href={a.path}>{a.short}<Arrow className="text-soft" /></a></h2>
               <p className="mt-1.5 text-coal">{a.description}</p>
               <p className="mt-1.5 font-mono text-[12px] text-soft">Updated {a.updated} · Tool: <a className="hover:text-ink" href={`/tools/${a.tool}`}>/tools/{a.tool}</a></p>
-            </li>
+            </Item>
           ))}
-        </ul>
+        </Stagger>
       </Section>
       <Cta title="Run it on your own numbers" text="Every guide has a tool behind it. Enter your numbers once and all 24 tools use them." />
     </ContentPage>

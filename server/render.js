@@ -71,7 +71,7 @@ ${sec('how', g.formula ? 'How it is calculated' : 'What you get', dl(g.formula |
 ${g.example ? sec('ex', 'Worked example', `<p class="g-setup"><b>${esc(EXAMPLE_LABEL)}:</b> ${esc(g.example.setup)}</p><ol>${g.example.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol><p class="g-take">${esc(g.example.takeaway)}</p>`) : ''}
 ${g.read && g.read.length ? sec('read', 'How to read the result', dl(g.read)) : ''}
 ${sec('faq', 'Questions', g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary>${p(a)}</details>`).join(''))}
-${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools →</a></p>`)}
+${sec('rel', 'Uses the same numbers', `<p>Enter your numbers once and every Monthwick tool picks them up. These are the closest to ${esc(t.short.toLowerCase())}:</p><ul class="g-rel">${related.map(r => `<li><a href="/tools/${r.id}"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></a></li>`).join('')}</ul><p><a href="/tools">All 24 free founder tools <span class="ar">→</span></a></p>`)}
 ${g.reading ? sec('more', 'Further reading', `<ul>${g.reading.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ul>`) : ''}
 <footer class="g-foot">${g.sources.length ? `<p><b>Sources:</b> ${g.sources.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join('; ')}.</p>` : ''}
 <p>Monthwick is a free planning tool, not financial, legal or tax advice. Your numbers stay in your browser. <a href="/methodology#${esc(t.id)}">Methodology</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Reviewed ${esc(fmtDay(GUIDES_UPDATED))} · <a href="${esc(url)}">${esc(BASE().replace(/^https?:\/\//, '') + url)}</a></p></footer>
@@ -106,7 +106,9 @@ function shell({ title, description = '', image, path, body, noindex = false }) 
 ${image ? `<meta property="og:image" content="${esc(BASE() + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}
 ${path ? `<meta property="og:url" content="${esc(BASE() + path)}"><link rel="canonical" href="${esc(BASE() + path)}">` : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M12 11.6v6.9M7.5 18.5h9' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Crect x='10.1' y='5.1' width='3.8' height='3.8' fill='%23ff4f00' transform='rotate(45 12 7)'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"></head><body><div class="pview" style="position:static;min-height:100vh"><div class="inner"><div class="row"><a class="brand" href="/">${MARK_SVG}Monthwick</a><a class="btn sm ghost" href="/app">Open the workbench</a></div>${body}</div></div></body></html>`;
+<link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/css/site.css"></head><body class="sv-page"><header class="sv-top"><div class="sv-wrap"><a class="brand" href="/" aria-label="Monthwick home">${MARK_SVG}Monthwick</a><nav><a class="sv-link" href="/tools">Tools</a><a class="sv-link" href="/guides">Guides</a><a class="btn sm" href="/app">Open workbench <span class="ar">→</span></a></nav></div></header>
+<main class="pview sv-main"><div class="inner">${body}</div></main>
+<footer class="sv-foot"><div class="sv-wrap"><span>Monthwick, the free founder workbench.</span><span class="sv-legal"><a href="/tools">Tools</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Monthwick</span></span></div></footer></body></html>`;
 }
 
 export function passportPage(p) {

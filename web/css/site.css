@@ -30,7 +30,7 @@
   --shadow-2: 0 1px 0 rgba(10, 10, 11, .04), 0 12px 32px -12px rgba(10, 10, 11, .18);
   --shadow-3: 0 24px 64px -16px rgba(10, 10, 11, .32), 0 0 0 1px rgba(10, 10, 11, .06);
   --wrap: 1200px;
-  --eo: cubic-bezier(.16, 1, .3, 1);
+  --eo: cubic-bezier(.16, 1, .3, 1); --ee: cubic-bezier(.22, 1, .36, 1);
   --e: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
   interpolate-size: allow-keywords;
@@ -78,8 +78,13 @@ img, svg { display: block; max-width: 100%; }
 .btn.quiet:hover { background: var(--alu-2); transform: none; box-shadow: none; }
 .btn.sm { --h: 32px; padding: 0 11px; font-size: 13.5px; border-radius: 6px; }
 .btn.lg { --h: 46px; padding: 0 20px; font-size: 15.5px; border-radius: 9px; }
-.btn .ar { display: inline-block; transition: transform .35s var(--eo); }
-.btn:hover .ar { transform: translateX(3px); }
+/* One arrow everywhere: the same 16px stroke arrow as the site's <Arrow />, drawn as a mask so it takes the text colour.
+   The "→" inside stays for screen readers and for copy-paste, but takes no space. */
+.ar { display: inline-block; width: 14px; height: 14px; flex: none; vertical-align: -2px; font-size: 0; line-height: 0; color: inherit; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.btn:hover .ar, a:hover > .ar { transform: translateX(2px); }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 @media (hover: none) and (pointer: coarse) { .kbd { display: none !important; } } /* no keyboard shortcuts on touch screens */
 /* Touch screens: menu rows and search at least 40px tall, so a thumb lands on the right one. */
@@ -114,8 +119,7 @@ select.in { appearance: none; padding-right: 30px; background: #fff url("data:im
 /* ---------- Announcement + nav ---------- */
 .announce { background: var(--night); color: #d8d9dc; font-size: 13.5px; text-align: center; padding: 9px 16px; }
 .announce a { color: #fff; font-weight: 500; }
-.announce a span { color: var(--acc); display: inline-block; transition: transform .35s var(--eo); }
-.announce a:hover span { transform: translateX(3px); }
+.announce a .ar { color: var(--acc); }
 .nav { position: sticky; top: 0; z-index: 40; padding: 10px 0; pointer-events: none; }
 .nav .wrap { pointer-events: auto; display: flex; align-items: center; gap: 28px; height: 56px; border: 1px solid transparent; border-radius: 14px; transition: max-width .7s var(--eo), padding .7s var(--eo), background-color .4s, border-color .4s, box-shadow .5s, -webkit-backdrop-filter .4s, backdrop-filter .4s; }
 .nav.scrolled .wrap { max-width: min(1140px, calc(100% - 24px)); padding: 0 8px 0 16px; background: rgba(255,255,255,.8); border-color: rgba(10,10,11,.08); box-shadow: 0 1px 0 rgba(10,10,11,.02), 0 14px 34px -16px rgba(10,10,11,.25); -webkit-backdrop-filter: saturate(1.8) blur(16px); backdrop-filter: saturate(1.8) blur(16px); }
@@ -737,6 +741,7 @@ body.app-mode { background: var(--alu); }
 .bc > p { margin-top: 10px; color: var(--mut); font-size: 14.5px; max-width: 46ch; }
 .bc .open { position: absolute; top: 22px; right: 22px; font: 500 12px var(--mono); color: var(--mut); opacity: 0; translate: -6px 0; transition: opacity .3s, translate .4s var(--eo); }
 .bc:hover .open { opacity: 1; translate: 0 0; }
+.bc:hover .open .ar { transform: translateX(2px); }
 .bc .art { position: relative; margin: auto -24px 0; padding-top: 22px; }
 .bc .art svg { display: block; width: 100%; height: 132px; overflow: visible; }
 .bc .art .ln { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
@@ -821,8 +826,8 @@ body.app-mode { background: var(--alu); }
 @media (max-width: 620px) { .wick-box { height: 270px; margin: 18px 0 -34px; } .wick-tag b { font-size: 21px; } }
 
 /* Reveal on scroll */
-.mr [data-r], .mr [data-rv] > * { transition: opacity .9s var(--eo), transform 1.1s var(--eo), filter .9s var(--eo); transition-delay: calc(var(--d, 0s) + var(--i, 0) * 70ms); }
-.mr [data-r]:not(.seen), .mr [data-rv]:not(.seen) > * { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+.mr [data-r], .mr [data-rv] > * { transition: opacity .6s var(--ee), transform .6s var(--ee), filter .6s var(--ee); transition-delay: calc(var(--d, 0s) + var(--i, 0) * 60ms); }
+.mr [data-r]:not(.seen), .mr [data-rv]:not(.seen) > * { opacity: 0; transform: translateY(10px); filter: blur(4px); }
 [data-rv] > :nth-child(2) { --i: 1; } [data-rv] > :nth-child(3) { --i: 2; } [data-rv] > :nth-child(4) { --i: 3; }
 [data-rv] > :nth-child(5) { --i: 4; } [data-rv] > :nth-child(6) { --i: 5; } [data-rv] > :nth-child(7) { --i: 6; }
 [data-rv] > :nth-child(8) { --i: 7; } [data-rv] > :nth-child(9) { --i: 8; } [data-rv] > :nth-child(10) { --i: 9; }
@@ -1012,3 +1017,24 @@ body.app-mode { background: var(--bg); }
 .g-foot { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); }
 .g-foot a { color: var(--mut); }
 @media (max-width: 760px) { .guide { padding: 4px 18px 64px; } .g-dl > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- Server pages (/w, /p, notices): the same header, column and footer as the Next site ---------- */
+.sv-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--alu) radial-gradient(circle, #dcdde1 1px, transparent 1.2px) 0 0 / 14px 14px; }
+.sv-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sv-top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.82); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+.sv-top .sv-wrap { height: 64px; }
+.sv-top .brand { flex: none; }
+.sv-top nav { display: flex; align-items: center; gap: 4px; }
+.sv-link { padding: 8px 10px; font-size: 14px; color: var(--mut); transition: color .2s; }
+.sv-link:hover { color: var(--ink); }
+.sv-main.pview { position: static; inset: auto; z-index: auto; overflow: visible; flex: 1; background: none; padding: 48px 16px 64px; }
+.sv-foot { border-top: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--mut); }
+.sv-foot .sv-wrap { min-height: 64px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+.sv-legal { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sv-legal a:hover { color: var(--ink); }
+@keyframes sv-rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-main .inner > * { animation: sv-rise .6s var(--ee) both; }
+  .sv-main .inner > :nth-child(2) { animation-delay: 70ms; } .sv-main .inner > :nth-child(3) { animation-delay: 140ms; } .sv-main .inner > :nth-child(n+4) { animation-delay: 210ms; }
+}
+@media (max-width: 560px) { .sv-link { display: none; } .sv-main.pview { padding-top: 28px; } .sv-foot .sv-wrap { justify-content: flex-start; } }

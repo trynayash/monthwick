@@ -437,7 +437,7 @@ function toolSponsor(t) {
   const s = boot.sponsors.find(x => x.placement === 'tool:' + t.id) || boot.sponsors.find(x => x.placement === 'cat:' + t.cat);
   if (s) return sponsorLine(s);
   const left = foundingLeft();
-  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, ${left ? `$${FOUNDING_TIER.p} a month for founding sponsors (${left} of ${boot.founding.slots} left)` : `from $${CONFIG.tiers[0].p} a month`}.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool →</a></div>`;
+  return `<div class="sponsorline"><span class="tag">Open slot</span><span>Reach founders who use ${esc(t.short.toLowerCase())}, ${left ? `$${FOUNDING_TIER.p} a month for founding sponsors (${left} of ${boot.founding.slots} left)` : `from $${CONFIG.tiers[0].p} a month`}.</span><a class="end" href="${SERVER ? '/sponsors' : '#sponsor'}">Sponsor this tool <span class="ar">→</span></a></div>`;
 }
 // A short paid review, offered only where a founder is looking at the numbers that worry them most.
 const BOOK_TOOLS = new Set(['runway', 'alive', 'deck']);

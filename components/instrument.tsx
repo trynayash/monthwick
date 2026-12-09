@@ -1,6 +1,6 @@
 'use client';
-import { AnimatePresence, motion } from 'motion/react';
-import { useId, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { track } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import {
@@ -134,22 +134,32 @@ function CashChart({ profile, m }: { profile: Profile; m: Metrics }) {
   // Anchor the label so it stays inside the chart: it is set larger on phones, where the chart is narrow.
   const anchor = !mark ? 'start' : mark.x < W * 0.35 ? 'start' : mark.x > W * 0.65 ? 'end' : 'middle';
   const dx = anchor === 'start' ? 12 : anchor === 'end' ? -12 : 0;
+  // The first time the chart scrolls into view the line draws itself left to right, then the mark lands.
+  const ref = useRef<HTMLElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -12% 0px' });
+  const still = useReducedMotion();
+  const clip = `cash-clip-${useId().replace(/:/g, '')}`;
   return (
-    <figure className="relative">
+    <figure ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" role="img" aria-label="Projected cash in the bank over the coming months">
         <defs>
           <linearGradient id="cash-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={color} stopOpacity="0.1" />
             <stop offset="1" stopColor={color} stopOpacity="0" />
           </linearGradient>
+          <clipPath id={clip}>
+            <motion.rect x="0" y="-20" width={W} height={H + 40} style={{ originX: 0 }} initial={{ scaleX: still ? 1 : 0 }} animate={{ scaleX: seen || still ? 1 : 0 }} transition={{ duration: 1.2, ease: EASE }} />
+          </clipPath>
         </defs>
         {[0.25, 0.5, 0.75].map(f => <line key={f} x1={PAD.l} x2={W - PAD.r} y1={PAD.t + f * (H - PAD.t - PAD.b)} y2={PAD.t + f * (H - PAD.t - PAD.b)} stroke="#e4e0d8" strokeDasharray="2 5" />)}
         <line x1={PAD.l} x2={W - PAD.r} y1={zeroY} y2={zeroY} stroke="#121212" strokeOpacity="0.3" />
+        <g clipPath={`url(#${clip})`}>
         <motion.path initial={false} animate={{ d: area }} transition={{ duration: 0.6, ease: EASE }} fill="url(#cash-fill)" />
         <motion.path initial={false} animate={{ d, stroke: color }} transition={{ duration: 0.6, ease: EASE }} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
         {mark && (
-          <motion.g initial={false} animate={{ x: mark.x, y: mark.y }} transition={{ duration: 0.6, ease: EASE }}>
-                        <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
+          <motion.g initial={false} animate={{ x: mark.x, y: mark.y, opacity: seen || still ? 1 : 0 }} transition={{ duration: 0.6, ease: EASE, opacity: { duration: 0.4, delay: seen && !still ? 0.9 : 0 } }}>
+            <circle r="4" fill="#fff" stroke={color} strokeWidth="1.75" />
             <text x={dx} y="-14" textAnchor={anchor} className="fill-ink font-mono text-[20px] sm:text-[11px]" stroke="#fff" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" suppressHydrationWarning>{mark.label}</text>
           </motion.g>
         )}

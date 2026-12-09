@@ -133,3 +133,27 @@
 @keyframes toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .toast-life { transform-origin: left; animation: toast-life 7s linear forwards; }
 .group:hover .toast-life, .group:focus-within .toast-life { animation-play-state: paused; }
+
+/* ---------- Streak (components/ui.tsx): a light running around a primary button's border ----------
+   A conic gradient turns behind a 1.5px ring mask, so only the border lights up. Paused for reduced motion. */
+@property --streak-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.streak {
+  position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--streak-a), transparent 0deg 250deg, rgb(255 79 0 / 0.0) 270deg, #ff4f00 320deg, #ffc46b 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: streak 3.4s cubic-bezier(.55, 0, .45, 1) infinite;
+}
+@keyframes streak { to { --streak-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .streak { animation: none; opacity: .5; } }
+
+/* ---------- CSS-only entrances for the content pages (components/content.tsx) ----------
+   .rise: children of the page header lift in one after another on load.
+   .sv: a section below the fold lifts in once as it scrolls into view (components/scroll-reveal.tsx). */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise > * { animation: rise .6s cubic-bezier(.22, 1, .36, 1) both; }
+  .rise > :nth-child(2) { animation-delay: 60ms; } .rise > :nth-child(3) { animation-delay: 120ms; } .rise > :nth-child(4) { animation-delay: 180ms; }
+  .sv { transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1), filter .6s cubic-bezier(.22, 1, .36, 1); }
+  .sv.sv-wait { opacity: 0; transform: translateY(10px); filter: blur(4px); transition: none; }
+}
