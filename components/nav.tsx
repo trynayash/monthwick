@@ -42,10 +42,10 @@ export function Nav() {
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight" aria-label="Monthwick home"><Mark />Monthwick</a>
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-            {LINKS.map(l => <a key={l.href} href={l.href} className="text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
+            {LINKS.map(l => <a key={l.href} href={l.href} className="py-1.5 text-[14px] text-mute transition-colors hover:text-ink">{l.label}</a>)}
           </nav>
           <div className="flex items-center gap-1.5">
-            <Button href="/app" size="sm" onClick={() => track('cta', 'nav')}>Open workbench <Arrow /></Button>
+            <Button href="/app" size="sm" onClick={() => track('cta', 'nav')}><span className="max-[359px]:hidden">Open workbench</span><span className="hidden max-[359px]:inline">Workbench</span> <Arrow /></Button>
             <button type="button" className="grid size-9 place-items-center rounded-lg hover:bg-mist md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d={open ? 'M3 3l10 10M13 3 3 13' : 'M2 5h12M2 11h12'} strokeLinecap="round" />

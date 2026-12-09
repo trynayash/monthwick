@@ -86,7 +86,7 @@ export function Closing() {
           <Button href="/app" variant="dark" size="lg" onClick={() => track('cta', 'closing-workbench')}>Open the workbench</Button>
         </Reveal>
 
-        <Reveal delay={0.15} className="mt-20 grid gap-6 border-t border-white/15 pt-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <Reveal delay={0.15} className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-white/15 pt-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h3 className="text-[20px] font-medium tracking-[-0.015em]">The weekly letter</h3>
             <p className={cn('mt-1.5 text-[14px]', note.tone === 'ok' ? 'text-[#fbfaf7]' : note.tone === 'bad' ? 'text-ember' : 'text-white/55')} role="status">{note.text}</p>

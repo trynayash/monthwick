@@ -65,7 +65,7 @@ export function Passport() {
 
   return (
     <section id="passport" className="overflow-hidden py-16 sm:py-32">
-      <div className="wrap grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-2 lg:gap-20">
         <div>
           <Reveal><Label>Startup Passport</Label></Reveal>
           <Heading className="mt-5">One link instead of thirty retellings.</Heading>

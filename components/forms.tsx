@@ -13,7 +13,7 @@ export function Field({ label, name, type = 'text', required, wide, options, pla
   const id = useId();
   return (
     <div className={cn(wide && 'sm:col-span-2')}>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">{label}{required && <span className="text-accent"> *</span>}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">{label}{required && <span className="text-mute" aria-hidden="true"> *</span>}</label>
       {type === 'select'
         ? <select id={id} name={name} required={required} defaultValue={defaultValue} key={defaultValue} className={cn(INPUT, 'appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27%2362646b%27%20stroke-width=%271.5%27%3E%3Cpath%20d=%27m4%206%204%204%204-4%27/%3E%3C/svg%3E")] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9')}>{options?.map(o => <option key={o}>{o}</option>)}</select>
         : type === 'textarea'
