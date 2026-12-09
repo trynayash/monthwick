@@ -298,6 +298,13 @@ A.get('/subscribers.csv', async c => {
   return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="monthwick-subscribers.csv"' });
 });
 
+// One-click full backup: the whole database as a restorable SQL script.
+A.get('/backup.sql', async c => {
+  const { sql } = await db.backupSql();
+  const day = new Date().toISOString().slice(0, 10);
+  return c.body(sql, 200, { 'Content-Type': 'application/sql; charset=utf-8', 'Content-Disposition': `attachment; filename="monthwick-backup-${day}.sql"` });
+});
+
 A.get('/drafts', async c => c.json(await db.listDrafts({ status: c.req.query('status') || undefined, channel: c.req.query('channel') || undefined, limit: 200 })));
 A.patch('/drafts/:id', async c => {
   const id = Number(c.req.param('id')), d = await db.getDraft(id), b = await body(c);

@@ -371,3 +371,29 @@ export const listSubscribers = ({ confirmedOnly = false } = {}) =>
   db.prepare(`SELECT email, source, confirmed, created_at FROM subscribers WHERE unsubscribed_at IS NULL ${confirmedOnly ? 'AND confirmed = 1' : ''} ORDER BY created_at DESC`).all();
 export const listPassports = async (limit = 50) => (await db.prepare('SELECT slug, data, views, created_at, updated_at FROM passports ORDER BY updated_at DESC LIMIT ?').all(limit))
   .map(r => ({ ...r, data: JSON.parse(r.data) }));
+
+/** The whole database as one SQL script: every table and index, then every row, in a transaction. Load it
+ *  into an empty database (turso db shell <name> < file.sql, or sqlite3 new.db < file.sql) to restore. */
+export async function backupSql() {
+  const q = v => v === null || v === undefined ? 'NULL'
+    : typeof v === 'number' || typeof v === 'bigint' ? String(v)
+    : v instanceof ArrayBuffer || ArrayBuffer.isView(v) ? `X'${Buffer.from(v.buffer ? v.buffer : v).toString('hex')}'`
+    : `'${String(v).replace(/'/g, "''")}'`;
+  const id = n => `"${String(n).replace(/"/g, '""')}"`;
+  const objects = await db.prepare(`SELECT type, name, sql FROM sqlite_master
+    WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'libsql_%' AND name NOT LIKE '_litestream%'
+    ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, name`).all();
+  const tables = objects.filter(o => o.type === 'table');
+  const out = [`-- Monthwick full backup, ${new Date().toISOString()}`, `-- ${tables.length} tables. Restore into an empty database.`, 'PRAGMA foreign_keys=OFF;', 'BEGIN TRANSACTION;'];
+  for (const t of tables) out.push(t.sql + ';');
+  for (const t of tables) {
+    const r = await client.execute(`SELECT * FROM ${id(t.name)}`);
+    if (!r.rows.length) continue;
+    out.push(`-- ${t.name}: ${r.rows.length} rows`);
+    const cols = r.columns.map(id).join(', ');
+    for (const row of r.rows) out.push(`INSERT INTO ${id(t.name)} (${cols}) VALUES (${r.columns.map((_, i) => q(row[i])).join(', ')});`);
+  }
+  for (const o of objects.filter(o => o.type !== 'table')) out.push(o.sql + ';');
+  out.push('COMMIT;', '');
+  return { sql: out.join('\n'), tables: tables.length };
+}

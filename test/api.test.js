@@ -362,3 +362,22 @@ test('the subscriber export quotes cells and defuses spreadsheet formulas', asyn
   const csv = await (await admin('/subscribers.csv')).text();
   assert.match(csv, /"'=cmd@example\.com"/);
 });
+
+test('full backup: admin only, and the SQL restores every table and row into an empty database', async () => {
+  assert.equal((await req('/admin/api/backup.sql')).status, 401);
+  await db.addSubscriber('backup.o\'reilly@example.com', 'test');
+  const r = await admin('/backup.sql');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-disposition'), /attachment; filename="monthwick-backup-\d{4}-\d{2}-\d{2}\.sql"/);
+  const sql = await r.text();
+  const { createClient } = await import('@libsql/client');
+  const copy = createClient({ url: 'file:' + join(dir, 'restored.db') });
+  await copy.executeMultiple(sql);
+  for (const t of ['passports', 'leads', 'subscribers', 'sponsors', 'counters', 'events_daily', 'prospects', 'drafts']) {
+    const a = (await db.client.execute(`SELECT COUNT(*) AS n FROM ${t}`)).rows[0].n;
+    const b = (await copy.execute(`SELECT COUNT(*) AS n FROM ${t}`)).rows[0].n;
+    assert.equal(Number(b), Number(a), `${t} rows`);
+  }
+  assert.equal((await copy.execute("SELECT email FROM subscribers WHERE email LIKE 'backup.%'")).rows[0].email, "backup.o'reilly@example.com");
+  copy.close();
+});
