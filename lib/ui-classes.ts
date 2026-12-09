@@ -1,7 +1,7 @@
 // Class names that change while a page is open. The React pages (components/nav.tsx, components/ui-client.tsx)
 // and the homepage's script (lib/home/main.ts) share them, so the header, the menu and the toast look the
 // same everywhere.
-export const HEADER_SOLID = 'border-line bg-paper/85 backdrop-blur-md';
+export const HEADER_SOLID = 'border-line bg-paper sm:bg-paper/90 sm:backdrop-blur-md';
 export const HEADER_CLEAR = 'border-transparent';
 export const MENU_OPEN = 'grid-rows-[1fr] opacity-100';
 export const MENU_SHUT = 'grid-rows-[0fr] opacity-0';

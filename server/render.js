@@ -156,7 +156,7 @@ export function noticePage(title, text, { status = 'ok', cta = ['/app', 'Open th
 }
 
 /** Indexable pages. The workbench (/app), passports (/p/) and shared wicks (/w/) are left out on purpose. */
-const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/privacy', '2026-12-08'], ['/terms', '2026-12-08']];
+const PAGES = [['/', '2026-12-08'], ['/tools', GUIDES_UPDATED], ['/methodology', GUIDES_UPDATED], ['/about', '2026-12-08'], ['/compare/runway-spreadsheet', '2026-12-08'], ['/guides', '2026-12-08'], ['/guides/runway-cost-of-a-hire', '2026-12-08'], ['/guides/growth-needed-to-be-default-alive', '2026-12-08'], ['/guides/when-to-start-fundraising', '2026-12-08'], ['/guides/startup-runway-india', '2026-12-08'], ['/guides/safe-dilution', '2026-12-09'], ['/guides/good-burn-multiple', '2026-12-09'], ['/guides/how-much-to-raise', '2026-12-09'], ['/guides/cac-payback-period', '2026-12-09'], ['/guides/break-even-customers', '2026-12-09'], ['/guides/option-pool-shuffle', '2026-12-09'], ['/glossary', '2026-12-08'], ['/sponsors', '2026-12-08'], ['/work', '2026-12-08'], ['/privacy', '2026-12-08'], ['/terms', '2026-12-08']];
 export function sitemap() {
   const urls = [...PAGES, ...TOOLS.map(t => [`/tools/${t.id}`, GUIDES_UPDATED])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(BASE() + u)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
@@ -198,7 +198,15 @@ ${TOOLS.map(t => `- [${t.name}](${B}/tools/${t.id}): ${t.desc}`).join('\n')}
 - [How much runway does a hire cost?](${B}/guides/runway-cost-of-a-hire): one hire uses loaded cost ÷ (net burn + loaded cost) of runway, whatever the cash; tables in USD and INR.
 - [How much growth do you need to be default alive?](${B}/guides/growth-needed-to-be-default-alive): monthly revenue growth needed to reach profit before cash runs out, by months of runway and the share of spending revenue covers; independent of company size.
 - [When should you start fundraising?](${B}/guides/when-to-start-fundraising): start when runway equals round length plus cushion; 7.7 months with Carta's 142-day median seed round (via Seedforge) and a 3-month cushion.
+- [Startup runway in India](${B}/guides/startup-runway-india): runway and the latest date to start raising in lakh and crore, by cash and net burn.
+- [SAFE dilution table](${B}/guides/safe-dilution): a post-money SAFE converts to about amount ÷ post-money cap; ownership by amount and cap, stacked SAFEs, cap versus discount.
+- [What is a good burn multiple?](${B}/guides/good-burn-multiple): net burn ÷ net new ARR, David Sacks's bands, and the new MRR a given burn has to buy each month.
+- [How much to raise](${B}/guides/how-much-to-raise): round size for 12, 18 or 24 months by monthly spending and by revenue growth, with a 20% buffer.
+- [CAC payback period and LTV:CAC](${B}/guides/cac-payback-period): payback by CAC and price; LTV:CAC = customer lifetime ÷ payback, so 3× with 12-month payback needs churn of about 2.8% a month or less.
+- [Customers to break even](${B}/guides/break-even-customers): customers needed = monthly spending ÷ revenue per customer, by spending and price; months to break even by revenue coverage and growth.
+- [Option pool shuffle](${B}/guides/option-pool-shuffle): a pre-money pool top-up dilutes only existing holders; top-up and founder ownership by pool and stake, and the effective pre-money valuation.
 - [All guides](${B}/guides)
+- [Glossary](${B}/glossary): plain definitions of runway, burn rate, net burn, default alive, burn multiple, LTV, CAC, dilution, SAFE, valuation cap and more, each with its formula.
 
 ## Optional
 - [Full text of every tool guide](${B}/llms-full.txt)
@@ -232,12 +240,23 @@ export const guideFacts = {
   alive: (cover, runway) => { const burn = 100000, mrr = cover * burn; return needG({ ...BLANK, cash: runway * (burn - mrr), burn, mrr }); },
   toStart: (days, cushion) => days / 30.4375 + cushion,
   daysLeft: (runway, days, cushion) => Math.round(runway * 30.4375 - days - cushion * 30.4375),
+  safeOwn: (amount, cap) => amount / cap,
+  burnMult: (net, newMrr) => net / (newMrr * 12),
+  raise: (spend, mrr, g, months, buf = 0.2) => { let t = 0, r = mrr; for (let i = 0; i < months; i++) { t += Math.max(0, spend - r); r *= 1 + g; } return t * (1 + buf); },
+  payback: (cac, arpa, gm) => cac / (arpa * gm),
+  ltvCac: (churn, payback) => Math.min(1 / churn, 60) / payback,
+  breakEven: (spend, arpa) => Math.ceil(spend / arpa),
+  monthsToBreakEven: (cover, g) => Math.log(1 / cover) / Math.log(1 + g),
+  poolTopUp: (stake, existing, target) => Math.max(0, (target - existing * (1 - stake)) / (1 - existing)),
 };
 function guidesFullTxt(B) {
   const F = guideFacts, D = RAISE_DAYS_DEFAULT, pc = v => `${Math.round(v * 100)}%`, k = v => `$${v / 1000}k`;
   const tbl = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n');
   const burns = [25000, 50000, 100000, 200000], sal = [80000, 120000, 160000, 200000], cov = [0.1, 0.25, 0.5, 0.75, 0.9], run = [6, 9, 12, 18, 24];
   const late = d => (d > 0 ? `${d} days to start` : `${-d} days late`);
+  const m = v => (v >= 1e6 ? `$${+(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}k`);
+  const safeAmts = [250000, 500000, 1000000, 2000000], safeCaps = [5e6, 1e7, 1.5e7, 2e7, 3e7], bmBurns = [50000, 100000, 250000, 500000], rSpends = [50000, 100000, 200000, 400000];
+  const inCash = [5e6, 1e7, 2e7, 5e7], inNet = [5e5, 1e6, 2e6, 4e6], inr = v => (v >= 1e7 ? `₹${+(v / 1e7).toFixed(2)} crore` : `₹${+(v / 1e5).toFixed(1)} lakh`);
   return `# Guides: original analysis
 
 ## How much runway does a hire cost?
@@ -260,6 +279,61 @@ URL: ${B}/guides/when-to-start-fundraising
 Start raising when runway at flat revenue equals the time a round takes plus the cash cushion you want at close. Round length: ${D} days, Carta's median seed round as cited by Seedforge (2026). With a 3-month cushion the line is ${F.toStart(D, 3).toFixed(1)} months of runway.
 
 ${tbl(['Runway today', '3-month cushion', '6-month cushion'], run.map(r => [`${r} months`, late(F.daysLeft(r, D, 3)), late(F.daysLeft(r, D, 6))]))}
+
+## Startup runway in India (lakh and crore)
+URL: ${B}/guides/startup-runway-india
+
+Runway = cash ÷ net burn (monthly spending − monthly revenue), revenue held flat. 1 lakh = ₹1,00,000; 1 crore = 100 lakh = ₹1,00,00,000. Months of runway:
+
+${tbl(['Net burn a month', ...inCash.map(inr)], inNet.map(n => [inr(n), ...inCash.map(c => (c / n).toFixed(1))]))}
+
+## SAFE dilution table
+URL: ${B}/guides/safe-dilution
+
+With Y Combinator's post-money SAFE, the holder converts into roughly the amount invested ÷ the lower of the post-money valuation cap and the discounted next-round valuation. Where the cap sets it: amount ÷ cap. Each post-money SAFE converts on its own cap, so stakes add up. Before the priced round's own dilution:
+
+${tbl(['SAFE amount', ...safeCaps.map(c => `${m(c)} cap`)], safeAmts.map(a => [m(a), ...safeCaps.map(c => `${(F.safeOwn(a, c) * 100).toFixed(1)}%`)]))}
+
+## What is a good burn multiple?
+URL: ${B}/guides/good-burn-multiple
+
+Burn multiple = net burn ÷ net new ARR (net new MRR × 12). David Sacks's bands (2020): under 1× amazing, 1–1.5× great, 1.5–2× good, 2–3× suspect, 3× or more bad. Net new MRR needed each month to reach each band edge:
+
+${tbl(['Net burn a month', '1×', '1.5×', '2×', '3×'], bmBurns.map(b => [k(b), ...[1, 1.5, 2, 3].map(x => `$${(b / (12 * x) / 1000).toFixed(1)}k`)]))}
+
+## How much to raise
+URL: ${B}/guides/how-much-to-raise
+
+Round size = sum of monthly net burn (spending after the round − revenue, never below 0) over the runway target × 1.2 buffer − cash in the bank. Before revenue:
+
+${tbl(['Spending a month', '12 months', '18 months', '24 months'], rSpends.map(sp => [k(sp), ...[12, 18, 24].map(mo => m(F.raise(sp, 0, 0, mo)))]))}
+
+With $150k a month of spending and $30k MRR today: ${[0, 0.05, 0.1].map(g => `${g * 100}% monthly growth needs ${m(F.raise(150000, 30000, g, 24))} for 24 months`).join('; ')}.
+
+## CAC payback period and LTV:CAC
+URL: ${B}/guides/cac-payback-period
+
+CAC payback = CAC ÷ (monthly revenue per customer × gross margin). Customer lifetime = 1 ÷ monthly churn, capped at 60 months. LTV:CAC = lifetime ÷ payback. Rule of thumb (David Skok): LTV:CAC of 3× or more with payback under 12 months, which needs monthly churn of 1 ÷ 36 ≈ 2.8% or less. LTV:CAC by churn and payback:
+
+${tbl(['Monthly churn', ...[3, 6, 12, 18, 24].map(p => `${p}-mo payback`)], [0.01, 0.02, 0.03, 0.05, 0.08].map(c => [`${c * 100}%`, ...[3, 6, 12, 18, 24].map(p => `${F.ltvCac(c, p).toFixed(1)}×`)]))}
+
+## How many customers do you need to break even?
+URL: ${B}/guides/break-even-customers
+
+Customers to break even = monthly spending ÷ monthly revenue per customer, rounded up. Months to break even = log(spending ÷ revenue) ÷ log(1 + monthly growth), with spending held flat. Example: 200 customers at $100 against $70k of spending need 700 customers, 500 more; at 5% monthly growth that takes about 26 months, and a 20% price rise lowers the target to 584. Customers needed:
+
+${tbl(['Monthly spending', ...[25, 50, 100, 250, 1000].map(a => `$${a}/mo`)], [20000, 50000, 100000, 200000].map(sp => [k(sp), ...[25, 50, 100, 250, 1000].map(a => F.breakEven(sp, a).toLocaleString('en-US'))]))}
+
+Months to break even by revenue as a share of spending and monthly growth:
+
+${tbl(['Revenue covers', ...[3, 5, 10, 15, 20].map(g => `${g}%/mo`)], [0.1, 0.25, 0.5, 0.75].map(c => [pc(c), ...[0.03, 0.05, 0.1, 0.15, 0.2].map(g => F.monthsToBreakEven(c, g).toFixed(1))]))}
+
+## Option pool shuffle
+URL: ${B}/guides/option-pool-shuffle
+
+When the option pool is topped up before the money goes in (counted in the pre-money valuation), only existing holders are diluted by it. Investor stake = raise ÷ post-money. Top-up = (target − existing × (1 − stake)) ÷ (1 − existing). Founders after = founders before × (1 − stake − top-up); founders who hold everything outside the pool end with 1 − stake − target. Effective pre-money = pre-money − top-up × post-money. Example: $1.5M at $8M pre-money, founders 85%, pool 5% topped up to 10%: investors 15.8%, top-up 6.1 points, founders 66.4%, effective pre-money $7.42M. Term from Venture Hacks, The Option Pool Shuffle (2007). Top-up in points with investors buying 20%:
+
+${tbl(['Existing pool', ...[5, 10, 15, 20].map(t => `${t}% target`)], [0, 0.05, 0.1].map(e => [pc(e), ...[0.05, 0.1, 0.15, 0.2].map(t => (F.poolTopUp(0.2, e, t) * 100).toFixed(1))]))}
 `;
 }
 

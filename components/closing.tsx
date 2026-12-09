@@ -9,7 +9,7 @@ import { Arrow, Button, Flame, Heading, Label, Mark, Reveal, Streak } from './ui
  *  height transition where the browser can animate to auto (globals.css .faq). */
 export function Faq() {
   return (
-    <section id="faq" className="py-24 sm:py-32">
+    <section id="faq" className="py-16 sm:py-32">
       <div className="wrap grid items-start gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
         <div className="lg:sticky lg:top-28">
           <Reveal><Label>Questions</Label></Reveal>
@@ -38,7 +38,7 @@ export function Faq() {
  *  to full width as it rises (globals.css .inset-in). */
 export function Closing() {
   return (
-    <section id="letter" className="inset-in relative overflow-hidden bg-ink text-paper">
+    <section id="letter" className="inset-in relative overflow-hidden bg-night text-[#fbfaf7]">
       <div className="wrap py-24 sm:py-36">
         <div className="flex items-end gap-3">
           <Flame className="h-9 w-6" />
@@ -50,7 +50,7 @@ export function Closing() {
           <Button href="/app" variant="dark" size="lg" data-cta="closing-workbench">Open the workbench</Button>
         </Reveal>
 
-        <Reveal delay={0.15} className="mt-20 grid gap-6 border-t border-white/15 pt-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <Reveal delay={0.15} className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-white/15 pt-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <LetterForm />
         </Reveal>
       </div>
@@ -60,7 +60,7 @@ export function Closing() {
 
 const COLUMNS: [string, [string, string][]][] = [
   ['Tools', [['All 24 tools', '/tools'], ['Runway calculator', '/tools/runway'], ['Default alive check', '/tools/alive'], ['SAFE calculator', '/tools/safe'], ['Dilution calculator', '/tools/dilution'], ['Startup Passport', '/tools/passport']]],
-  ['Company', [['About', '/about'], ['Methodology', '/methodology'], ['Runway spreadsheet vs Monthwick', '/compare/runway-spreadsheet'], ['Guides', '/guides'], ['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Weekly letter', '/#letter']]],
+  ['Company', [['About', '/about'], ['Methodology', '/methodology'], ['Runway spreadsheet vs Monthwick', '/compare/runway-spreadsheet'], ['Guides', '/guides'], ['Glossary', '/glossary'], ['Sponsor a tool', '/sponsors'], ['Work with us', '/work'], ['Weekly letter', '/#letter']]],
   ['Contact', [['hello@monthwick.cv', 'mailto:hello@monthwick.cv']]],
 ];
 
@@ -101,7 +101,7 @@ export function Footer() {
           <ul className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-2.5">
             {BADGES.map(([href, src, alt, rel, extra]) => (
               <li key={alt} className="min-w-0 max-w-full">
-                <a href={href} target="_blank" rel={rel} title={alt} className="block max-w-full rounded-md opacity-90 transition-opacity hover:opacity-100">
+                <a href={href} target="_blank" rel={rel} title={alt} className="block max-w-full rounded-md opacity-90 transition-opacity hover:opacity-100 dark:bg-[#fbfaf7]">
                   <img data-badge src={src} alt={alt} loading="lazy" decoding="async" className={cn('block h-8 w-auto max-w-full sm:h-9', extra)} />
                 </a>
               </li>
@@ -111,7 +111,7 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line py-8 text-[12px] leading-relaxed text-soft md:flex-row md:justify-between">
           <p className="max-w-[90ch]">Sources: Paul Graham, &ldquo;Default Alive or Default Dead?&rdquo; (2015). David Sacks, &ldquo;The Burn Multiple&rdquo; (2020). Christoph Janz, &ldquo;Five ways to build a $100 million business&rdquo; (2014). Seedforge analysis of 4,690 founder posts (2026), citing Carta&apos;s 142-day median seed round. The Lonely Entrepreneur founder survey (2026). Monthwick is a planning tool, not financial, legal or tax advice.</p>
-          <span className="flex shrink-0 gap-4"><a href="/privacy" className="hover:text-ink">Privacy</a><a href="/terms" className="hover:text-ink">Terms</a><span>© {new Date().getFullYear()} Monthwick</span></span>
+          <span className="flex shrink-0 items-center gap-4"><a href="/privacy" className="inline-block py-1 hover:text-ink">Privacy</a><a href="/terms" className="inline-block py-1 hover:text-ink">Terms</a><span>© {new Date().getFullYear()} Monthwick</span></span>
         </div>
       </div>
     </footer>

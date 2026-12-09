@@ -1,4 +1,4 @@
-import { ContentPage, Cta, Faq, Hero, Rows, Section, Table, link } from '@/components/content';
+import { ContentPage, Cta, Faq, Hero, Rows, Section, Table, link, Toc } from '@/components/content';
 import { article, articleLd, articleMetadata } from '@/lib/articles';
 import { RAISE, daysUntilStart, runwayToStart } from '@/lib/research';
 
@@ -25,7 +25,8 @@ export default function Page() {
         <p><b className="font-medium text-ink">Start raising when the runway you have left equals how long the round takes plus the cash cushion you want when it closes.</b> With the {D}-day median seed round and a {C}-month cushion, that line is {mo(need)} of runway.</p>
         <p>So a startup with 12 months of runway does not have a year to prepare. It has about {daysUntilStart(12, D, C)} days. One with 9 months has {exDays}.</p>
       </Hero>
-      <Section title="The rule" intro="Runway at flat revenue: cash ÷ (spending − revenue). Growth is a bonus, not a plan.">
+      <Toc items={[['rule', 'The rule'], ['runway-needed', 'Runway needed'], ['days-left', 'Days left'], ['example', 'Worked example'], ['takeaways', 'What to take from it'], ['questions', 'Questions']]} />
+      <Section id="rule" title="The rule" intro="Runway at flat revenue: cash ÷ (spending − revenue). Growth is a bonus, not a plan.">
         <Rows rows={[
           ['Zero-cash date', 'today + runway at flat revenue'],
           ['Start raising by', 'zero-cash date − days the round takes − cushion'],
@@ -33,24 +34,26 @@ export default function Page() {
           ['Days the round takes', `${D} by default: Carta's median seed round, as cited by Seedforge (2026)`],
         ]} />
       </Section>
-      <Section title="Runway you need on the day you start raising" intro="By how long the round takes and the cushion you want left at close.">
+      <Section id="runway-needed" title="Runway you need on the day you start raising" intro="By how long the round takes and the cushion you want left at close.">
         <Table caption="Months of runway at flat revenue needed on the start day"
           head={['Round takes', ...RAISE.cushions.map(c => `${c}-month cushion`)]}
-          rows={RAISE.days.map(d => [`${d} days${d === D ? ' (median)' : ''}`, ...RAISE.cushions.map(c => mo(runwayToStart(d, c)))] as [string, ...string[]])} />
+          rows={RAISE.days.map(d => [`${d} days${d === D ? ' (median)' : ''}`, ...RAISE.cushions.map(c => mo(runwayToStart(d, c)))] as [string, ...string[]])}
+          mark={[RAISE.days.indexOf(D), RAISE.cushions.indexOf(C)]} note="The median round with the default cushion" />
         <p className="mt-5">The zero-cushion column is the bare minimum: the money arrives the month the bank hits zero. Nobody negotiates well from there.</p>
       </Section>
-      <Section title="Days left before you have to start" intro={`With the ${D}-day median round.`}>
+      <Section id="days-left" title="Days left before you have to start" intro={`With the ${D}-day median round.`}>
         <Table caption="Days from today to the latest safe start date"
           head={['Runway today', ...RAISE.cushions.filter(c => c > 0).map(c => `${c}-month cushion`)]}
-          rows={RAISE.runways.map(r => [`${r} months`, ...RAISE.cushions.filter(c => c > 0).map(c => days(daysUntilStart(r, D, c)))] as [string, ...string[]])} />
+          rows={RAISE.runways.map(r => [`${r} months`, ...RAISE.cushions.filter(c => c > 0).map(c => days(daysUntilStart(r, D, c)))] as [string, ...string[]])}
+          mark={[RAISE.runways.indexOf(ex), RAISE.cushions.filter(c => c > 0).indexOf(C)]} note="The worked example" />
         <p className="mt-5">Every month you wait past the start date comes straight off the cushion, one for one.</p>
       </Section>
-      <Section title="Worked example" intro={`${ex} months of runway, the median round, a ${C}-month cushion.`}>
+      <Section id="example" title="Worked example" intro={`${ex} months of runway, the median round, a ${C}-month cushion.`}>
         <p>The line is {mo(need)}, so there are {ex - need > 0 ? `${(ex - need).toFixed(1)} months` : 'no months'} to spare: the raise has to start in {exDays} days. Split the way the raise timeline tool splits it, the {D} days look like this:</p>
         <div className="mt-5"><Rows rows={phases.map(([n, d]) => [n, `about ${d} days`])} /></div>
         <p className="mt-5">Preparation is the first phase of the {D} days, not something to finish before the start date. If you want the deck and data room ready before the first email, use the {exDays} days before the start date for them.</p>
       </Section>
-      <Section title="What to take from it">
+      <Section id="takeaways" title="What to take from it">
         <ul className="list-disc space-y-2 pl-5">
           <li><b className="font-medium text-ink">Count backwards from zero, not forwards from today.</b> Runway minus {mo(need)} is the time you actually have.</li>
           <li><b className="font-medium text-ink">Under {mo(need)}, start now.</b> With 6 months of runway, the median round and a {C}-month cushion, you are already {-daysUntilStart(6, D, C)} days late.</li>
@@ -59,7 +62,7 @@ export default function Page() {
           <li><b className="font-medium text-ink">A hire moves the date.</b> Every month of runway a hire costs is a month earlier start. See <a className={link} href="/guides/runway-cost-of-a-hire">the runway cost of a hire</a>.</li>
         </ul>
       </Section>
-      <Section title="Questions">
+      <Section id="questions" title="Questions">
         <Faq items={faq}>Method: the rule above, with revenue held flat. Same maths as the <a className={link} href="/tools/timeline">raise timeline tool</a>; see the <a className={link} href="/methodology#timeline">methodology</a>. Round length: <a className={link} href="https://seedforge.com/blog/founder-fundraising-pain-points-original-research">Seedforge (2026)</a>, citing Carta. Published {A.published}. A planning estimate, not financial advice.</Faq>
       </Section>
       <Cta title="Get your own start date" text="The raise timeline tool uses your cash, spending and revenue, and lays out every phase of the round with dates." href="/tools/timeline" button="Open the raise timeline" />

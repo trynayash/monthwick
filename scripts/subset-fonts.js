@@ -7,8 +7,9 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 
 let ascii = '';
 for (let i = 32; i < 127; i++) ascii += String.fromCharCode(i);
-// Punctuation, currency and maths signs the copy and the tools use (₹ € £ for the currencies).
-const extra = '©·×÷ı–—‘’“”…•←→↑↓−≈≤≥∞₹€£¥°±';
+// The no-break space, and the punctuation, currency and maths signs the copy and the tools use (₹ € £ for
+// the currencies).
+const extra = '\u00a0©·×÷ı–—‘’“”…•←→↑↓−≈≤≥∞₹€£¥°±';
 
 const FACES = [
   // The hand is used only for a few lowercase notes in the hero ("start here…", "wıck?"), so lowercase only.

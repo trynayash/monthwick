@@ -9,7 +9,7 @@ import { Arrow, Button, draw, Heading, INK, Item, Label, Reveal, Stagger } from 
 /* ---------- Try it ---------- */
 export function Try() {
   return (
-    <section id="try" className="py-24 sm:py-32">
+    <section id="try" className="py-16 sm:py-32">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div>
@@ -56,7 +56,7 @@ export function How() {
     { fig: <FigMoves />, title: 'Three moves, ranked', body: <FirstMove /> },
   ];
   return (
-    <section id="how" className="py-24 sm:py-32">
+    <section id="how" className="py-16 sm:py-32">
       <div className="wrap">
         <Reveal><Label>How it works</Label></Reveal>
         <Heading className="mt-5 max-w-[16ch]">Numbers are not a plan. Moves are.</Heading>
@@ -80,7 +80,7 @@ const ORDER: Category[] = ['money', 'raise', 'grow', 'you'];
 
 export function Tools() {
   return (
-    <section id="tools" className="py-24 sm:py-32">
+    <section id="tools" className="py-16 sm:py-32">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div>
@@ -103,7 +103,7 @@ export function Tools() {
                 </Reveal>
                 <Stagger as="ul" delay={ci * 0.06}>
                   {list.map((t, i) => (
-                    <Item as="li" key={t.id} i={i} className="border-b border-line">
+                    <Item as="li" key={t.id} i={i} className={cn('border-b border-line', i >= 3 && 'max-sm:hidden')}>
                       <a href={toolHref(t.id)} title={t.desc} className="group/row flex items-center gap-3 py-3 text-[14.5px] transition-colors hover:text-ink">
                         <span className="w-5 font-mono text-[10.5px] text-soft">{t.n}</span>
                         <span className="min-w-0 flex-1 transition-transform duration-300 ease-out-expo group-hover/row:translate-x-1">
@@ -119,6 +119,8 @@ export function Tools() {
             );
           })}
         </div>
+
+        <a href="/tools" className="mt-6 inline-flex items-center gap-2 py-2 text-[15px] font-medium text-ink underline decoration-rule underline-offset-4 sm:hidden">See all 24 tools <Arrow /></a>
 
         <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button href="/app" data-cta="tools">Open the workbench <Arrow /></Button>
@@ -137,7 +139,7 @@ const OFFERS = [
 
 export function Companies() {
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-16 sm:py-32">
       <div className="wrap">
         <Reveal><Label>For companies</Label></Reveal>
         <ul className="mt-10 border-t border-ink">

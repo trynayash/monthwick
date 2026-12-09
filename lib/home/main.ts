@@ -261,8 +261,8 @@ function bindLetter(): void {
   if (!form || !note) return;
   const say = (message: string, tone: 'ok' | 'bad') => {
     text(note, message);
-    note.classList.remove('text-paper', 'text-ember', 'text-white/55');
-    note.classList.add(tone === 'ok' ? 'text-paper' : 'text-ember');
+    note.classList.remove('text-[#fbfaf7]', 'text-ember', 'text-white/55');
+    note.classList.add(tone === 'ok' ? 'text-[#fbfaf7]' : 'text-ember');
   };
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -289,13 +289,13 @@ function bindLetter(): void {
 /* ---------- The header ---------- */
 function bindNav(): void {
   const header = hook('header'), button = hook('menu-button'), menu = hook('menu');
-  const nav = menu?.querySelector('nav'), icon = button?.querySelector('path');
+  const nav = menu?.querySelector('nav'), icon = button?.querySelector('path'), backdrop = hook('menu-backdrop');
   let open = false, scrolled = false;
   const paint = () => swap(header, scrolled || open, HEADER_SOLID, HEADER_CLEAR);
   const setOpen = (next: boolean) => {
     open = next;
     attr(button, 'aria-expanded', String(open)); attr(icon, 'd', open ? MENU_ICON_OPEN : MENU_ICON_SHUT);
-    swap(menu, open, MENU_OPEN, MENU_SHUT); if (nav) nav.hidden = !open;
+    swap(menu, open, MENU_OPEN, MENU_SHUT); if (nav) nav.hidden = !open; if (backdrop) backdrop.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
     paint();
   };
@@ -303,6 +303,7 @@ function bindNav(): void {
   onScroll();
   addEventListener('scroll', onScroll, { passive: true });
   button?.addEventListener('click', () => setOpen(!open));
+  backdrop?.addEventListener('click', () => setOpen(false));
   nav?.addEventListener('click', e => { if ((e.target as Element).closest('a')) setOpen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) setOpen(false); });
   // The launch banner's close button. A visitor who closes it never sees it again (components/launch-banner.tsx).

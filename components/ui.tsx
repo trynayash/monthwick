@@ -12,7 +12,7 @@ export const LINE = '#d6d1c6';
 /* ---------- Brand ---------- */
 export function Mark({ invert = false, className }: { invert?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-6 shrink-0', className)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('brand-mark size-6 shrink-0', className)}>
       <rect x="1" y="1" width="22" height="22" rx="5" fill={invert ? '#fbfaf7' : INK} />
       <path d="M12 11.6v6.9M7.5 18.5h9" stroke={invert ? INK : '#fbfaf7'} strokeWidth="2.2" fill="none" strokeLinecap="square" />
       <rect x="10.1" y="5.1" width="3.8" height="3.8" rx=".6" fill="#ff4f00" transform="rotate(45 12 7)" />
@@ -42,8 +42,9 @@ export function Flame({ className, still = false }: { className?: string; still?
 const VARIANT = {
   ink: 'bg-ink text-paper hover:bg-coal',
   ghost: 'bg-card text-ink ring-1 ring-inset ring-rule hover:ring-ink/50',
-  light: 'bg-paper text-ink hover:bg-white',
-  dark: 'text-paper ring-1 ring-inset ring-white/25 hover:ring-white/60',
+  // Only used on night panels, which stay dark in both colour schemes, so its colours are fixed.
+  light: 'bg-[#fbfaf7] text-[#121212] hover:bg-white',
+  dark: 'text-[#fbfaf7] ring-1 ring-inset ring-white/25 hover:ring-white/60',
   text: 'px-0! text-ink underline decoration-rule underline-offset-[6px] hover:decoration-ink',
 } as const;
 const SIZE = { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' } as const;

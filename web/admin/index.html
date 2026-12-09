@@ -19,7 +19,7 @@
   .draft .err { color: var(--dead); font-size: 13px; }
   .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
   .tabs button { height: 30px; padding: 0 12px; border-radius: 7px; font-size: 13px; color: var(--mut); border: 1px solid transparent; }
-  .tabs button.on { background: #fff; color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-1); }
+  .tabs button.on { background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-1); }
   .tbl td .mut { font-size: 12.5px; }
   .spark { display: flex; align-items: flex-end; gap: 3px; height: 80px; }
   .spark i { flex: 1; background: var(--ink); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .85; }
@@ -27,7 +27,7 @@
   .checklist div { display: flex; gap: 10px; align-items: flex-start; }
   .checklist code, .cb code { font: 12.5px var(--mono); background: var(--alu); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
   .tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .task { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; background: #fff; }
+  .task { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; background: var(--card); }
   .task b { color: var(--ink); font-weight: 500; }
   .task p { font-size: 13.5px; color: var(--mut); }
   .spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -49,6 +49,12 @@
   .ad small { color: var(--mut); font-size: 12px; }
   .sparkx { display: flex; justify-content: space-between; margin-top: 8px; font: 11px var(--mono); color: var(--mut); }
   @media (max-width: 760px) { .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spec > div:nth-child(2) { border-right: 0; } .spec > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+  .cb code { overflow-wrap: anywhere; }
+  #supForm .in { min-width: 0; flex: 1; }
+  @media (prefers-color-scheme: dark) {
+    .login { background-image: radial-gradient(circle, #34332f 1px, transparent 1.2px); }
+    .ad .h { color: #8ab4f8; }
+  }
   .plan { font: 12.5px/1.55 var(--mono); white-space: pre-wrap; background: var(--alu); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 260px; overflow: auto; margin-top: 8px; }
 </style>
 </head>
